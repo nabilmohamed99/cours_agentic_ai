@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="fr" class="theme-dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Introduction au Prompt Engineering - Académie IA Intuitive</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/prose.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            renderMathInElement(document.body, {
+                delimiters: [
+                    {left: "$$", right: "$$", display: true},
+                    {left: "$", right: "$", display: false}
+                ]
+            });
+        });
+    </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <style>
+        .chat-example {
+            background: var(--surface-2);
+            border-radius: var(--radius-md);
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border-left: 4px solid var(--accent-500);
+        }
+        .chat-example .prompt {
+            background: var(--surface-3);
+            padding: 1rem;
+            border-radius: var(--radius-sm);
+            margin-bottom: 1rem;
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+        }
+        .chat-example .response {
+            background: var(--surface-1);
+            padding: 1rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-1);
+        }
+        .chat-example .label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--text-3);
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+        .technique-card {
+            background: var(--surface-2);
+            border-radius: var(--radius-md);
+            padding: 1.5rem;
+            margin: 1rem 0;
+            border: 1px solid var(--border-1);
+        }
+        .technique-card h4 {
+            color: var(--accent-400);
+            margin-top: 0;
+        }
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+        .comparison-item {
+            background: var(--surface-2);
+            padding: 1.25rem;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-1);
+        }
+        .comparison-item.good {
+            border-color: var(--success);
+        }
+        .comparison-item.bad {
+            border-color: var(--error);
+        }
+        .comparison-item h5 {
+            margin-top: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .timeline {
+            position: relative;
+            padding-left: 2rem;
+            margin: 2rem 0;
+        }
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--accent-500);
+        }
+        .timeline-item {
+            position: relative;
+            padding-bottom: 1.5rem;
+        }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -2rem;
+            top: 0.5rem;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--accent-500);
+            transform: translateX(-4px);
+        }
+        .timeline-date {
+            font-weight: 600;
+            color: var(--accent-400);
+        }
+    </style>
+</head>
+<body>
+    <div class="reader-grid">
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <div class="top-controls">
+            <button class="icon-btn mobile-menu-toggle"><i data-lucide="menu"></i></button>
+            <div class="spacer"></div>
+            <button class="icon-btn theme-toggle"><i data-lucide="sun"></i></button>
+        </div>
+
+        <main class="main-content">
+            <article>
+                <header class="article-header">
+                    <p class="article-category">Prompt Engineering</p>
+                    <h1 class="article-title">Qu'est-ce que le Prompt Engineering ?</h1>
+                </header>
+
+                <div class="content-container">
+                    <div class="prose content-body">
+                        <p class="lead">Dans ce chapitre, nous allons découvrir le <strong>Prompt Engineering</strong> — l'art et la science de communiquer efficacement avec les modèles d'IA. Vous apprendrez pourquoi cette compétence est devenue essentielle et comment elle peut transformer votre utilisation de l'IA.</p>
+
+                        <hr>
+
+                        <h2 id="introduction">Introduction</h2>
+
+                        <p>Si vous avez déjà utilisé un chatbot ou un assistant virtuel en ligne, vous avez peut-être eu des sentiments mitigés sur l'expérience. La plupart des chatbots traditionnels sont conçus pour répondre à un ensemble prédéfini de requêtes de manière programmée. Bien que l'IA permette une certaine flexibilité dans la formulation de nos messages, ces chatbots sont essentiellement programmés avec des réponses spécifiques.</p>
+
+                        <p>Un chatbot bien conçu peut offrir une expérience utilisateur agréable, mais manque souvent d'un facteur <em>"wow"</em> ou <em>"magique"</em>. Un utilisateur interagissant avec un bon chatbot ne sera probablement pas émerveillé par ses capacités d'IA. En revanche, les mauvais chatbots — et il y en a beaucoup — peuvent être frustrants, conduisant souvent les utilisateurs à taper rageusement "AGENT!!!" après quelques échanges seulement.</p>
+
+                        <div class="image-placeholder">
+                            <img src="../images/image.png" alt="Évolution des chatbots traditionnels vers l'IA conversationnelle">
+                            <p>Les chatbots traditionnels vs. les modèles de langage avancés</p>
+                        </div>
+
+                        <hr>
+
+                        <h2 id="premiere-experience">Une Première Expérience de l'IA</h2>
+
+                        <p>Il n'est pas surprenant que le monde ait pris sérieusement note lorsque ChatGPT d'OpenAI, Google Bard, watsonx et des chatbots IA similaires sont devenus disponibles. ChatGPT, par exemple, a gagné <strong>un million d'utilisateurs en seulement cinq jours</strong> après son lancement en novembre 2022. Pour comparaison, certaines des applications à la croissance la plus rapide au monde ont mis plusieurs semaines à atteindre ce jalon.</p>
+
+                        <div class="timeline">
+                            <div class="timeline-item">
+                                <span class="timeline-date">Novembre 2022</span>
+                                <p>Lancement de ChatGPT — 1 million d'utilisateurs en 5 jours</p>
+                            </div>
+                            <div class="timeline-item">
+                                <span class="timeline-date">Mars 2023</span>
+                                <p>GPT-4 révolutionne les capacités de raisonnement</p>
+                            </div>
+                            <div class="timeline-item">
+                                <span class="timeline-date">2024-2025</span>
+                                <p>Explosion des modèles multimodaux et agents autonomes</p>
+                            </div>
+                        </div>
+
+                        <p>Pour la première fois, les chatbots d'IA générative conversationnelle nous ont véritablement émerveillés. Les conversations semblaient naturelles, et les réponses étaient à la fois plausibles et précieuses.</p>
+
+                        <div class="info-box">
+                            <p><strong>Dans les coulisses</strong></p>
+                            <p>Des mathématiques complexes et d'immenses quantités de données sont utilisées pour entraîner les <strong>grands modèles de langage (LLM)</strong>, qui alimentent l'IA conversationnelle. Heureusement, vous n'avez pas besoin de vous soucier des détails complexes d'implémentation pour profiter pleinement de leurs capacités.</p>
+                        </div>
+
+                        <p>L'expérience est remarquablement similaire à un échange avec un individu brillant possédant une vaste connaissance équivalente à des téraoctets de données. Les gens ont commencé à utiliser ces chatbots pour :</p>
+
+                        <ul>
+                            <li><strong>Booster la productivité</strong> — automatiser des tâches répétitives</li>
+                            <li><strong>Communiquer plus clairement</strong> — reformuler, traduire, simplifier</li>
+                            <li><strong>Résumer rapidement</strong> de grandes quantités de données</li>
+                            <li><strong>Aider à la prise de décision</strong> — analyser des options, évaluer des risques</li>
+                        </ul>
+
+                        <p>Les LLM sont des technologies puissantes qui ont le potentiel de transformer les industries et le monde dans son ensemble.</p>
+
+                        <div class="image-placeholder">
+                            <img src="../images/image copy.png" alt="Applications des LLM dans différents domaines">
+                            <p>Les LLM transforment de nombreux secteurs : éducation, santé, finance, créativité...</p>
+                        </div>
+
+                        <hr>
+
+                        <h2 id="importance-prompt">L'Importance du Prompt</h2>
+
+                        <p>Alors, nous avons cet outil incroyable — comment pouvons-nous en tirer le meilleur parti ?</p>
+
+                        <p>Tout commence par <strong>l'entrée utilisateur, notre prompt</strong>. Une simple zone de texte est tout ce que nous avons pour contrôler cet outil puissant. La qualité de notre prompt impacte significativement les résultats (la sortie).</p>
+
+                        <div class="warning-box">
+                            <p><strong>Garbage In, Garbage Out</strong></p>
+                            <p>Comme le dit l'adage : "poubelle en entrée, poubelle en sortie." Si nous fournissons un prompt vague ou mal structuré, l'IA n'aura pas grand-chose avec quoi travailler, limitant sa capacité à fournir des réponses précieuses et à montrer son plein potentiel.</p>
+                        </div>
+
+                        <div class="comparison-grid">
+                            <div class="comparison-item bad">
+                                <h5>❌ Prompt Vague</h5>
+                                <code>"Parle-moi de l'histoire"</code>
+                                <p style="margin-top: 0.5rem; font-size: 0.85rem; color: var(--text-3);">Trop large, pas de contexte, résultat imprévisible</p>
+                            </div>
+                            <div class="comparison-item good">
+                                <h5>✓ Prompt Précis</h5>
+                                <code>"Résume les causes principales de la Révolution française en 5 points clés"</code>
+                                <p style="margin-top: 0.5rem; font-size: 0.85rem; color: var(--text-3);">Spécifique, format défini, contexte clair</p>
+                            </div>
+                        </div>
+
+                        <hr>
+
+                        <h2 id="definition">Qu'est-ce que le Prompt Engineering ?</h2>
+
+                        <p>Demandons à une IA ce qu'est le Prompt Engineering :</p>
+
+                        <div class="chat-example">
+                            <div class="prompt">
+                                <div class="label">Prompt</div>
+                                Qu'est-ce que le Prompt Engineering ?
+                            </div>
+                            <div class="response">
+                                <div class="label">Réponse de l'IA</div>
+                                <p>Le <strong>Prompt Engineering</strong> fait référence au processus de conception et d'affinage des prompts ou instructions donnés à un modèle de langage pour générer les sorties souhaitées.</p>
+                                <p>Cela implique de créer soigneusement le texte d'entrée fourni au modèle pour obtenir la réponse ou le comportement désiré. Le prompt engineering peut être utilisé pour affiner la sortie des modèles de langage en :</p>
+                                <ul>
+                                    <li>Spécifiant des instructions explicites</li>
+                                    <li>Ajoutant du contexte</li>
+                                    <li>Utilisant des techniques de formatage spécifiques</li>
+                                </ul>
+                                <p>Un prompt engineering efficace nécessite de comprendre le modèle de langage sous-jacent et ses capacités. Il implique d'expérimenter avec différents prompts, d'itérer dessus, et d'analyser les réponses du modèle pour atteindre les résultats souhaités.</p>
+                            </div>
+                        </div>
+
+                        <p>Pas mal, non ? Cette technologie d'IA pourrait être assez utile. Dans ce cours, vous apprendrez tout ce dont vous avez besoin pour optimiser les résultats que vous obtenez de l'IA conversationnelle, quel que soit le LLM spécifique que vous choisissez d'utiliser.</p>
+
+                        <div class="image-placeholder">
+                            <img src="../images/image copy 2.png" alt="Le cycle du Prompt Engineering">
+                            <p>Le Prompt Engineering est un processus itératif d'amélioration continue</p>
+                        </div>
+
+                        <hr>
+
+                        <h2 id="types-prompting">Types de Prompting</h2>
+
+                        <p>Dans l'univers des grands modèles de langage (LLM), vous rencontrerez des termes comme <strong>zero-shot</strong>, <strong>one-shot</strong> et <strong>few-shot prompting</strong>. Ces termes décrivent différentes façons d'instruire ou de prompter le modèle.</p>
+
+                        <div class="technique-card">
+                            <h4>🎯 Zero-Shot Prompting</h4>
+                            <p>Dans un scénario <strong>zero-shot</strong>, le modèle reçoit une tâche sans aucun exemple préalable. Il doit déterminer quoi faire uniquement sur la base du prompt et de son entraînement.</p>
+                            <div class="chat-example" style="margin-top: 1rem;">
+                                <div class="prompt">
+                                    <div class="label">Exemple Zero-Shot</div>
+                                    Qu'est-ce que le Prompt Engineering ?
+                                </div>
+                            </div>
+                            <p><em>Le prompting "naïf" ou "standard" fait référence à ce type de prompt utilisé par quelqu'un qui n'est pas familier avec l'IA basée sur les LLM.</em></p>
+                        </div>
+
+                        <div class="technique-card">
+                            <h4>1️⃣ One-Shot Prompting</h4>
+                            <p>Un prompt <strong>one-shot</strong> fournit au modèle un seul exemple pour guider sa sortie.</p>
+                            <div class="chat-example" style="margin-top: 1rem;">
+                                <div class="prompt">
+                                    <div class="label">Exemple One-Shot</div>
+                                    Traduis en anglais :<br>
+                                    "Bonjour" → "Hello"<br>
+                                    "Au revoir" →
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="technique-card">
+                            <h4>📚 Few-Shot Prompting</h4>
+                            <p>Un prompt <strong>few-shot</strong> inclut plusieurs exemples pour guider la sortie du modèle. Ces techniques aident à façonner les réponses du modèle, surtout quand il n'a pas été explicitement entraîné pour une tâche particulière.</p>
+                            <div class="chat-example" style="margin-top: 1rem;">
+                                <div class="prompt">
+                                    <div class="label">Exemple Few-Shot</div>
+                                    Classifie le sentiment :<br>
+                                    "J'adore ce film !" → Positif<br>
+                                    "Ce repas était horrible" → Négatif<br>
+                                    "C'était ok, rien de spécial" → Neutre<br>
+                                    "Ce livre a changé ma vie" →
+                                </div>
+                            </div>
+                        </div>
+
+                        <p>En offrant des exemples, les utilisateurs peuvent orienter le modèle vers une sortie ou un format spécifique.</p>
+
+                        <div class="image-placeholder">
+                            <img src="../images/image copy 3.png" alt="Comparaison Zero-shot vs Few-shot">
+                            <p>La différence entre zero-shot, one-shot et few-shot prompting</p>
+                        </div>
+
+                        <hr>
+
+                        <h2 id="chain-of-thought">Chain-of-Thought (CoT)</h2>
+
+                        <p>Le <strong>Chain-of-Thought</strong> (chaîne de pensée) est une technique de prompting plus avancée. Elle encourage le modèle à raisonner <strong>étape par étape</strong> avant de donner sa réponse finale.</p>
+
+                        <div class="chat-example">
+                            <div class="prompt">
+                                <div class="label">Sans Chain-of-Thought</div>
+                                Un magasin a 15 pommes. Il en vend 8 le matin et en reçoit 12 l'après-midi. Combien de pommes reste-t-il ?
+                            </div>
+                            <div class="response">
+                                <div class="label">Réponse</div>
+                                19 pommes.
+                            </div>
+                        </div>
+
+                        <div class="chat-example">
+                            <div class="prompt">
+                                <div class="label">Avec Chain-of-Thought</div>
+                                Un magasin a 15 pommes. Il en vend 8 le matin et en reçoit 12 l'après-midi. Combien de pommes reste-t-il ?<br><br>
+                                <strong>Réfléchis étape par étape.</strong>
+                            </div>
+                            <div class="response">
+                                <div class="label">Réponse</div>
+                                <p>Raisonnons étape par étape :</p>
+                                <ol>
+                                    <li>Le magasin commence avec 15 pommes</li>
+                                    <li>Il vend 8 pommes le matin : 15 - 8 = 7 pommes</li>
+                                    <li>Il reçoit 12 pommes l'après-midi : 7 + 12 = 19 pommes</li>
+                                </ol>
+                                <p><strong>Réponse finale : 19 pommes</strong></p>
+                            </div>
+                        </div>
+
+                        <p>Le CoT est un exemple de one-shot prompting (ou few-shot prompting, selon la façon dont nous formulons notre prompt). Il améliore considérablement les performances sur les tâches de raisonnement complexe.</p>
+
+                        <div class="image-placeholder">
+                            <img src="../images/image copy 4.png" alt="Visualisation du Chain-of-Thought">
+                            <p>Le Chain-of-Thought décompose le raisonnement en étapes visibles</p>
+                        </div>
+
+                        <hr>
+
+                        <h2 id="resume">Résumé des Techniques</h2>
+
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Technique</th>
+                                    <th>Description</th>
+                                    <th>Quand l'utiliser</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Zero-Shot</strong></td>
+                                    <td>Demander directement sans exemple</td>
+                                    <td>Tâches simples et directes</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>One-Shot</strong></td>
+                                    <td>Fournir un seul exemple</td>
+                                    <td>Démontrer un format spécifique</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Few-Shot</strong></td>
+                                    <td>Fournir plusieurs exemples</td>
+                                    <td>Tâches complexes ou inhabituelles</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Chain-of-Thought</strong></td>
+                                    <td>Encourager le raisonnement étape par étape</td>
+                                    <td>Problèmes de logique ou mathématiques</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <hr>
+
+                        <h2 id="prochaines-etapes">Prochaines Étapes</h2>
+
+                        <p>Dans le prochain chapitre, nous allons mettre ces concepts en pratique avec des <strong>exercices interactifs</strong>. Vous apprendrez à :</p>
+
+                        <ul>
+                            <li>Construire des prompts efficaces pour différentes tâches</li>
+                            <li>Utiliser le few-shot prompting pour des formats personnalisés</li>
+                            <li>Appliquer le Chain-of-Thought pour des problèmes complexes</li>
+                            <li>Maîtriser le prompt chaining pour des workflows avancés</li>
+                        </ul>
+
+                        <div class="info-box">
+                            <p><strong>À retenir</strong></p>
+                            <p>Le Prompt Engineering n'est pas une science exacte — c'est un <strong>art itératif</strong>. La meilleure façon d'apprendre est de pratiquer, expérimenter, et affiner vos prompts en fonction des résultats obtenus.</p>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="nav-buttons">
+                    <a href="gpt2-scratch.html" class="nav-btn prev">Précédent</a>
+                    <a href="prompt-techniques.html" class="nav-btn next">Suivant</a>
+                </div>
+            </article>
+        </main>
+
+        <aside class="toc"></aside>
+    </div>
+    <script src="../js/app.js"></script>
+    <script>lucide.createIcons();</script>
+</body>
+</html>

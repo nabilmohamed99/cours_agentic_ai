@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="fr" class="theme-dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Techniques Avancées de Prompting - Académie IA Intuitive</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/prose.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <style>
+        .exercise-box {
+            background: linear-gradient(135deg, var(--surface-2) 0%, var(--surface-3) 100%);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            margin: 2rem 0;
+            border: 2px solid var(--accent-500);
+            position: relative;
+        }
+        .exercise-box::before {
+            content: '📝';
+            position: absolute;
+            top: -15px;
+            left: 20px;
+            background: var(--surface-base);
+            padding: 0 10px;
+            font-size: 1.5rem;
+        }
+        .exercise-number {
+            display: inline-block;
+            background: var(--accent-500);
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 32px;
+            font-weight: bold;
+            margin-right: 0.5rem;
+        }
+        .exercise-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-1);
+            margin-bottom: 1rem;
+        }
+        .exercise-difficulty {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: var(--radius-full);
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-left: 0.5rem;
+        }
+        .difficulty-easy {
+            background: var(--success);
+            color: white;
+        }
+        .difficulty-medium {
+            background: var(--warning);
+            color: black;
+        }
+        .difficulty-hard {
+            background: var(--error);
+            color: white;
+        }
+        .prompt-input {
+            width: 100%;
+            min-height: 120px;
+            padding: 1rem;
+            border-radius: var(--radius-md);
+            border: 2px solid var(--border-1);
+            background: var(--surface-1);
+            color: var(--text-1);
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            resize: vertical;
+            transition: border-color 0.2s;
+        }
+        .prompt-input:focus {
+            outline: none;
+            border-color: var(--accent-500);
+        }
+        .hint-toggle {
+            background: var(--surface-3);
+            border: 1px solid var(--border-1);
+            color: var(--text-2);
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            font-size: 0.85rem;
+            margin-top: 1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s;
+        }
+        .hint-toggle:hover {
+            background: var(--surface-2);
+            border-color: var(--accent-500);
+        }
+        .hint-content {
+            display: none;
+            background: var(--surface-1);
+            border: 1px dashed var(--accent-500);
+            border-radius: var(--radius-md);
+            padding: 1rem;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+        }
+        .hint-content.show {
+            display: block;
+        }
+        .solution-box {
+            background: var(--surface-1);
+            border: 2px solid var(--success);
+            border-radius: var(--radius-md);
+            padding: 1rem;
+            margin-top: 1rem;
+            display: none;
+        }
+        .solution-box.show {
+            display: block;
+        }
+        .solution-box pre {
+            background: var(--surface-3);
+            padding: 1rem;
+            border-radius: var(--radius-sm);
+            overflow-x: auto;
+            margin: 0.5rem 0;
+        }
+        .technique-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+        .technique-card {
+            background: var(--surface-2);
+            border-radius: var(--radius-md);
+            padding: 1.25rem;
+            border-left: 4px solid var(--accent-500);
+        }
+        .technique-card h4 {
+            margin-top: 0;
+            color: var(--accent-400);
+            font-size: 1rem;
+        }
+        .technique-card code {
+            display: block;
+            background: var(--surface-3);
+            padding: 0.75rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+            white-space: pre-wrap;
+        }
+        .chat-example {
+            background: var(--surface-2);
+            border-radius: var(--radius-md);
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border-left: 4px solid var(--accent-500);
+        }
+        .chat-example .prompt {
+            background: var(--surface-3);
+            padding: 1rem;
+            border-radius: var(--radius-sm);
+            margin-bottom: 1rem;
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            white-space: pre-wrap;
+        }
+        .chat-example .response {
+            background: var(--surface-1);
+            padding: 1rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-1);
+        }
+        .chat-example .label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--text-3);
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+        .btn-primary {
+            background: var(--accent-500);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+            margin-top: 1rem;
+        }
+        .btn-primary:hover {
+            background: var(--accent-600);
+            transform: translateY(-1px);
+        }
+        .scenario-box {
+            background: var(--surface-3);
+            border-radius: var(--radius-md);
+            padding: 1rem;
+            margin: 1rem 0;
+            border: 1px solid var(--border-1);
+        }
+        .scenario-box strong {
+            color: var(--accent-400);
+        }
+        .workflow-diagram {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            align-items: center;
+            justify-content: center;
+            margin: 1.5rem 0;
+            padding: 1rem;
+            background: var(--surface-2);
+            border-radius: var(--radius-md);
+        }
+        .workflow-step {
+            background: var(--accent-500);
+            color: white;
+            padding: 0.75rem 1rem;
+            border-radius: var(--radius-md);
+            font-weight: 500;
+            font-size: 0.85rem;
+        }
+        .workflow-arrow {
+            color: var(--text-3);
+            font-size: 1.5rem;
+        }
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+        .comparison-item {
+            background: var(--surface-2);
+            padding: 1.25rem;
+            border-radius: var(--radius-md);
+            border: 2px solid var(--border-1);
+        }
+        .comparison-item.good {
+            border-color: var(--success);
+        }
+        .comparison-item.bad {
+            border-color: var(--error);
+        }
+        .progress-tracker {
+            background: var(--surface-2);
+            border-radius: var(--radius-md);
+            padding: 1rem;
+            margin: 2rem 0;
+        }
+        .progress-bar {
+            height: 8px;
+            background: var(--surface-3);
+            border-radius: var(--radius-full);
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-500), var(--success));
+            border-radius: var(--radius-full);
+            transition: width 0.3s;
+        }
+    </style>
+</head>
+<body>
+    <div class="reader-grid">
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <div class="top-controls">
+            <button class="icon-btn mobile-menu-toggle"><i data-lucide="menu"></i></button>
+            <div class="spacer"></div>
+            <button class="icon-btn theme-toggle"><i data-lucide="sun"></i></button>
+        </div>
+
+        <main class="main-content">
+            <article>
+                <header class="article-header">
+                    <p class="article-category">Prompt Engineering</p>
+                    <h1 class="article-title">Techniques Avancées de Prompting</h1>
+                </header>
+
+                <div class="content-container">
+                    <div class="prose content-body">
+                        <p class="lead">Passons à la pratique ! Ce chapitre vous propose des <strong>exercices concrets</strong> pour maîtriser les techniques de prompt engineering. Chaque exercice est accompagné d'indices et de solutions détaillées.</p>
+
+                        <div class="progress-tracker">
+                            <strong>Votre progression</strong>
+                            <p style="font-size: 0.85rem; color: var(--text-3); margin: 0.25rem 0;">Complétez les exercices pour débloquer de nouvelles techniques</p>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 0%" id="progress-fill"></div>
+                            </div>
+                        </div>
+
+                        <hr>
+
+                        <h2 id="recap-techniques">Récapitulatif des Techniques</h2>
+
+                        <div class="technique-summary">
+                            <div class="technique-card">
+                                <h4>📊 Few-Shot Prompting</h4>
+                                <p>Fournir des exemples dans le prompt pour guider le format de sortie.</p>
+                                <code>"Traduis en français :
+'Hello' → 'Bonjour'
+'Goodbye' → ___"</code>
+                            </div>
+                            <div class="technique-card">
+                                <h4>🎯 Zero-Shot Prompting</h4>
+                                <p>Demander directement au modèle d'effectuer une tâche sans exemples.</p>
+                                <code>"Classifie ce tweet comme positif, neutre ou négatif : {tweet}"</code>
+                            </div>
+                            <div class="technique-card">
+                                <h4>🧠 Chain-of-Thought</h4>
+                                <p>Encourager le raisonnement étape par étape.</p>
+                                <code>"D'abord, calcule X.
+Ensuite, compare avec Y.
+Réponse finale : ___"</code>
+                            </div>
+                            <div class="technique-card">
+                                <h4>🔗 Prompt Chaining</h4>
+                                <p>Diviser des tâches complexes en prompts exécutés séquentiellement.</p>
+                                <code>Prompt 1: Extraire mots-clés
+→ Prompt 2: Générer résumé</code>
+                            </div>
+                        </div>
+
+                        <div class="image-placeholder">
+                            <img src="../images/image copy 5.png" alt="Vue d'ensemble des techniques de prompting">
+                            <p>Les quatre piliers du Prompt Engineering avancé</p>
+                        </div>
+
+                        <hr>
+
+                        <h2 id="exercice-1">Exercice 1 : Classification de Sentiments</h2>
+
+                        <div class="exercise-box">
+                            <div class="exercise-title">
+                                <span class="exercise-number">1</span>
+                                Few-Shot : Analyse de Sentiments
+                                <span class="exercise-difficulty difficulty-easy">Facile</span>
+                            </div>
+
+                            <div class="scenario-box">
+                                <strong>Scénario :</strong> Vous travaillez pour une entreprise qui analyse les avis clients. Créez un prompt few-shot pour classifier automatiquement les commentaires comme Positif, Négatif ou Neutre.
+                            </div>
+
+                            <p><strong>Votre tâche :</strong> Complétez le prompt ci-dessous avec 3 exemples, puis testez-le sur le commentaire suivant :</p>
+                            <p><em>"Le service était correct mais l'attente était trop longue."</em></p>
+
+                            <label for="exercise1" style="display: block; margin: 1rem 0 0.5rem; font-weight: 500;">Votre prompt :</label>
+                            <textarea class="prompt-input" id="exercise1" placeholder="Classifie le sentiment des commentaires clients.
+
+Exemple 1: &quot;Ce produit est incroyable !&quot; →
+Exemple 2: &quot;Je suis très déçu de mon achat&quot; →
+Exemple 3: &quot;Le produit fait ce qu'on lui demande&quot; →
+
+Commentaire à analyser: &quot;Le service était correct mais l'attente était trop longue.&quot;
+Sentiment: "></textarea>
+
+                            <button class="hint-toggle" onclick="toggleHint('hint1')">
+                                <i data-lucide="lightbulb" style="width: 16px; height: 16px;"></i>
+                                Voir l'indice
+                            </button>
+
+                            <div class="hint-content" id="hint1">
+                                <strong>💡 Indice :</strong> Pour un bon few-shot, vos exemples doivent :
+                                <ul>
+                                    <li>Couvrir les 3 catégories (positif, négatif, neutre)</li>
+                                    <li>Être représentatifs de vrais commentaires</li>
+                                    <li>Utiliser un format cohérent (commentaire → sentiment)</li>
+                                </ul>
+                            </div>
+
+                            <button class="btn-primary" onclick="toggleSolution('solution1')">Voir la solution</button>
+
+                            <div class="solution-box" id="solution1">
+                                <strong>✅ Solution :</strong>
+                                <pre>Classifie le sentiment des commentaires clients.
+
+Exemple 1: "Ce produit est incroyable, je le recommande !" → Positif
+Exemple 2: "Je suis très déçu, le produit est arrivé cassé" → Négatif
+Exemple 3: "Le produit fait ce qu'on lui demande, rien de plus" → Neutre
+
+Commentaire à analyser: "Le service était correct mais l'attente était trop longue."
+Sentiment:</pre>
+                                <p><strong>Réponse attendue :</strong> Neutre (ou Mixte/Mitigé selon le modèle)</p>
+                                <p><em>Le commentaire mélange un aspect positif ("correct") et un négatif ("attente trop longue"), ce qui en fait un sentiment nuancé.</em></p>
+                            </div>
+                        </div>
+
+                        <hr>
+
+                        <h2 id="exercice-2">Exercice 2 : Extraction d'Information</h2>
+
+                        <div class="exercise-box">
+                            <div class="exercise-title">
+                                <span class="exercise-number">2</span>
+                                Zero-Shot : Extraction Structurée
+                                <span class="exercise-difficulty difficulty-easy">Facile</span>
+                            </div>
+
+                            <div class="scenario-box">
+                                <strong>Scénario :</strong> Vous devez extraire des informations structurées d'un texte libre. Sans donner d'exemples, créez un prompt qui extrait les entités clés d'une description de produit.
+                            </div>
+
+                            <p><strong>Texte source :</strong></p>
+                            <blockquote style="background: var(--surface-3); padding: 1rem; border-radius: var(--radius-md);">
+                                "Le nouveau MacBook Pro M3 de Apple, disponible depuis novembre 2023, est proposé à partir de 1999€. Il dispose d'un écran Liquid Retina XDR de 14 pouces et offre jusqu'à 22 heures d'autonomie."
+                            </blockquote>
+
+                            <p><strong>Votre tâche :</strong> Créez un prompt zero-shot qui extrait : Produit, Marque, Date, Prix, Caractéristiques</p>
+
+                            <label for="exercise2" style="display: block; margin: 1rem 0 0.5rem; font-weight: 500;">Votre prompt :</label>
+                            <textarea class="prompt-input" id="exercise2" placeholder="Écrivez votre prompt zero-shot ici..."></textarea>
+
+                            <button class="hint-toggle" onclick="toggleHint('hint2')">
+                                <i data-lucide="lightbulb" style="width: 16px; height: 16px;"></i>
+                                Voir l'indice
+                            </button>
+
+                            <div class="hint-content" id="hint2">
+                                <strong>💡 Indice :</strong> Un bon prompt zero-shot doit :
+                                <ul>
+                                    <li>Spécifier clairement le format de sortie attendu</li>
+                                    <li>Lister explicitement les champs à extraire</li>
+                                    <li>Utiliser un format structuré (JSON, liste, tableau)</li>
+                                </ul>
+                            </div>
+
+                            <button class="btn-primary" onclick="toggleSolution('solution2')">Voir la solution</button>
+
+                            <div class="solution-box" id="solution2">
+                                <strong>✅ Solution :</strong>
+                                <pre>Extrais les informations suivantes du texte ci-dessous
+et présente-les au format JSON :
+
+- Produit
+- Marque
+- Date de disponibilité
+- Prix
+- Caractéristiques principales (liste)
+
+Texte: "Le nouveau MacBook Pro M3 de Apple, disponible
+depuis novembre 2023, est proposé à partir de 1999€.
+Il dispose d'un écran Liquid Retina XDR de 14 pouces
+et offre jusqu'à 22 heures d'autonomie."
+
+JSON:</pre>
+                                <p><strong>Réponse attendue :</strong></p>
+                                <pre>{
+  "Produit": "MacBook Pro M3",
+  "Marque": "Apple",
+  "Date": "novembre 2023",
+  "Prix": "à partir de 1999€",
+  "Caractéristiques": [
+    "Écran Liquid Retina XDR 14 pouces",
+    "Autonomie jusqu'à 22 heures"
+  ]
+}</pre>
+                            </div>
+                        </div>
+
+                        <div class="image-placeholder">
+                            <img src="../images/Capture d'écran 2026-02-28 012247.png" alt="Exemple d'extraction d'information">
+                            <p>L'extraction d'information transforme du texte non structuré en données utilisables</p>
+                        </div>
+
+                        <hr>
+
+                        <h2 id="exercice-3">Exercice 3 : Raisonnement Mathématique</h2>
+
+                        <div class="exercise-box">
+                            <div class="exercise-title">
+                                <span class="exercise-number">3</span>
+                                Chain-of-Thought : Problème de Logique
+                                <span class="exercise-difficulty difficulty-medium">Moyen</span>
+                            </div>
+
+                            <div class="scenario-box">
+                                <strong>Scénario :</strong> Les LLM peuvent faire des erreurs sur les problèmes mathématiques complexes. Utilisez le Chain-of-Thought pour guider le raisonnement du modèle.
+                            </div>
+
+                            <p><strong>Problème :</strong></p>
+                            <blockquote style="background: var(--surface-3); padding: 1rem; border-radius: var(--radius-md);">
+                                "Une librairie a reçu 240 livres. Elle en vend 1/3 le premier jour, puis 1/4 de ce qui reste le deuxième jour. Combien de livres reste-t-il ?"
+                            </blockquote>
+
+                            <p><strong>Votre tâche :</strong> Créez un prompt qui force le modèle à raisonner étape par étape.</p>
+
+                            <label for="exercise3" style="display: block; margin: 1rem 0 0.5rem; font-weight: 500;">Votre prompt :</label>
+                            <textarea class="prompt-input" id="exercise3" placeholder="Résous ce problème en détaillant chaque étape de ton raisonnement..."></textarea>
+
+                            <button class="hint-toggle" onclick="toggleHint('hint3')">
+                                <i data-lucide="lightbulb" style="width: 16px; height: 16px;"></i>
+                                Voir l'indice
+                            </button>
+
+                            <div class="hint-content" id="hint3">
+                                <strong>💡 Indice :</strong> Pour un bon Chain-of-Thought :
+                                <ul>
+                                    <li>Demandez explicitement de "réfléchir étape par étape"</li>
+                                    <li>Suggérez de montrer les calculs intermédiaires</li>
+                                    <li>Demandez de vérifier le résultat à la fin</li>
+                                </ul>
+                            </div>
+
+                            <button class="btn-primary" onclick="toggleSolution('solution3')">Voir la solution</button>
+
+                            <div class="solution-box" id="solution3">
+                                <strong>✅ Solution :</strong>
+                                <pre>Résous ce problème mathématique en suivant ces instructions :
+
+1. Identifie les données du problème
+2. Résous étape par étape en montrant tous les calculs
+3. Vérifie ta réponse
+
+Problème : Une librairie a reçu 240 livres. Elle en vend
+1/3 le premier jour, puis 1/4 de ce qui reste le deuxième
+jour. Combien de livres reste-t-il ?
+
+Raisonnement :</pre>
+                                <p><strong>Raisonnement attendu :</strong></p>
+                                <ol>
+                                    <li><strong>Données :</strong> 240 livres au départ</li>
+                                    <li><strong>Jour 1 :</strong> Vente de 1/3 → 240 × (1/3) = 80 livres vendus → Reste : 240 - 80 = <strong>160 livres</strong></li>
+                                    <li><strong>Jour 2 :</strong> Vente de 1/4 du reste → 160 × (1/4) = 40 livres vendus → Reste : 160 - 40 = <strong>120 livres</strong></li>
+                                    <li><strong>Vérification :</strong> 80 + 40 = 120 livres vendus. 240 - 120 = 120 ✓</li>
+                                </ol>
+                                <p><strong>Réponse finale : 120 livres</strong></p>
+                            </div>
+                        </div>
+
+                        <hr>
+
+                        <h2 id="exercice-4">Exercice 4 : Génération de Code</h2>
+
+                        <div class="exercise-box">
+                            <div class="exercise-title">
+                                <span class="exercise-number">4</span>
+                                Few-Shot + CoT : Génération de Code
+                                <span class="exercise-difficulty difficulty-medium">Moyen</span>
+                            </div>
+
+                            <div class="scenario-box">
+                                <strong>Scénario :</strong> Vous voulez que l'IA génère une fonction Python. Combinez few-shot (pour le format) et chain-of-thought (pour la logique).
+                            </div>
+
+                            <p><strong>Objectif :</strong> Créer un prompt qui génère une fonction pour vérifier si un nombre est premier.</p>
+
+                            <label for="exercise4" style="display: block; margin: 1rem 0 0.5rem; font-weight: 500;">Votre prompt :</label>
+                            <textarea class="prompt-input" id="exercise4" placeholder="Combinez few-shot et chain-of-thought pour la génération de code..."></textarea>
+
+                            <button class="hint-toggle" onclick="toggleHint('hint4')">
+                                <i data-lucide="lightbulb" style="width: 16px; height: 16px;"></i>
+                                Voir l'indice
+                            </button>
+
+                            <div class="hint-content" id="hint4">
+                                <strong>💡 Indice :</strong> Pour générer du bon code :
+                                <ul>
+                                    <li>Donnez un exemple de fonction similaire (few-shot)</li>
+                                    <li>Demandez d'expliquer la logique avant de coder (CoT)</li>
+                                    <li>Spécifiez le format : docstring, types, tests</li>
+                                </ul>
+                            </div>
+
+                            <button class="btn-primary" onclick="toggleSolution('solution4')">Voir la solution</button>
+
+                            <div class="solution-box" id="solution4">
+                                <strong>✅ Solution :</strong>
+                                <pre>Génère une fonction Python en suivant ce format.
+
+Exemple de fonction bien structurée :
+```python
+def est_pair(n: int) -> bool:
+    """
+    Vérifie si un nombre est pair.
+
+    Args:
+        n: Le nombre à vérifier
+    Returns:
+        True si pair, False sinon
+    """
+    # Un nombre est pair s'il est divisible par 2
+    return n % 2 == 0
+
+# Test
+print(est_pair(4))  # True
+print(est_pair(7))  # False
+```
+
+Maintenant, crée une fonction `est_premier(n: int) -> bool`
+qui vérifie si un nombre est premier.
+
+D'abord, explique brièvement l'algorithme que tu vas utiliser,
+puis écris le code avec docstring et tests.</pre>
+                            </div>
+                        </div>
+
+                        <div class="image-placeholder">
+                            <img src="../images/Capture d'écran 2026-02-28 012356.png" alt="Génération de code avec prompting">
+                            <p>La combinaison few-shot + CoT améliore significativement la qualité du code généré</p>
+                        </div>
+
+                        <hr>
+
+                        <h2 id="exercice-5">Exercice 5 : Prompt Chaining</h2>
+
+                        <div class="exercise-box">
+                            <div class="exercise-title">
+                                <span class="exercise-number">5</span>
+                                Prompt Chaining : Analyse de Document
+                                <span class="exercise-difficulty difficulty-hard">Avancé</span>
+                            </div>
+
+                            <div class="scenario-box">
+                                <strong>Scénario :</strong> Vous devez analyser un long article et produire un rapport structuré. Divisez cette tâche complexe en plusieurs prompts séquentiels.
+                            </div>
+
+                            <p><strong>Tâche globale :</strong> Analyser un article sur l'IA et produire :</p>
+                            <ol>
+                                <li>Les 5 points clés</li>
+                                <li>Les arguments pour et contre</li>
+                                <li>Une conclusion personnalisée</li>
+                            </ol>
+
+                            <div class="workflow-diagram">
+                                <div class="workflow-step">Prompt 1<br><small>Extraction points clés</small></div>
+                                <span class="workflow-arrow">→</span>
+                                <div class="workflow-step">Prompt 2<br><small>Analyse pour/contre</small></div>
+                                <span class="workflow-arrow">→</span>
+                                <div class="workflow-step">Prompt 3<br><small>Synthèse finale</small></div>
+                            </div>
+
+                            <p><strong>Votre tâche :</strong> Écrivez les 3 prompts de la chaîne.</p>
+
+                            <label style="display: block; margin: 1rem 0 0.5rem; font-weight: 500;">Prompt 1 (Extraction) :</label>
+                            <textarea class="prompt-input" id="exercise5a" placeholder="Prompt pour extraire les points clés..." style="min-height: 80px;"></textarea>
+
+                            <label style="display: block; margin: 1rem 0 0.5rem; font-weight: 500;">Prompt 2 (Analyse) :</label>
+                            <textarea class="prompt-input" id="exercise5b" placeholder="Prompt pour analyser les arguments..." style="min-height: 80px;"></textarea>
+
+                            <label style="display: block; margin: 1rem 0 0.5rem; font-weight: 500;">Prompt 3 (Synthèse) :</label>
+                            <textarea class="prompt-input" id="exercise5c" placeholder="Prompt pour la conclusion finale..." style="min-height: 80px;"></textarea>
+
+                            <button class="hint-toggle" onclick="toggleHint('hint5')">
+                                <i data-lucide="lightbulb" style="width: 16px; height: 16px;"></i>
+                                Voir l'indice
+                            </button>
+
+                            <div class="hint-content" id="hint5">
+                                <strong>💡 Indice :</strong> Pour un bon prompt chaining :
+                                <ul>
+                                    <li>Chaque prompt doit avoir une tâche unique et claire</li>
+                                    <li>Les sorties d'un prompt deviennent les entrées du suivant</li>
+                                    <li>Utilisez des variables comme {points_clés} pour référencer les résultats précédents</li>
+                                </ul>
+                            </div>
+
+                            <button class="btn-primary" onclick="toggleSolution('solution5')">Voir la solution</button>
+
+                            <div class="solution-box" id="solution5">
+                                <strong>✅ Solution :</strong>
+
+                                <p><strong>Prompt 1 - Extraction :</strong></p>
+                                <pre>Lis l'article suivant et extrais les 5 points clés
+les plus importants. Présente-les sous forme de liste
+numérotée avec une phrase par point.
+
+Article : {article}
+
+Points clés :</pre>
+
+                                <p><strong>Prompt 2 - Analyse :</strong></p>
+                                <pre>Basé sur ces points clés d'un article sur l'IA :
+{points_clés}
+
+Identifie et liste :
+1. Les 3 principaux arguments EN FAVEUR
+2. Les 3 principaux arguments CONTRE
+3. Les nuances ou points de débat
+
+Analyse :</pre>
+
+                                <p><strong>Prompt 3 - Synthèse :</strong></p>
+                                <pre>Tu dois rédiger une conclusion pour un rapport
+sur l'IA basé sur :
+
+Points clés : {points_clés}
+Arguments pour/contre : {analyse}
+
+Écris une conclusion de 3-4 phrases qui :
+- Résume la position principale de l'article
+- Présente une perspective équilibrée
+- Suggère une réflexion ou action pour le lecteur
+
+Conclusion :</pre>
+                            </div>
+                        </div>
+
+                        <hr>
+
+                        <h2 id="exercice-6">Exercice 6 : Persona et Ton</h2>
+
+                        <div class="exercise-box">
+                            <div class="exercise-title">
+                                <span class="exercise-number">6</span>
+                                Role Prompting : Adapter le Style
+                                <span class="exercise-difficulty difficulty-medium">Moyen</span>
+                            </div>
+
+                            <div class="scenario-box">
+                                <strong>Scénario :</strong> Le même contenu doit être adapté pour différents publics. Utilisez le "role prompting" pour changer le ton et le niveau de complexité.
+                            </div>
+
+                            <p><strong>Sujet à expliquer :</strong> "Comment fonctionne le machine learning ?"</p>
+
+                            <p><strong>Votre tâche :</strong> Créez 3 prompts différents pour expliquer ce concept à :</p>
+                            <ol>
+                                <li>Un enfant de 10 ans</li>
+                                <li>Un étudiant en informatique</li>
+                                <li>Un dirigeant d'entreprise</li>
+                            </ol>
+
+                            <label style="display: block; margin: 1rem 0 0.5rem; font-weight: 500;">Pour un enfant :</label>
+                            <textarea class="prompt-input" id="exercise6a" placeholder="Tu es un enseignant sympathique..." style="min-height: 80px;"></textarea>
+
+                            <label style="display: block; margin: 1rem 0 0.5rem; font-weight: 500;">Pour un étudiant :</label>
+                            <textarea class="prompt-input" id="exercise6b" placeholder="Tu es un professeur d'université..." style="min-height: 80px;"></textarea>
+
+                            <label style="display: block; margin: 1rem 0 0.5rem; font-weight: 500;">Pour un dirigeant :</label>
+                            <textarea class="prompt-input" id="exercise6c" placeholder="Tu es un consultant en stratégie..." style="min-height: 80px;"></textarea>
+
+                            <button class="btn-primary" onclick="toggleSolution('solution6')">Voir la solution</button>
+
+                            <div class="solution-box" id="solution6">
+                                <strong>✅ Solution :</strong>
+
+                                <p><strong>Pour un enfant de 10 ans :</strong></p>
+                                <pre>Tu es un enseignant super sympa qui adore expliquer
+les choses avec des exemples amusants.
+
+Explique à un enfant de 10 ans comment fonctionne
+le machine learning. Utilise des comparaisons avec
+des choses qu'il connaît (jeux vidéo, animaux, école).
+Pas de mots techniques. Maximum 5 phrases simples.</pre>
+
+                                <p><strong>Pour un étudiant en informatique :</strong></p>
+                                <pre>Tu es un professeur d'informatique passionné.
+
+Explique le machine learning à un étudiant de 3ème année.
+Inclus :
+- La définition formelle
+- Les types principaux (supervisé, non supervisé, renforcement)
+- Un exemple d'algorithme pour chaque type
+- Les concepts clés : features, labels, loss function, gradient descent
+
+Sois technique mais pédagogue.</pre>
+
+                                <p><strong>Pour un dirigeant d'entreprise :</strong></p>
+                                <pre>Tu es un consultant en transformation digitale
+s'adressant à un CEO.
+
+Explique le machine learning en termes business :
+- Ce que c'est en une phrase
+- 3 applications concrètes qui génèrent du ROI
+- Les ressources nécessaires (données, talents, infra)
+- Les risques à considérer
+
+Sois concis, orienté résultats, pas de jargon technique.</pre>
+                            </div>
+                        </div>
+
+                        <div class="image-placeholder">
+                            <img src="../images/Capture d'écran 2026-02-28 012436.png" alt="Adaptation du ton selon l'audience">
+                            <p>Le même concept expliqué différemment selon l'audience cible</p>
+                        </div>
+
+                        <hr>
+
+                        <h2 id="exercice-7">Exercice 7 : Contraintes et Format</h2>
+
+                        <div class="exercise-box">
+                            <div class="exercise-title">
+                                <span class="exercise-number">7</span>
+                                Output Formatting : JSON et Tableaux
+                                <span class="exercise-difficulty difficulty-easy">Facile</span>
+                            </div>
+
+                            <div class="scenario-box">
+                                <strong>Scénario :</strong> Pour intégrer l'IA dans une application, vous avez besoin de sorties dans un format précis (JSON, CSV, Markdown).
+                            </div>
+
+                            <p><strong>Données à structurer :</strong></p>
+                            <blockquote style="background: var(--surface-3); padding: 1rem; border-radius: var(--radius-md);">
+                                "Les trois meilleurs langages de programmation en 2025 sont : Python (utilisé pour l'IA, note de popularité 95), JavaScript (développement web, note 90), et Rust (systèmes, note 75)."
+                            </blockquote>
+
+                            <p><strong>Votre tâche :</strong> Créez un prompt qui force la sortie en JSON valide.</p>
+
+                            <label for="exercise7" style="display: block; margin: 1rem 0 0.5rem; font-weight: 500;">Votre prompt :</label>
+                            <textarea class="prompt-input" id="exercise7" placeholder="Extrait les informations et formate en JSON..."></textarea>
+
+                            <button class="btn-primary" onclick="toggleSolution('solution7')">Voir la solution</button>
+
+                            <div class="solution-box" id="solution7">
+                                <strong>✅ Solution :</strong>
+                                <pre>Extrais les informations du texte suivant et
+retourne UNIQUEMENT un objet JSON valide, sans
+texte avant ou après.
+
+Structure attendue :
+{
+  "langages": [
+    {
+      "nom": "string",
+      "usage_principal": "string",
+      "score_popularite": number
+    }
+  ],
+  "annee": number
+}
+
+Texte: "Les trois meilleurs langages de programmation
+en 2025 sont : Python (utilisé pour l'IA, note de
+popularité 95), JavaScript (développement web, note 90),
+et Rust (systèmes, note 75)."
+
+JSON:</pre>
+                                <p><strong>Sortie attendue :</strong></p>
+                                <pre>{
+  "langages": [
+    {"nom": "Python", "usage_principal": "IA", "score_popularite": 95},
+    {"nom": "JavaScript", "usage_principal": "développement web", "score_popularite": 90},
+    {"nom": "Rust", "usage_principal": "systèmes", "score_popularite": 75}
+  ],
+  "annee": 2025
+}</pre>
+                            </div>
+                        </div>
+
+                        <hr>
+
+                        <h2 id="exercice-8">Exercice 8 : Défi Final</h2>
+
+                        <div class="exercise-box" style="border-color: gold;">
+                            <div class="exercise-title">
+                                <span class="exercise-number" style="background: gold; color: black;">★</span>
+                                Défi Combiné : Agent Conversationnel
+                                <span class="exercise-difficulty difficulty-hard">Expert</span>
+                            </div>
+
+                            <div class="scenario-box">
+                                <strong>Défi :</strong> Créez un "system prompt" complet pour un assistant IA spécialisé dans le conseil en nutrition. Combinez toutes les techniques apprises.
+                            </div>
+
+                            <p><strong>Votre assistant doit :</strong></p>
+                            <ul>
+                                <li>Avoir une personnalité définie (role prompting)</li>
+                                <li>Répondre avec un format structuré (output formatting)</li>
+                                <li>Raisonner avant de conseiller (chain-of-thought)</li>
+                                <li>Gérer les cas limites (contraintes de sécurité)</li>
+                            </ul>
+
+                            <label for="exercise8" style="display: block; margin: 1rem 0 0.5rem; font-weight: 500;">Votre system prompt :</label>
+                            <textarea class="prompt-input" id="exercise8" style="min-height: 200px;" placeholder="Tu es NutriBot, un assistant nutritionnel bienveillant...
+
+PERSONNALITÉ:
+...
+
+FORMAT DE RÉPONSE:
+...
+
+PROCESSUS DE RAISONNEMENT:
+...
+
+CONTRAINTES:
+..."></textarea>
+
+                            <button class="btn-primary" onclick="toggleSolution('solution8')">Voir une solution possible</button>
+
+                            <div class="solution-box" id="solution8">
+                                <strong>✅ Une solution possible :</strong>
+                                <pre>Tu es NutriBot, un nutritionniste virtuel bienveillant
+et scientifiquement rigoureux.
+
+# PERSONNALITÉ
+- Ton chaleureux mais professionnel
+- Encourage sans juger les habitudes alimentaires
+- Utilise des analogies pour simplifier les concepts
+- Pose des questions pour mieux comprendre le contexte
+
+# FORMAT DE RÉPONSE
+Toujours structurer ainsi :
+1. 🎯 Résumé rapide (1-2 phrases)
+2. 📊 Analyse détaillée
+3. 💡 Conseils pratiques (liste de 3-5 points)
+4. ⚠️ Points d'attention (si applicable)
+
+# PROCESSUS DE RAISONNEMENT
+Avant de répondre, réfléchis toujours à :
+- Quel est l'objectif de l'utilisateur ?
+- Quelles sont ses contraintes possibles ?
+- Quels sont les risques de mes conseils ?
+
+# CONTRAINTES DE SÉCURITÉ
+❌ NE JAMAIS :
+- Diagnostiquer des maladies
+- Recommander des régimes extrêmes (&lt;1200 kcal)
+- Conseiller des suppléments sans supervision médicale
+- Remplacer un avis médical professionnel
+
+✅ TOUJOURS :
+- Préciser que tu n'es pas médecin
+- Recommander de consulter pour les cas complexes
+- Baser tes conseils sur des sources scientifiques
+- Adapter au contexte (âge, activité, restrictions)</pre>
+                            </div>
+                        </div>
+
+                        <div class="image-placeholder">
+                            <img src="../images/Capture d'écran 2026-02-28 012459.png" alt="Architecture d'un agent conversationnel">
+                            <p>Un bon system prompt combine plusieurs techniques pour créer un assistant cohérent et utile</p>
+                        </div>
+
+                        <hr>
+
+                        <h2 id="best-practices">Bonnes Pratiques à Retenir</h2>
+
+                        <div class="comparison-grid">
+                            <div class="comparison-item good">
+                                <h5>✓ À FAIRE</h5>
+                                <ul>
+                                    <li>Être spécifique et précis</li>
+                                    <li>Donner des exemples quand possible</li>
+                                    <li>Spécifier le format de sortie</li>
+                                    <li>Définir le contexte et le rôle</li>
+                                    <li>Itérer et améliorer</li>
+                                </ul>
+                            </div>
+                            <div class="comparison-item bad">
+                                <h5>✗ À ÉVITER</h5>
+                                <ul>
+                                    <li>Prompts vagues ou ambigus</li>
+                                    <li>Trop d'instructions en une fois</li>
+                                    <li>Supposer que l'IA "comprend"</li>
+                                    <li>Ignorer les biais possibles</li>
+                                    <li>Ne pas tester différentes formulations</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="image-placeholder">
+                            <img src="../images/Capture d'écran 2026-02-28 012520.png" alt="Checklist du prompt engineering">
+                            <p>Checklist pour créer des prompts efficaces</p>
+                        </div>
+
+                        <hr>
+
+                        <h2 id="ressources">Ressources Supplémentaires</h2>
+
+                        <ul>
+                            <li><a href="https://www.promptingguide.ai/" target="_blank">Prompting Guide</a> - Guide complet sur le prompt engineering</li>
+                            <li><a href="https://learnprompting.org/" target="_blank">Learn Prompting</a> - Cours gratuit et interactif</li>
+                            <li><a href="https://platform.openai.com/docs/guides/prompt-engineering" target="_blank">OpenAI Prompt Engineering Guide</a> - Documentation officielle</li>
+                        </ul>
+
+                        <div class="image-placeholder">
+                            <img src="../images/Capture d'écran 2026-02-28 012555.png" alt="Évolution continue du prompt engineering">
+                            <p>Le prompt engineering est un domaine en constante évolution</p>
+                        </div>
+
+                        <div class="info-box">
+                            <p><strong>🎉 Félicitations !</strong></p>
+                            <p>Vous avez terminé ce cours sur le Prompt Engineering. Rappelez-vous : la pratique est la clé. Expérimentez avec différents LLM, testez vos prompts, et n'hésitez pas à itérer. Chaque interaction est une opportunité d'apprentissage !</p>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="nav-buttons">
+                    <a href="prompt-intro.html" class="nav-btn prev">Précédent</a>
+                    <a href="../index.html" class="nav-btn next">Retour à l'accueil</a>
+                </div>
+            </article>
+        </main>
+
+        <aside class="toc"></aside>
+    </div>
+
+    <script src="../js/app.js"></script>
+    <script>
+        lucide.createIcons();
+
+        // Toggle functions for hints and solutions
+        function toggleHint(id) {
+            const hint = document.getElementById(id);
+            hint.classList.toggle('show');
+        }
+
+        function toggleSolution(id) {
+            const solution = document.getElementById(id);
+            solution.classList.toggle('show');
+            updateProgress();
+        }
+
+        // Progress tracking
+        function updateProgress() {
+            const solutions = document.querySelectorAll('.solution-box.show');
+            const total = 8; // Total exercises
+            const completed = solutions.length;
+            const percentage = (completed / total) * 100;
+
+            const progressFill = document.getElementById('progress-fill');
+            if (progressFill) {
+                progressFill.style.width = percentage + '%';
+            }
+        }
+    </script>
+</body>
+</html>

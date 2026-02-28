@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="fr" class="theme-dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Les Benchmarks IA - Académie IA Intuitive</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/prose.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            renderMathInElement(document.body, {
+                delimiters: [
+                    {left: "$$", right: "$$", display: true},
+                    {left: "$", right: "$", display: false}
+                ]
+            });
+        });
+    </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <style>
+        .benchmark-card {
+            background: var(--surface-2);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            margin: 2rem 0;
+            border-left: 4px solid var(--accent-500);
+        }
+        .benchmark-card h3 {
+            color: var(--accent-400);
+            margin-top: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .benchmark-card .icon {
+            width: 40px;
+            height: 40px;
+            background: var(--accent-500);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+        .score-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+            font-size: 0.9rem;
+        }
+        .score-table th {
+            background: var(--surface-3);
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid var(--accent-500);
+        }
+        .score-table td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-1);
+        }
+        .score-table tr:hover {
+            background: var(--surface-3);
+        }
+        .score-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: var(--radius-full);
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+        .score-best {
+            background: var(--success);
+            color: white;
+        }
+        .score-good {
+            background: var(--accent-500);
+            color: white;
+        }
+        .score-ok {
+            background: var(--warning);
+            color: black;
+        }
+        .calculation-box {
+            background: var(--surface-3);
+            border-radius: var(--radius-md);
+            padding: 1.5rem;
+            margin: 1rem 0;
+            font-family: var(--font-mono);
+        }
+        .calculation-step {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            margin: 1rem 0;
+            padding: 1rem;
+            background: var(--surface-1);
+            border-radius: var(--radius-md);
+            border-left: 3px solid var(--accent-500);
+        }
+        .step-number {
+            background: var(--accent-500);
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+        .example-box {
+            background: linear-gradient(135deg, var(--surface-2), var(--surface-3));
+            border-radius: var(--radius-md);
+            padding: 1.5rem;
+            margin: 1rem 0;
+            border: 1px solid var(--border-1);
+        }
+        .example-box .question {
+            background: var(--surface-1);
+            padding: 1rem;
+            border-radius: var(--radius-sm);
+            margin: 0.5rem 0;
+            font-style: italic;
+        }
+        .example-box .options {
+            margin-left: 1rem;
+        }
+        .example-box .correct {
+            color: var(--success);
+            font-weight: 600;
+        }
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+        .category-item {
+            background: var(--surface-2);
+            padding: 1rem;
+            border-radius: var(--radius-md);
+            text-align: center;
+        }
+        .category-item .percent {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--accent-400);
+        }
+        .model-comparison {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+        .model-card {
+            background: var(--surface-2);
+            padding: 1.5rem;
+            border-radius: var(--radius-md);
+            text-align: center;
+            border: 2px solid var(--border-1);
+            transition: all 0.2s;
+        }
+        .model-card:hover {
+            border-color: var(--accent-500);
+            transform: translateY(-2px);
+        }
+        .model-card.winner {
+            border-color: gold;
+            background: linear-gradient(135deg, var(--surface-2), rgba(255, 215, 0, 0.1));
+        }
+        .model-card .model-name {
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+        .model-card .model-score {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--accent-400);
+        }
+        .model-card .model-rank {
+            font-size: 0.8rem;
+            color: var(--text-3);
+        }
+        .crown {
+            color: gold;
+            font-size: 1.5rem;
+        }
+        .leaderboard {
+            background: var(--surface-2);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            margin: 1.5rem 0;
+        }
+        .leaderboard-header {
+            background: var(--accent-500);
+            color: white;
+            padding: 1rem 1.5rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        .leaderboard-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border-1);
+        }
+        .leaderboard-row:last-child {
+            border-bottom: none;
+        }
+        .leaderboard-row .rank {
+            width: 30px;
+            font-weight: bold;
+            color: var(--text-3);
+        }
+        .leaderboard-row .rank.gold { color: gold; }
+        .leaderboard-row .rank.silver { color: silver; }
+        .leaderboard-row .rank.bronze { color: #cd7f32; }
+        .formula-box {
+            background: var(--surface-1);
+            border: 2px solid var(--accent-500);
+            border-radius: var(--radius-md);
+            padding: 1.5rem;
+            margin: 1rem 0;
+            text-align: center;
+        }
+        .timeline-benchmark {
+            position: relative;
+            padding-left: 2rem;
+            margin: 1.5rem 0;
+        }
+        .timeline-benchmark::before {
+            content: '';
+            position: absolute;
+            left: 6px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--accent-500);
+        }
+        .timeline-item {
+            position: relative;
+            margin-bottom: 1.5rem;
+            padding-left: 1rem;
+        }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -2rem;
+            top: 6px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--accent-500);
+            border: 3px solid var(--surface-base);
+        }
+        .timeline-date {
+            font-weight: 600;
+            color: var(--accent-400);
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="reader-grid">
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <div class="top-controls">
+            <button class="icon-btn mobile-menu-toggle"><i data-lucide="menu"></i></button>
+            <div class="spacer"></div>
+            <button class="icon-btn theme-toggle"><i data-lucide="sun"></i></button>
+        </div>
+
+        <main class="main-content">
+            <article>
+                <header class="article-header">
+                    <p class="article-category">Fondamentaux des LLM</p>
+                    <h1 class="article-title">Comprendre les Benchmarks IA</h1>
+                </header>
+
+                <div class="content-container">
+                    <div class="prose content-body">
+                        <p class="lead">Comment mesure-t-on l'intelligence d'une IA ? Les <strong>benchmarks</strong> sont les examens standardisés du monde de l'IA. Ce guide vous explique en détail comment chaque benchmark fonctionne, comment les scores sont calculés, et qui sont les champions actuels.</p>
+
+                        <hr>
+
+                        <h2 id="introduction">Pourquoi les Benchmarks ?</h2>
+
+                        <p>Imaginez que vous voulez comparer trois étudiants. Sans examen standardisé, comment savoir qui est le meilleur ? C'est exactement le problème que résolvent les benchmarks pour l'IA.</p>
+
+                        <p>Les benchmarks permettent de :</p>
+                        <ul>
+                            <li><strong>Comparer objectivement</strong> différents modèles (GPT-4, Claude, Gemini...)</li>
+                            <li><strong>Mesurer les progrès</strong> au fil du temps</li>
+                            <li><strong>Identifier les forces et faiblesses</strong> de chaque modèle</li>
+                            <li><strong>Guider les décisions</strong> business sur quel modèle utiliser</li>
+                        </ul>
+
+                        <div class="info-box">
+                            <p><strong>⚠️ Attention aux limites</strong></p>
+                            <p>Un bon score sur un benchmark ne garantit pas que le modèle sera bon pour VOTRE cas d'usage. Les benchmarks mesurent des capacités spécifiques, pas l'utilité générale.</p>
+                        </div>
+
+                        <hr>
+
+                        <h2 id="mmlu">1. MMLU - Massive Multitask Language Understanding</h2>
+
+                        <div class="benchmark-card">
+                            <h3>
+                                <div class="icon"><i data-lucide="graduation-cap" style="width: 24px; height: 24px;"></i></div>
+                                MMLU - Le Test de Culture Générale
+                            </h3>
+
+                            <p><strong>Créé par :</strong> UC Berkeley (2020)<br>
+                            <strong>Objectif :</strong> Mesurer les connaissances générales et le raisonnement académique</p>
+
+                            <h4>📊 Composition du Test</h4>
+                            <p>MMLU contient <strong>14 000 questions</strong> couvrant <strong>57 sujets</strong> répartis en 4 catégories :</p>
+
+                            <div class="category-grid">
+                                <div class="category-item">
+                                    <div class="percent">25%</div>
+                                    <div>STEM</div>
+                                    <small>Maths, Physique, Informatique</small>
+                                </div>
+                                <div class="category-item">
+                                    <div class="percent">25%</div>
+                                    <div>Humanités</div>
+                                    <small>Histoire, Philosophie, Droit</small>
+                                </div>
+                                <div class="category-item">
+                                    <div class="percent">25%</div>
+                                    <div>Sciences Sociales</div>
+                                    <small>Économie, Psychologie, Sociologie</small>
+                                </div>
+                                <div class="category-item">
+                                    <div class="percent">25%</div>
+                                    <div>Autres</div>
+                                    <small>Médecine, Business, Éthique</small>
+                                </div>
+                            </div>
+
+                            <h4>🧮 Comment c'est Calculé ?</h4>
+
+                            <div class="calculation-step">
+                                <div class="step-number">1</div>
+                                <div>
+                                    <strong>Format des questions :</strong> QCM à 4 choix (A, B, C, D)<br>
+                                    <em>Une seule bonne réponse par question</em>
+                                </div>
+                            </div>
+
+                            <div class="calculation-step">
+                                <div class="step-number">2</div>
+                                <div>
+                                    <strong>Score par sujet :</strong><br>
+                                    $\text{Score}_{\text{sujet}} = \frac{\text{Réponses correctes}}{\text{Total questions}} \times 100$
+                                </div>
+                            </div>
+
+                            <div class="calculation-step">
+                                <div class="step-number">3</div>
+                                <div>
+                                    <strong>Score final (moyenne pondérée) :</strong><br>
+                                    $\text{MMLU} = \frac{1}{57} \sum_{i=1}^{57} \text{Score}_i$
+                                </div>
+                            </div>
+
+                            <h4>📝 Exemple de Question MMLU</h4>
+
+                            <div class="example-box">
+                                <strong>Sujet : Physique (Niveau Licence)</strong>
+                                <div class="question">
+                                    Un satellite en orbite circulaire à une altitude h au-dessus de la Terre a une période T. Si l'altitude est doublée, quelle sera la nouvelle période ?
+                                </div>
+                                <div class="options">
+                                    (A) T<br>
+                                    (B) $\sqrt{2} \cdot T$<br>
+                                    (C) $2T$<br>
+                                    <span class="correct">(D) $2\sqrt{2} \cdot T$ ✓</span>
+                                </div>
+                                <p style="margin-top: 1rem; font-size: 0.85rem;">
+                                    <em>Explication : Selon la 3ème loi de Kepler, $T^2 \propto r^3$. Si r double, $T_{\text{new}} = T \cdot 2^{3/2} = 2\sqrt{2} \cdot T$</em>
+                                </p>
+                            </div>
+
+                            <h4>🏆 Classement Actuel (Février 2026)</h4>
+
+                            <div class="model-comparison">
+                                <div class="model-card winner">
+                                    <span class="crown">👑</span>
+                                    <div class="model-name">GPT-4o</div>
+                                    <div class="model-score">92.0%</div>
+                                    <div class="model-rank">#1 - OpenAI</div>
+                                </div>
+                                <div class="model-card">
+                                    <div class="model-name">Claude 3.5</div>
+                                    <div class="model-score">90.4%</div>
+                                    <div class="model-rank">#2 - Anthropic</div>
+                                </div>
+                                <div class="model-card">
+                                    <div class="model-name">Gemini Ultra</div>
+                                    <div class="model-score">90.0%</div>
+                                    <div class="model-rank">#3 - Google</div>
+                                </div>
+                                <div class="model-card">
+                                    <div class="model-name">Llama 3.1</div>
+                                    <div class="model-score">85.5%</div>
+                                    <div class="model-rank">#4 - Meta</div>
+                                </div>
+                            </div>
+
+                            <p><strong>Référence humaine :</strong> Un expert dans tous les domaines obtiendrait ~89%. Les meilleurs modèles dépassent désormais ce niveau !</p>
+                        </div>
+
+                        <hr>
+
+                        <h2 id="hellaswag">2. HellaSwag - Le Test du Sens Commun</h2>
+
+                        <div class="benchmark-card">
+                            <h3>
+                                <div class="icon"><i data-lucide="brain" style="width: 24px; height: 24px;"></i></div>
+                                HellaSwag - Compléter des Scénarios
+                            </h3>
+
+                            <p><strong>Créé par :</strong> AI2 (2019)<br>
+                            <strong>Objectif :</strong> Mesurer le raisonnement de sens commun et la compréhension des situations quotidiennes</p>
+
+                            <h4>📊 Comment ça Fonctionne ?</h4>
+
+                            <p>Le modèle reçoit le début d'une situation et doit choisir la suite la plus logique parmi 4 options. Les mauvaises réponses sont générées par un autre modèle pour être <em>plausibles mais incorrectes</em>.</p>
+
+                            <div class="example-box">
+                                <strong>Exemple de question HellaSwag :</strong>
+                                <div class="question">
+                                    <strong>Contexte :</strong> Une femme est dans sa cuisine. Elle sort un œuf du réfrigérateur et le casse dans une poêle chaude.
+                                </div>
+                                <div class="options">
+                                    (A) Elle commence à tricoter un pull.<br>
+                                    (B) Elle met la poêle au congélateur.<br>
+                                    <span class="correct">(C) Elle remue l'œuf avec une spatule pendant qu'il cuit. ✓</span><br>
+                                    (D) Elle sort son téléphone et commande une pizza.
+                                </div>
+                            </div>
+
+                            <h4>🧮 Calcul du Score</h4>
+
+                            <div class="formula-box">
+                                $\text{HellaSwag} = \frac{\text{Scénarios correctement complétés}}{10\,042} \times 100\%$
+                            </div>
+
+                            <p><strong>Particularité :</strong> Ce benchmark utilise l'<em>adversarial filtering</em> — les distracteurs sont spécialement conçus pour tromper les modèles tout en étant évidents pour les humains.</p>
+
+                            <h4>🏆 Classement Actuel</h4>
+
+                            <table class="score-table">
+                                <thead>
+                                    <tr>
+                                        <th>Rang</th>
+                                        <th>Modèle</th>
+                                        <th>Score</th>
+                                        <th>vs. Humain (95.6%)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>🥇</td>
+                                        <td><strong>GPT-4o</strong></td>
+                                        <td><span class="score-badge score-best">95.3%</span></td>
+                                        <td>≈ Humain</td>
+                                    </tr>
+                                    <tr>
+                                        <td>🥈</td>
+                                        <td><strong>Claude 3.5 Sonnet</strong></td>
+                                        <td><span class="score-badge score-good">94.8%</span></td>
+                                        <td>-0.8%</td>
+                                    </tr>
+                                    <tr>
+                                        <td>🥉</td>
+                                        <td><strong>Gemini 1.5 Pro</strong></td>
+                                        <td><span class="score-badge score-good">93.2%</span></td>
+                                        <td>-2.4%</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <hr>
+
+                        <h2 id="humaneval">3. HumanEval - Le Test de Code</h2>
+
+                        <div class="benchmark-card">
+                            <h3>
+                                <div class="icon"><i data-lucide="code" style="width: 24px; height: 24px;"></i></div>
+                                HumanEval - Génération de Code Python
+                            </h3>
+
+                            <p><strong>Créé par :</strong> OpenAI (2021)<br>
+                            <strong>Objectif :</strong> Mesurer la capacité à générer du code fonctionnel à partir d'une description</p>
+
+                            <h4>📊 Structure du Benchmark</h4>
+
+                            <ul>
+                                <li><strong>164 problèmes</strong> de programmation Python</li>
+                                <li>Chaque problème : signature de fonction + docstring + tests unitaires</li>
+                                <li>Le modèle doit compléter le corps de la fonction</li>
+                            </ul>
+
+                            <div class="example-box">
+                                <strong>Exemple de problème HumanEval :</strong>
+                                <pre style="background: var(--surface-1); padding: 1rem; border-radius: var(--radius-sm); overflow-x: auto;">
+def has_close_elements(numbers: List[float], threshold: float) -> bool:
+    """
+    Vérifie si deux nombres dans la liste sont plus proches
+    l'un de l'autre que le seuil donné.
+
+    >>> has_close_elements([1.0, 2.0, 3.0], 0.5)
+    False
+    >>> has_close_elements([1.0, 2.8, 3.0, 4.0, 5.0, 2.0], 0.3)
+    True
+    """
+    # Le modèle doit compléter ici...</pre>
+                            </div>
+
+                            <h4>🧮 Métrique : Pass@k</h4>
+
+                            <p>HumanEval utilise la métrique <strong>Pass@k</strong>, qui mesure la probabilité qu'au moins une solution sur k tentatives soit correcte.</p>
+
+                            <div class="calculation-step">
+                                <div class="step-number">1</div>
+                                <div>
+                                    <strong>Génération :</strong> Le modèle génère <em>n</em> solutions différentes pour chaque problème (ex: n=200)
+                                </div>
+                            </div>
+
+                            <div class="calculation-step">
+                                <div class="step-number">2</div>
+                                <div>
+                                    <strong>Validation :</strong> Chaque solution est testée avec les tests unitaires<br>
+                                    <em>c</em> = nombre de solutions qui passent tous les tests
+                                </div>
+                            </div>
+
+                            <div class="calculation-step">
+                                <div class="step-number">3</div>
+                                <div>
+                                    <strong>Calcul Pass@k :</strong>
+                                    $$\text{Pass@k} = 1 - \frac{\binom{n-c}{k}}{\binom{n}{k}}$$
+                                    <em>Probabilité d'avoir au moins 1 succès en k essais</em>
+                                </div>
+                            </div>
+
+                            <div class="formula-box">
+                                <strong>Interprétation simplifiée :</strong><br>
+                                Pass@1 = "Le premier essai fonctionne"<br>
+                                Pass@10 = "Au moins 1 des 10 premiers essais fonctionne"
+                            </div>
+
+                            <h4>🏆 Classement HumanEval (Pass@1)</h4>
+
+                            <div class="leaderboard">
+                                <div class="leaderboard-header">🏆 Leaderboard HumanEval - Février 2026</div>
+                                <div class="leaderboard-row">
+                                    <span class="rank gold">1</span>
+                                    <span><strong>GPT-4o</strong> (OpenAI)</span>
+                                    <span class="score-badge score-best">92.1%</span>
+                                </div>
+                                <div class="leaderboard-row">
+                                    <span class="rank silver">2</span>
+                                    <span><strong>Claude 3.5 Sonnet</strong> (Anthropic)</span>
+                                    <span class="score-badge score-best">92.0%</span>
+                                </div>
+                                <div class="leaderboard-row">
+                                    <span class="rank bronze">3</span>
+                                    <span><strong>Gemini 1.5 Pro</strong> (Google)</span>
+                                    <span class="score-badge score-good">87.2%</span>
+                                </div>
+                                <div class="leaderboard-row">
+                                    <span class="rank">4</span>
+                                    <span><strong>DeepSeek Coder</strong></span>
+                                    <span class="score-badge score-good">86.5%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr>
+
+                        <h2 id="gsm8k">4. GSM8K - Le Test de Mathématiques</h2>
+
+                        <div class="benchmark-card">
+                            <h3>
+                                <div class="icon"><i data-lucide="calculator" style="width: 24px; height: 24px;"></i></div>
+                                GSM8K - Problèmes Mathématiques
+                            </h3>
+
+                            <p><strong>Créé par :</strong> OpenAI (2021)<br>
+                            <strong>Objectif :</strong> Évaluer le raisonnement mathématique multi-étapes (niveau école primaire/collège)</p>
+
+                            <h4>📊 Contenu du Benchmark</h4>
+
+                            <ul>
+                                <li><strong>8 500 problèmes</strong> de mathématiques (7 500 entraînement + 1 000 test)</li>
+                                <li>Problèmes en langage naturel nécessitant 2-8 étapes de raisonnement</li>
+                                <li>Uniquement des opérations de base : +, −, ×, ÷</li>
+                            </ul>
+
+                            <div class="example-box">
+                                <strong>Exemple de problème GSM8K :</strong>
+                                <div class="question">
+                                    Janet vend des œufs au marché. Elle a 16 poules qui pondent chacune 3 œufs par jour. Elle mange 3 œufs pour le petit-déjeuner et en utilise 4 pour faire des gâteaux. Elle vend le reste à 2€ l'œuf. Combien gagne-t-elle par jour ?
+                                </div>
+                                <p style="margin-top: 1rem;"><strong>Raisonnement attendu :</strong></p>
+                                <ol>
+                                    <li>Production totale : 16 × 3 = <strong>48 œufs</strong></li>
+                                    <li>Consommation personnelle : 3 + 4 = <strong>7 œufs</strong></li>
+                                    <li>Œufs vendus : 48 - 7 = <strong>41 œufs</strong></li>
+                                    <li>Revenu : 41 × 2 = <strong>82€</strong></li>
+                                </ol>
+                                <p class="correct" style="font-size: 1.1rem;">Réponse : 82€ ✓</p>
+                            </div>
+
+                            <h4>🧮 Comment c'est Évalué ?</h4>
+
+                            <div class="calculation-step">
+                                <div class="step-number">1</div>
+                                <div>
+                                    <strong>Extraction de la réponse finale :</strong> Le modèle doit produire un nombre comme réponse finale (souvent après "####")
+                                </div>
+                            </div>
+
+                            <div class="calculation-step">
+                                <div class="step-number">2</div>
+                                <div>
+                                    <strong>Comparaison exacte :</strong> La réponse doit correspondre exactement à la solution attendue
+                                </div>
+                            </div>
+
+                            <div class="formula-box">
+                                $\text{GSM8K Score} = \frac{\text{Réponses numériques correctes}}{1\,319} \times 100\%$
+                            </div>
+
+                            <h4>🏆 Impact du Chain-of-Thought</h4>
+
+                            <table class="score-table">
+                                <thead>
+                                    <tr>
+                                        <th>Modèle</th>
+                                        <th>Sans CoT</th>
+                                        <th>Avec CoT</th>
+                                        <th>Amélioration</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>GPT-4o</td>
+                                        <td>82%</td>
+                                        <td><span class="score-badge score-best">97.0%</span></td>
+                                        <td style="color: var(--success);">+15%</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Claude 3.5</td>
+                                        <td>79%</td>
+                                        <td><span class="score-badge score-best">96.4%</span></td>
+                                        <td style="color: var(--success);">+17%</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Gemini 1.5</td>
+                                        <td>75%</td>
+                                        <td><span class="score-badge score-good">94.5%</span></td>
+                                        <td style="color: var(--success);">+19%</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <p><strong>Observation clé :</strong> Le Chain-of-Thought (demander au modèle de raisonner étape par étape) améliore drastiquement les performances sur GSM8K !</p>
+                        </div>
+
+                        <hr>
+
+                        <h2 id="arc">5. ARC - Abstract Reasoning Corpus</h2>
+
+                        <div class="benchmark-card">
+                            <h3>
+                                <div class="icon"><i data-lucide="puzzle" style="width: 24px; height: 24px;"></i></div>
+                                ARC - Raisonnement Abstrait
+                            </h3>
+
+                            <p><strong>Créé par :</strong> François Chollet (2019)<br>
+                            <strong>Objectif :</strong> Mesurer l'intelligence générale et l'abstraction (test de QI visuel pour IA)</p>
+
+                            <h4>📊 Principe du Test</h4>
+
+                            <p>ARC présente des <strong>puzzles visuels</strong> où le modèle doit comprendre la règle de transformation à partir de quelques exemples, puis l'appliquer à un nouveau cas.</p>
+
+                            <div class="example-box">
+                                <strong>Exemple conceptuel ARC :</strong>
+                                <p><em>Exemples donnés :</em></p>
+                                <ul>
+                                    <li>Input: [🔴🔴🔴] → Output: [🔵🔵🔵]</li>
+                                    <li>Input: [🟢🟢] → Output: [🟡🟡]</li>
+                                </ul>
+                                <p><em>Test :</em> Input: [🟣🟣🟣🟣] → Output: ?</p>
+                                <p class="correct">Règle à déduire : Changer la couleur (rouge→bleu, vert→jaune, donc violet→???)</p>
+                            </div>
+
+                            <h4>Pourquoi ARC est Difficile ?</h4>
+
+                            <ul>
+                                <li>Chaque puzzle a une <strong>règle unique</strong> — pas de pattern répétitif à mémoriser</li>
+                                <li>Nécessite une vraie <strong>abstraction</strong>, pas juste de la reconnaissance de patterns</li>
+                                <li>Les LLM actuels plafonnent autour de 30-35% (vs. 85% pour les humains)</li>
+                            </ul>
+
+                            <h4>🏆 Classement (le benchmark le plus difficile)</h4>
+
+                            <div class="model-comparison">
+                                <div class="model-card winner">
+                                    <span class="crown">👑</span>
+                                    <div class="model-name">GPT-4o</div>
+                                    <div class="model-score">35%</div>
+                                    <div class="model-rank">Meilleur LLM</div>
+                                </div>
+                                <div class="model-card">
+                                    <div class="model-name">Claude 3.5</div>
+                                    <div class="model-score">31%</div>
+                                    <div class="model-rank">#2</div>
+                                </div>
+                                <div class="model-card">
+                                    <div class="model-name">Gemini Ultra</div>
+                                    <div class="model-score">28%</div>
+                                    <div class="model-rank">#3</div>
+                                </div>
+                                <div class="model-card" style="background: var(--success); color: white;">
+                                    <div class="model-name">👤 Humain</div>
+                                    <div class="model-score" style="color: white;">85%</div>
+                                    <div class="model-rank" style="color: rgba(255,255,255,0.8);">Référence</div>
+                                </div>
+                            </div>
+
+                            <div class="warning-box">
+                                <p><strong>Le grand écart</strong></p>
+                                <p>ARC est considéré comme le meilleur test d'intelligence générale. L'écart énorme entre humains (85%) et IA (35%) montre que les LLM actuels sont excellents en pattern matching mais faibles en raisonnement abstrait nouveau.</p>
+                            </div>
+                        </div>
+
+                        <hr>
+
+                        <h2 id="mt-bench">6. MT-Bench - Conversations Multi-Tours</h2>
+
+                        <div class="benchmark-card">
+                            <h3>
+                                <div class="icon"><i data-lucide="message-circle" style="width: 24px; height: 24px;"></i></div>
+                                MT-Bench - Qualité Conversationnelle
+                            </h3>
+
+                            <p><strong>Créé par :</strong> LMSYS (2023)<br>
+                            <strong>Objectif :</strong> Évaluer la qualité des réponses dans des conversations avec plusieurs échanges</p>
+
+                            <h4>📊 Structure du Benchmark</h4>
+
+                            <ul>
+                                <li><strong>80 questions</strong> réparties en 8 catégories</li>
+                                <li>Chaque question a un <strong>suivi (follow-up)</strong> pour tester la cohérence</li>
+                                <li>Évaluation par <strong>GPT-4 comme juge</strong> (note de 1 à 10)</li>
+                            </ul>
+
+                            <div class="category-grid">
+                                <div class="category-item">
+                                    <div class="percent">📝</div>
+                                    <div>Écriture</div>
+                                </div>
+                                <div class="category-item">
+                                    <div class="percent">🎭</div>
+                                    <div>Roleplay</div>
+                                </div>
+                                <div class="category-item">
+                                    <div class="percent">📊</div>
+                                    <div>Extraction</div>
+                                </div>
+                                <div class="category-item">
+                                    <div class="percent">🧠</div>
+                                    <div>Raisonnement</div>
+                                </div>
+                                <div class="category-item">
+                                    <div class="percent">🔢</div>
+                                    <div>Maths</div>
+                                </div>
+                                <div class="category-item">
+                                    <div class="percent">💻</div>
+                                    <div>Code</div>
+                                </div>
+                                <div class="category-item">
+                                    <div class="percent">🔬</div>
+                                    <div>STEM</div>
+                                </div>
+                                <div class="category-item">
+                                    <div class="percent">🌍</div>
+                                    <div>Humanités</div>
+                                </div>
+                            </div>
+
+                            <div class="example-box">
+                                <strong>Exemple de question MT-Bench :</strong>
+                                <div class="question">
+                                    <strong>Tour 1 :</strong> Écris une histoire courte sur un robot qui découvre les émotions.
+                                </div>
+                                <div class="question">
+                                    <strong>Tour 2 (Follow-up) :</strong> Maintenant réécris cette histoire du point de vue du créateur du robot.
+                                </div>
+                                <p style="margin-top: 1rem; font-size: 0.85rem;">
+                                    <em>Le modèle doit maintenir la cohérence entre les deux réponses tout en changeant de perspective.</em>
+                                </p>
+                            </div>
+
+                            <h4>🧮 Calcul du Score</h4>
+
+                            <div class="formula-box">
+                                $\text{MT-Bench} = \frac{1}{160} \sum_{i=1}^{160} \text{Note GPT-4}_i$<br>
+                                <small>(160 = 80 questions × 2 tours)</small>
+                            </div>
+
+                            <h4>🏆 Classement MT-Bench</h4>
+
+                            <table class="score-table">
+                                <thead>
+                                    <tr>
+                                        <th>Rang</th>
+                                        <th>Modèle</th>
+                                        <th>Score /10</th>
+                                        <th>Points forts</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>🥇</td>
+                                        <td><strong>GPT-4o</strong></td>
+                                        <td><span class="score-badge score-best">9.32</span></td>
+                                        <td>Raisonnement, Code</td>
+                                    </tr>
+                                    <tr>
+                                        <td>🥈</td>
+                                        <td><strong>Claude 3.5 Opus</strong></td>
+                                        <td><span class="score-badge score-best">9.28</span></td>
+                                        <td>Écriture, Humanités</td>
+                                    </tr>
+                                    <tr>
+                                        <td>🥉</td>
+                                        <td><strong>Gemini 1.5 Pro</strong></td>
+                                        <td><span class="score-badge score-good">8.95</span></td>
+                                        <td>STEM, Extraction</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <hr>
+
+                        <h2 id="wmt">7. WMT - Traduction Automatique</h2>
+
+                        <div class="benchmark-card">
+                            <h3>
+                                <div class="icon"><i data-lucide="languages" style="width: 24px; height: 24px;"></i></div>
+                                WMT - Workshop on Machine Translation
+                            </h3>
+
+                            <p><strong>Organisé par :</strong> Conference on Machine Translation (annuel depuis 2006)<br>
+                            <strong>Objectif :</strong> Évaluer la qualité de traduction entre différentes paires de langues</p>
+
+                            <h4>📊 Métriques Utilisées</h4>
+
+                            <div class="calculation-step">
+                                <div class="step-number">1</div>
+                                <div>
+                                    <strong>BLEU Score</strong> (Bilingual Evaluation Understudy)<br>
+                                    Mesure la similarité avec la traduction de référence basée sur les n-grams
+                                    $$\text{BLEU} = BP \cdot \exp\left(\sum_{n=1}^{4} w_n \log p_n\right)$$
+                                    <small>BP = Brevity Penalty, $p_n$ = précision des n-grams</small>
+                                </div>
+                            </div>
+
+                            <div class="calculation-step">
+                                <div class="step-number">2</div>
+                                <div>
+                                    <strong>COMET</strong> (Cross-lingual Optimized Metric for Evaluation)<br>
+                                    Utilise des embeddings pour une évaluation sémantique plus profonde (score 0-1)
+                                </div>
+                            </div>
+
+                            <div class="calculation-step">
+                                <div class="step-number">3</div>
+                                <div>
+                                    <strong>Évaluation Humaine</strong><br>
+                                    Des traducteurs professionnels notent la fluence et l'adéquation
+                                </div>
+                            </div>
+
+                            <h4>🏆 Performance en Traduction (EN→FR)</h4>
+
+                            <table class="score-table">
+                                <thead>
+                                    <tr>
+                                        <th>Modèle</th>
+                                        <th>BLEU</th>
+                                        <th>COMET</th>
+                                        <th>Éval. Humaine</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>GPT-4o</strong></td>
+                                        <td>42.5</td>
+                                        <td><span class="score-badge score-best">0.89</span></td>
+                                        <td>🥇 Meilleur</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Claude 3.5</strong></td>
+                                        <td>41.8</td>
+                                        <td><span class="score-badge score-good">0.87</span></td>
+                                        <td>🥈 Excellent</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Gemini 1.5</strong></td>
+                                        <td>40.2</td>
+                                        <td><span class="score-badge score-good">0.86</span></td>
+                                        <td>🥉 Très bon</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>DeepL</strong></td>
+                                        <td><span class="score-badge score-best">44.1</span></td>
+                                        <td>0.88</td>
+                                        <td>Spécialiste</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <div class="info-box">
+                                <p><strong>Observation intéressante</strong></p>
+                                <p>DeepL, un modèle spécialisé en traduction, obtient le meilleur score BLEU. Mais GPT-4o gagne sur COMET et l'évaluation humaine car il capture mieux les nuances et le contexte. Les métriques ne racontent pas toute l'histoire !</p>
+                            </div>
+                        </div>
+
+                        <hr>
+
+                        <h2 id="comparison">Comparaison Globale des Modèles</h2>
+
+                        <p>Voici un tableau récapitulatif des performances des principaux modèles sur les benchmarks majeurs :</p>
+
+                        <div style="overflow-x: auto;">
+                            <table class="score-table">
+                                <thead>
+                                    <tr>
+                                        <th>Benchmark</th>
+                                        <th>GPT-4o</th>
+                                        <th>Claude 3.5</th>
+                                        <th>Gemini 1.5</th>
+                                        <th>Llama 3.1</th>
+                                        <th>Champion</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>MMLU</strong></td>
+                                        <td><span class="score-badge score-best">92.0%</span></td>
+                                        <td>90.4%</td>
+                                        <td>90.0%</td>
+                                        <td>85.5%</td>
+                                        <td>🏆 GPT-4o</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>HellaSwag</strong></td>
+                                        <td><span class="score-badge score-best">95.3%</span></td>
+                                        <td>94.8%</td>
+                                        <td>93.2%</td>
+                                        <td>88.0%</td>
+                                        <td>🏆 GPT-4o</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>HumanEval</strong></td>
+                                        <td><span class="score-badge score-best">92.1%</span></td>
+                                        <td>92.0%</td>
+                                        <td>87.2%</td>
+                                        <td>80.5%</td>
+                                        <td>🏆 GPT-4o</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>GSM8K</strong></td>
+                                        <td><span class="score-badge score-best">97.0%</span></td>
+                                        <td>96.4%</td>
+                                        <td>94.5%</td>
+                                        <td>84.5%</td>
+                                        <td>🏆 GPT-4o</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>ARC</strong></td>
+                                        <td><span class="score-badge score-ok">35%</span></td>
+                                        <td>31%</td>
+                                        <td>28%</td>
+                                        <td>25%</td>
+                                        <td>🏆 GPT-4o</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>MT-Bench</strong></td>
+                                        <td><span class="score-badge score-best">9.32</span></td>
+                                        <td>9.28</td>
+                                        <td>8.95</td>
+                                        <td>8.20</td>
+                                        <td>🏆 GPT-4o</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <h3>🎯 Quel Modèle Choisir ?</h3>
+
+                        <div class="category-grid">
+                            <div class="category-item" style="text-align: left; padding: 1.5rem;">
+                                <strong style="color: var(--accent-400);">📊 Pour l'analyse/raisonnement</strong>
+                                <p style="margin: 0.5rem 0;">GPT-4o domine sur MMLU et GSM8K</p>
+                            </div>
+                            <div class="category-item" style="text-align: left; padding: 1.5rem;">
+                                <strong style="color: var(--accent-400);">💻 Pour le code</strong>
+                                <p style="margin: 0.5rem 0;">GPT-4o et Claude 3.5 sont à égalité (~92%)</p>
+                            </div>
+                            <div class="category-item" style="text-align: left; padding: 1.5rem;">
+                                <strong style="color: var(--accent-400);">✍️ Pour l'écriture créative</strong>
+                                <p style="margin: 0.5rem 0;">Claude 3.5 excelle en style et nuances</p>
+                            </div>
+                            <div class="category-item" style="text-align: left; padding: 1.5rem;">
+                                <strong style="color: var(--accent-400);">🔒 Pour des données sensibles</strong>
+                                <p style="margin: 0.5rem 0;">Llama 3.1 (open source, hébergement local)</p>
+                            </div>
+                        </div>
+
+                        <hr>
+
+                        <h2 id="conclusion">Conclusion</h2>
+
+                        <p>Les benchmarks sont des outils essentiels pour comparer les modèles, mais ils ne racontent pas toute l'histoire. Voici les points clés à retenir :</p>
+
+                        <ul>
+                            <li><strong>GPT-4o</strong> domine la plupart des benchmarks en 2026</li>
+                            <li><strong>Claude 3.5</strong> excelle en écriture et est très proche sur le code</li>
+                            <li><strong>Gemini 1.5</strong> offre le meilleur rapport contexte/performance (1M tokens)</li>
+                            <li><strong>ARC</strong> reste le grand défi — les IA sont encore loin des humains en raisonnement abstrait</li>
+                            <li>Le <strong>Chain-of-Thought</strong> améliore drastiquement les performances mathématiques</li>
+                        </ul>
+
+                        <div class="info-box">
+                            <p><strong>💡 Conseil final</strong></p>
+                            <p>Ne choisissez pas un modèle uniquement sur ses scores de benchmark. Testez-le sur VOS cas d'usage spécifiques. Un modèle "moins bon" sur MMLU pourrait être parfait pour vos besoins particuliers.</p>
+                        </div>
+
+                        <hr>
+
+                        <h2 id="references">Références</h2>
+
+                        <ol>
+                            <li>Hendrycks et al. "Measuring Massive Multitask Language Understanding" (2020) - MMLU</li>
+                            <li>Zellers et al. "HellaSwag: Can a Machine Really Finish Your Sentence?" (2019)</li>
+                            <li>Chen et al. "Evaluating Large Language Models Trained on Code" (2021) - HumanEval</li>
+                            <li>Cobbe et al. "Training Verifiers to Solve Math Word Problems" (2021) - GSM8K</li>
+                            <li>Chollet, François "On the Measure of Intelligence" (2019) - ARC</li>
+                            <li>Zheng et al. "Judging LLM-as-a-Judge" (2023) - MT-Bench</li>
+                        </ol>
+
+                    </div>
+                </div>
+
+                <div class="nav-buttons">
+                    <a href="fine-tuning.html" class="nav-btn prev">Précédent</a>
+                    <a href="gpt2-scratch.html" class="nav-btn next">Suivant</a>
+                </div>
+            </article>
+        </main>
+
+        <aside class="toc"></aside>
+    </div>
+    <script src="../js/app.js"></script>
+    <script>lucide.createIcons();</script>
+</body>
+</html>

@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="fr" class="theme-dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 1 - Exercice | Quiz IA - Académie IA Intuitive</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/prose.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --quiz-primary: #6366f1;
+            --quiz-success: #10b981;
+            --quiz-error: #ef4444;
+            --quiz-warning: #f59e0b;
+            --quiz-info: #3b82f6;
+        }
+
+        .quiz-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .quiz-header {
+            text-align: center;
+            padding: 2rem;
+            background: linear-gradient(135deg, var(--surface-2) 0%, var(--surface-3) 100%);
+            border-radius: var(--radius-lg);
+            margin-bottom: 2rem;
+            border: 1px solid var(--border-1);
+        }
+
+        .quiz-header h1 {
+            font-size: 1.75rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--quiz-primary), var(--quiz-info));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .quiz-header p {
+            color: var(--text-2);
+            font-size: 1rem;
+        }
+
+        .quiz-intro {
+            background: var(--surface-2);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border-left: 4px solid var(--quiz-primary);
+        }
+
+        .quiz-intro h2 {
+            color: var(--text-1);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .quiz-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .stat-card {
+            background: var(--surface-3);
+            padding: 1rem;
+            border-radius: var(--radius-md);
+            text-align: center;
+        }
+
+        .stat-card .number {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--quiz-primary);
+        }
+
+        .stat-card .label {
+            font-size: 0.85rem;
+            color: var(--text-3);
+        }
+
+        /* Progress Bar */
+        .quiz-progress {
+            background: var(--surface-2);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            position: sticky;
+            top: 80px;
+            z-index: 10;
+            box-shadow: var(--shadow-md);
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .progress-text {
+            font-weight: 600;
+            color: var(--text-1);
+        }
+
+        .progress-score {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--quiz-primary);
+        }
+
+        .progress-bar {
+            height: 12px;
+            background: var(--surface-3);
+            border-radius: var(--radius-full);
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--quiz-primary), var(--quiz-info));
+            border-radius: var(--radius-full);
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+
+        /* Question Cards */
+        .question-card {
+            background: var(--surface-2);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            border: 2px solid var(--border-1);
+            transition: all 0.3s ease;
+        }
+
+        .question-card.answered-correct {
+            border-color: var(--quiz-success);
+            background: linear-gradient(135deg, var(--surface-2) 0%, rgba(16, 185, 129, 0.1) 100%);
+        }
+
+        .question-card.answered-wrong {
+            border-color: var(--quiz-error);
+            background: linear-gradient(135deg, var(--surface-2) 0%, rgba(239, 68, 68, 0.1) 100%);
+        }
+
+        .question-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .question-number {
+            background: var(--quiz-primary);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .question-meta {
+            flex: 1;
+        }
+
+        .question-category {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--quiz-info);
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.25rem;
+        }
+
+        .question-text {
+            font-size: 1.1rem;
+            color: var(--text-1);
+            line-height: 1.5;
+        }
+
+        .question-points {
+            background: var(--surface-3);
+            padding: 0.25rem 0.75rem;
+            border-radius: var(--radius-full);
+            font-size: 0.8rem;
+            color: var(--text-2);
+            white-space: nowrap;
+        }
+
+        /* Options */
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .option-item {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .option-item input {
+            position: absolute;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            padding: 1rem 1.25rem;
+            background: var(--surface-3);
+            border: 2px solid var(--border-1);
+            border-radius: var(--radius-md);
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .option-label:hover {
+            border-color: var(--quiz-primary);
+            background: var(--surface-1);
+        }
+
+        .option-marker {
+            width: 28px;
+            height: 28px;
+            border: 2px solid var(--border-1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--text-2);
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+        }
+
+        .option-text {
+            flex: 1;
+            color: var(--text-1);
+            line-height: 1.4;
+        }
+
+        .option-item input:checked + .option-label {
+            border-color: var(--quiz-primary);
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        .option-item input:checked + .option-label .option-marker {
+            background: var(--quiz-primary);
+            border-color: var(--quiz-primary);
+            color: white;
+        }
+
+        /* Correct/Wrong States */
+        .option-item.correct .option-label {
+            border-color: var(--quiz-success);
+            background: rgba(16, 185, 129, 0.15);
+        }
+
+        .option-item.correct .option-marker {
+            background: var(--quiz-success);
+            border-color: var(--quiz-success);
+            color: white;
+        }
+
+        .option-item.wrong .option-label {
+            border-color: var(--quiz-error);
+            background: rgba(239, 68, 68, 0.15);
+        }
+
+        .option-item.wrong .option-marker {
+            background: var(--quiz-error);
+            border-color: var(--quiz-error);
+            color: white;
+        }
+
+        .option-item.disabled {
+            pointer-events: none;
+        }
+
+        /* Feedback */
+        .question-feedback {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            border-radius: var(--radius-md);
+            display: none;
+        }
+
+        .question-feedback.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .question-feedback.correct {
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid var(--quiz-success);
+        }
+
+        .question-feedback.wrong {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid var(--quiz-error);
+        }
+
+        .feedback-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .feedback-header.correct {
+            color: var(--quiz-success);
+        }
+
+        .feedback-header.wrong {
+            color: var(--quiz-error);
+        }
+
+        .feedback-text {
+            color: var(--text-2);
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        /* Results Panel */
+        .quiz-results {
+            display: none;
+            background: linear-gradient(135deg, var(--surface-2) 0%, var(--surface-3) 100%);
+            border-radius: var(--radius-lg);
+            padding: 3rem 2rem;
+            text-align: center;
+            margin-top: 2rem;
+            border: 2px solid var(--quiz-primary);
+            animation: fadeIn 0.5s ease;
+        }
+
+        .quiz-results.show {
+            display: block;
+        }
+
+        .results-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            font-size: 2.5rem;
+        }
+
+        .results-icon.excellent {
+            background: linear-gradient(135deg, var(--quiz-success), #059669);
+        }
+
+        .results-icon.good {
+            background: linear-gradient(135deg, var(--quiz-info), #2563eb);
+        }
+
+        .results-icon.average {
+            background: linear-gradient(135deg, var(--quiz-warning), #d97706);
+        }
+
+        .results-icon.needs-work {
+            background: linear-gradient(135deg, var(--quiz-error), #dc2626);
+        }
+
+        .results-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--text-1);
+        }
+
+        .results-score {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--quiz-primary), var(--quiz-info));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 1rem 0;
+        }
+
+        .results-breakdown {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin: 2rem 0;
+            padding: 1.5rem;
+            background: var(--surface-1);
+            border-radius: var(--radius-md);
+        }
+
+        .breakdown-item {
+            text-align: center;
+        }
+
+        .breakdown-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .breakdown-value.correct { color: var(--quiz-success); }
+        .breakdown-value.wrong { color: var(--quiz-error); }
+        .breakdown-value.total { color: var(--quiz-primary); }
+
+        .breakdown-label {
+            font-size: 0.85rem;
+            color: var(--text-3);
+        }
+
+        .results-message {
+            padding: 1rem;
+            background: var(--surface-1);
+            border-radius: var(--radius-md);
+            margin-bottom: 1.5rem;
+            color: var(--text-2);
+            line-height: 1.6;
+        }
+
+        .results-level {
+            display: inline-block;
+            padding: 0.5rem 1.5rem;
+            border-radius: var(--radius-full);
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .level-expert { background: var(--quiz-success); color: white; }
+        .level-advanced { background: var(--quiz-info); color: white; }
+        .level-intermediate { background: var(--quiz-warning); color: black; }
+        .level-beginner { background: var(--quiz-error); color: white; }
+
+        .results-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 1.5rem;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.875rem 1.5rem;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+            font-size: 1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--quiz-primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #4f46e5;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: var(--surface-3);
+            color: var(--text-1);
+            border: 1px solid var(--border-1);
+        }
+
+        .btn-secondary:hover {
+            background: var(--surface-1);
+            border-color: var(--quiz-primary);
+        }
+
+        .btn-success {
+            background: var(--quiz-success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        .start-quiz-section {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .questions-section {
+            display: none;
+        }
+
+        .questions-section.show {
+            display: block;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .animate-pulse {
+            animation: pulse 2s infinite;
+        }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            .quiz-progress {
+                position: relative;
+                top: 0;
+            }
+
+            .question-header {
+                flex-direction: column;
+            }
+
+            .results-breakdown {
+                grid-template-columns: 1fr;
+            }
+
+            .results-actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="reader-grid">
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <div class="top-controls">
+            <button class="icon-btn mobile-menu-toggle"><i data-lucide="menu"></i></button>
+            <div class="spacer"></div>
+            <button class="icon-btn theme-toggle"><i data-lucide="sun"></i></button>
+        </div>
+
+        <main class="main-content">
+            <article>
+                <div class="quiz-container">
+                    <!-- Quiz Header -->
+                    <div class="quiz-header">
+                        <p style="font-size: 0.85rem; color: var(--quiz-info); margin-bottom: 0.5rem;">📚 Module 1 - Exercice</p>
+                        <h1>🧠 Test de Connaissances IA</h1>
+                        <p>Évaluez votre niveau sur les LLM et le Prompt Engineering</p>
+                    </div>
+
+                    <!-- Introduction -->
+                    <div class="quiz-intro" id="quiz-intro">
+                        <h2><i data-lucide="info" style="width: 24px; height: 24px;"></i> À propos de ce quiz</h2>
+                        <p>Ce test évalue votre compréhension des <strong>grands modèles de langage (LLM)</strong>, des concepts fondamentaux de l'IA générative et des techniques de <strong>Prompt Engineering</strong>.</p>
+
+                        <p>Les questions couvrent :</p>
+                        <ul>
+                            <li>📚 <strong>Terminologies et concepts</strong> — Comprendre le vocabulaire de l'IA</li>
+                            <li>🔧 <strong>Techniques de prompting</strong> — Zero-shot, Few-shot, Chain-of-Thought</li>
+                            <li>🛠️ <strong>Outils et usages</strong> — Applications pratiques des LLM</li>
+                            <li>🔒 <strong>Sécurité et architecture</strong> — RAG, Fine-tuning, données</li>
+                        </ul>
+
+                        <div class="quiz-stats">
+                            <div class="stat-card">
+                                <div class="number">21</div>
+                                <div class="label">Questions</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="number">~15</div>
+                                <div class="label">Minutes</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="number">21</div>
+                                <div class="label">Points max</div>
+                            </div>
+                        </div>
+
+                        <div class="start-quiz-section">
+                            <button class="btn btn-primary btn-lg animate-pulse" onclick="startQuiz()">
+                                <i data-lucide="play" style="width: 20px; height: 20px;"></i>
+                                Commencer le Quiz
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="quiz-progress" id="quiz-progress" style="display: none;">
+                        <div class="progress-info">
+                            <span class="progress-text">Question <span id="current-question">1</span> sur 21</span>
+                            <span class="progress-score">Score: <span id="current-score">0</span>/21</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progress-fill"></div>
+                        </div>
+                    </div>
+
+                    <!-- Questions -->
+                    <div class="questions-section" id="questions-section">
+                        <!-- Questions will be generated by JavaScript -->
+                    </div>
+
+                    <!-- Results -->
+                    <div class="quiz-results" id="quiz-results">
+                        <div class="results-icon" id="results-icon">🎯</div>
+                        <div class="results-level" id="results-level">Niveau</div>
+                        <h2 class="results-title">Quiz Terminé !</h2>
+                        <div class="results-score" id="results-score">0/15</div>
+
+                        <div class="results-breakdown">
+                            <div class="breakdown-item">
+                                <div class="breakdown-value correct" id="correct-count">0</div>
+                                <div class="breakdown-label">Bonnes réponses</div>
+                            </div>
+                            <div class="breakdown-item">
+                                <div class="breakdown-value wrong" id="wrong-count">0</div>
+                                <div class="breakdown-label">Mauvaises réponses</div>
+                            </div>
+                            <div class="breakdown-item">
+                                <div class="breakdown-value total">21</div>
+                                <div class="breakdown-label">Total questions</div>
+                            </div>
+                        </div>
+
+                        <div class="results-message" id="results-message">
+                            Votre message personnalisé apparaîtra ici.
+                        </div>
+
+                        <div class="results-actions">
+                            <button class="btn btn-secondary" onclick="restartQuiz()">
+                                <i data-lucide="refresh-cw" style="width: 18px; height: 18px;"></i>
+                                Refaire le quiz
+                            </button>
+                            <a href="prompt-intro.html" class="btn btn-success">
+                                <i data-lucide="arrow-right" style="width: 18px; height: 18px;"></i>
+                                Continuer le cours
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="nav-buttons" style="margin-top: 2rem;">
+                    <a href="gpt2-scratch.html" class="nav-btn prev">Précédent</a>
+                    <a href="prompt-intro.html" class="nav-btn next">Suivant</a>
+                </div>
+            </article>
+        </main>
+
+        <aside class="toc"></aside>
+    </div>
+
+    <script src="../js/app.js"></script>
+    <script>
+        // Quiz Data
+        const quizQuestions = [
+            {
+                id: 1,
+                category: "Terminologies et Concepts",
+                question: "Comment définiriez-vous le \"Prompt Engineering\" dans un environnement professionnel ?",
+                options: [
+                    "Un langage de programmation spécifique permettant de coder directement les neurones d'un LLM.",
+                    "La discipline consistant à structurer, affiner et optimiser les instructions d'entrée pour orienter les modèles de langage vers des résultats précis et exploitables.",
+                    "L'action de poser des questions simples à une IA pour obtenir une réponse rapide.",
+                    "Le processus de création d'interfaces utilisateur pour les chatbots."
+                ],
+                correct: 1,
+                explanation: "Le Prompt Engineering est l'art de concevoir des instructions optimisées pour guider les LLM vers des sorties précises, cohérentes et adaptées aux besoins métier."
+            },
+            {
+                id: 2,
+                category: "Terminologies et Concepts",
+                question: "Qu'est-ce que le \"Context Engineering\" dans le déploiement d'une solution d'IA ?",
+                options: [
+                    "Le paramétrage du contexte géographique et du fuseau horaire de l'outil IA.",
+                    "La configuration matérielle des serveurs hébergeant les modèles de langage.",
+                    "L'art de sélectionner et d'injecter les données de référence pertinentes dans le prompt pour ancrer la réponse dans une réalité métier et limiter les hallucinations.",
+                    "La gestion des droits d'accès aux différents contextes de données."
+                ],
+                correct: 2,
+                explanation: "Le Context Engineering consiste à fournir au modèle les informations contextuelles nécessaires pour produire des réponses pertinentes et ancrées dans la réalité métier."
+            },
+            {
+                id: 3,
+                category: "Techniques de Prompting",
+                question: "Qu'est-ce que l'approche \"Zero-shot prompting\" ?",
+                options: [
+                    "Une requête qui ne contient aucun mot-clé technique.",
+                    "Soumettre une requête à l'IA sans lui donner aucun exemple préalable pour la guider.",
+                    "Une technique permettant de générer une image à partir d'un texte vide.",
+                    "Un prompt qui produit zéro résultat utile."
+                ],
+                correct: 1,
+                explanation: "Le zero-shot prompting consiste à demander au modèle d'effectuer une tâche sans lui fournir d'exemples. Le modèle se base uniquement sur son entraînement."
+            },
+            {
+                id: 4,
+                category: "Techniques de Prompting",
+                question: "Quelle est la différence entre \"Few-shot\" et \"One-shot\" prompting ?",
+                options: [
+                    "Il n'y a aucune différence, ce sont des synonymes.",
+                    "One-shot fournit un seul exemple, few-shot en fournit plusieurs pour guider le modèle.",
+                    "Few-shot est plus rapide que one-shot.",
+                    "One-shot utilise des images, few-shot utilise du texte."
+                ],
+                correct: 1,
+                explanation: "Le one-shot prompting donne un seul exemple au modèle, tandis que le few-shot en fournit plusieurs (généralement 2-5) pour mieux guider le format et le style de réponse."
+            },
+            {
+                id: 5,
+                category: "Techniques de Prompting",
+                question: "Qu'est-ce que le \"Chain-of-Thought\" (CoT) prompting ?",
+                options: [
+                    "Une technique qui relie plusieurs chatbots entre eux.",
+                    "Une méthode pour créer des conversations en chaîne avec l'IA.",
+                    "Une technique qui encourage le modèle à raisonner étape par étape avant de donner sa réponse finale.",
+                    "Un système de vérification des réponses de l'IA."
+                ],
+                correct: 2,
+                explanation: "Le Chain-of-Thought pousse le modèle à décomposer son raisonnement en étapes explicites, ce qui améliore significativement la qualité des réponses sur les tâches complexes."
+            },
+            {
+                id: 6,
+                category: "Terminologies et Concepts",
+                question: "Quelle est la distinction clé entre un \"Assistant IA\" et un \"Agent IA\" ?",
+                options: [
+                    "L'assistant est une voix, l'agent est un texte.",
+                    "Un assistant est simplement une version plus ancienne d'un agent.",
+                    "L'assistant aide via le dialogue, tandis que l'agent peut exécuter des actions et utiliser des outils de manière autonome.",
+                    "Il n'y a pas de différence, ce sont des synonymes marketing."
+                ],
+                correct: 2,
+                explanation: "Un assistant répond aux questions et aide à la réflexion, tandis qu'un agent peut agir de manière autonome : naviguer sur le web, exécuter du code, interagir avec des APIs, etc."
+            },
+            {
+                id: 7,
+                category: "Outils et Usages",
+                question: "Qu'est-ce qu'une \"instruction système\" (System Prompt) ?",
+                options: [
+                    "Un message automatique envoyé par l'IA en cas d'erreur.",
+                    "Une commande pour redémarrer le modèle de langage.",
+                    "Une consigne structurelle qui définit le comportement, le rôle et les contraintes de l'IA pour toute la session.",
+                    "Le premier message que l'utilisateur envoie à l'IA."
+                ],
+                correct: 2,
+                explanation: "Le System Prompt définit le \"personnage\" de l'IA, ses règles de comportement et ses limites. Il persiste tout au long de la conversation."
+            },
+            {
+                id: 8,
+                category: "Terminologies et Concepts",
+                question: "Qu'est-ce que la \"fenêtre de contexte\" (Context Window) d'un LLM ?",
+                options: [
+                    "Le cadre visuel de l'interface de discussion avec l'outil IA.",
+                    "La limite maximale de tokens que le modèle peut traiter en une seule requête.",
+                    "Le temps que l'IA met pour répondre à une question complexe.",
+                    "La fenêtre pop-up qui affiche les paramètres du modèle."
+                ],
+                correct: 1,
+                explanation: "La fenêtre de contexte représente la quantité maximale d'information (en tokens) que le modèle peut \"voir\" simultanément. GPT-4 peut traiter jusqu'à 128k tokens."
+            },
+            {
+                id: 9,
+                category: "Outils et Usages",
+                question: "Qu'est-ce qu'un outil d'IA \"Multimodal\" (ex: GPT-4o, Gemini) ?",
+                options: [
+                    "Un modèle qui propose plusieurs modes de réponse (rapide, créatif, précis).",
+                    "Un outil qui peut être utilisé par plusieurs personnes en même temps.",
+                    "Une IA capable d'interpréter et de produire différents formats : texte, image, son, vidéo.",
+                    "Un modèle qui fonctionne sur plusieurs appareils."
+                ],
+                correct: 2,
+                explanation: "Les modèles multimodaux peuvent comprendre et générer plusieurs types de contenu : texte, images, audio, et parfois vidéo. Ils unifient plusieurs modalités en un seul système."
+            },
+            {
+                id: 10,
+                category: "Architecture et Sécurité",
+                question: "Pourquoi privilégier le RAG (Retrieval-Augmented Generation) au Fine-tuning pour une base documentaire métier ?",
+                options: [
+                    "Le Fine-tuning est trop gourmand en énergie.",
+                    "Le RAG permet d'accéder à des documents mis à jour en temps réel sans réentraîner le modèle.",
+                    "Le Fine-tuning est interdit par la réglementation européenne.",
+                    "Le RAG est toujours moins cher que le Fine-tuning."
+                ],
+                correct: 1,
+                explanation: "Le RAG récupère dynamiquement les informations pertinentes depuis une base de connaissances, permettant des mises à jour en temps réel sans coût de réentraînement."
+            },
+            {
+                id: 11,
+                category: "Architecture et Sécurité",
+                question: "Que signifie l'\"hallucination\" dans le contexte des LLM ?",
+                options: [
+                    "Une erreur de connexion au serveur.",
+                    "Le fait que le modèle génère des informations fausses ou inventées avec une apparence de certitude.",
+                    "Une fonctionnalité permettant de créer des images artistiques.",
+                    "Un bug dans l'interface utilisateur."
+                ],
+                correct: 1,
+                explanation: "Les hallucinations sont des réponses confiantes mais factuellement incorrectes. C'est un défi majeur des LLM qu'on peut atténuer via le RAG et la vérification des sources."
+            },
+            {
+                id: 12,
+                category: "Outils et Usages",
+                question: "Quel est l'intérêt principal d'un \"Copilot\" intégré aux outils de productivité ?",
+                options: [
+                    "Remplacer complètement la validation humaine.",
+                    "Servir de moteur de recherche indexant les fichiers publics.",
+                    "Assister la création de brouillons, la synthèse de réunions et l'analyse de données.",
+                    "Gérer automatiquement les mises à jour logicielles."
+                ],
+                correct: 2,
+                explanation: "Les Copilots augmentent la productivité en assistant les tâches quotidiennes : rédaction, résumé, analyse de données, tout en maintenant l'humain dans la boucle de validation."
+            },
+            {
+                id: 13,
+                category: "Techniques de Prompting",
+                question: "Qu'est-ce que le \"Prompt Chaining\" ?",
+                options: [
+                    "Enchaîner des prompts où la sortie d'un prompt devient l'entrée du suivant.",
+                    "Créer une chaîne de chatbots qui travaillent ensemble.",
+                    "Répéter le même prompt plusieurs fois pour obtenir différentes réponses.",
+                    "Connecter physiquement plusieurs ordinateurs pour augmenter la puissance de calcul."
+                ],
+                correct: 0,
+                explanation: "Le Prompt Chaining décompose une tâche complexe en étapes séquentielles. Chaque prompt traite une partie du problème, et ses résultats alimentent le prompt suivant."
+            },
+            {
+                id: 14,
+                category: "Architecture et Sécurité",
+                question: "Quel risque surveiller en priorité lors de l'adoption de l'IA dans une organisation ?",
+                options: [
+                    "La saturation de la mémoire vive des ordinateurs.",
+                    "L'augmentation incontrôlée des coûts de licence logicielle.",
+                    "La dérive du modèle, les biais algorithmiques et les risques liés à la confidentialité des données.",
+                    "Le manque de compatibilité avec les navigateurs anciens."
+                ],
+                correct: 2,
+                explanation: "Les principaux risques incluent : la dérive des performances, les biais discriminatoires, les fuites de données sensibles, et les hallucinations potentiellement dangereuses."
+            },
+            {
+                id: 15,
+                category: "Terminologies et Concepts",
+                question: "Qu'est-ce qu'un \"token\" dans le contexte des LLM ?",
+                options: [
+                    "Une monnaie virtuelle utilisée pour payer l'utilisation de l'IA.",
+                    "L'unité de base du texte traitée par le modèle (mot, partie de mot, ou caractère).",
+                    "Un jeton physique d'authentification.",
+                    "Le temps de réponse du modèle mesuré en millisecondes."
+                ],
+                correct: 1,
+                explanation: "Un token est l'unité fondamentale que les LLM manipulent. Il peut représenter un mot entier, une partie de mot (subword), ou des caractères spéciaux. En moyenne, 1 token ≈ 0.75 mot en anglais."
+            },
+            {
+                id: 16,
+                category: "Architecture et Sécurité",
+                question: "Qu'est-ce que le \"Fine-tuning\" d'un modèle de langage ?",
+                options: [
+                    "Ajuster manuellement les paramètres de l'interface utilisateur.",
+                    "Réentraîner un modèle pré-entraîné sur un jeu de données spécifique pour l'adapter à un domaine particulier.",
+                    "Optimiser la vitesse de réponse du serveur.",
+                    "Corriger les fautes d'orthographe dans les réponses de l'IA."
+                ],
+                correct: 1,
+                explanation: "Le Fine-tuning adapte un modèle généraliste à un domaine spécifique en continuant son entraînement sur des données ciblées, modifiant ainsi ses poids pour mieux performer sur certaines tâches."
+            },
+            {
+                id: 17,
+                category: "Terminologies et Concepts",
+                question: "Qu'est-ce que l'\"Embedding\" dans le contexte des LLM ?",
+                options: [
+                    "Le processus d'intégration d'une IA dans un site web.",
+                    "Une représentation vectorielle dense qui capture le sens sémantique d'un mot ou d'une phrase.",
+                    "Le code HTML nécessaire pour afficher un chatbot.",
+                    "La compression des fichiers de données."
+                ],
+                correct: 1,
+                explanation: "L'embedding transforme les tokens en vecteurs numériques denses où les mots proches sémantiquement sont proches dans l'espace vectoriel (ex: 'roi' et 'reine')."
+            },
+            {
+                id: 18,
+                category: "Outils et Usages",
+                question: "Qu'est-ce qu'un \"Workflow Agentic\" (flux de travail agentique) ?",
+                options: [
+                    "Un processus où plusieurs agents IA collaborent et s'orchestrent pour accomplir des tâches complexes de manière autonome.",
+                    "Un tableau de bord pour suivre les performances des employés.",
+                    "Une méthode de gestion de projet traditionnelle.",
+                    "Un logiciel de création de diagrammes."
+                ],
+                correct: 0,
+                explanation: "Un workflow agentic implique des agents IA capables de planifier, exécuter et vérifier des tâches en boucle, utilisant des outils et prenant des décisions autonomes."
+            },
+            {
+                id: 19,
+                category: "Techniques de Prompting",
+                question: "Qu'est-ce que la technique du \"Role Prompting\" ?",
+                options: [
+                    "Demander à l'IA de jouer différents jeux de rôle pour le divertissement.",
+                    "Assigner un rôle ou une persona spécifique à l'IA pour orienter ses réponses (ex: 'Tu es un expert en cybersécurité').",
+                    "Créer plusieurs comptes utilisateurs distincts.",
+                    "Programmer l'IA pour qu'elle change de voix."
+                ],
+                correct: 1,
+                explanation: "Le Role Prompting définit une expertise ou personnalité pour l'IA, ce qui oriente le ton, le niveau technique et la perspective des réponses générées."
+            },
+            {
+                id: 20,
+                category: "Architecture et Sécurité",
+                question: "Qu'est-ce que le \"Prompt Injection\" ?",
+                options: [
+                    "Une technique d'optimisation des prompts.",
+                    "Une attaque qui tente de manipuler l'IA en injectant des instructions malveillantes dans l'entrée utilisateur.",
+                    "L'ajout automatique de contexte par le système.",
+                    "Une méthode pour accélérer les temps de réponse."
+                ],
+                correct: 1,
+                explanation: "Le Prompt Injection est une vulnérabilité de sécurité où un attaquant contourne les instructions système en cachant des commandes dans son input pour détourner le comportement de l'IA."
+            },
+            {
+                id: 21,
+                category: "Terminologies et Concepts",
+                question: "Qu'est-ce que la \"Température\" (Temperature) dans la génération de texte ?",
+                options: [
+                    "La chaleur générée par le processeur pendant l'inférence.",
+                    "Un paramètre qui contrôle le degré d'aléatoire des réponses : plus élevé = plus créatif, plus bas = plus déterministe.",
+                    "La vitesse à laquelle le modèle apprend.",
+                    "Un indicateur de la fiabilité des sources citées."
+                ],
+                correct: 1,
+                explanation: "La température contrôle la distribution de probabilité lors de la sélection du prochain token. Température 0 = réponses prévisibles, température élevée = réponses plus variées et créatives."
+            }
+        ];
+
+        // Quiz State
+        let currentQuestion = 0;
+        let score = 0;
+        let answeredQuestions = new Set();
+        let userAnswers = {};
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            lucide.createIcons();
+        });
+
+        function startQuiz() {
+            document.getElementById('quiz-intro').style.display = 'none';
+            document.getElementById('quiz-progress').style.display = 'block';
+            document.getElementById('questions-section').classList.add('show');
+
+            renderQuestions();
+            updateProgress();
+        }
+
+        function renderQuestions() {
+            const container = document.getElementById('questions-section');
+            container.innerHTML = '';
+
+            quizQuestions.forEach((q, index) => {
+                const questionHtml = `
+                    <div class="question-card" id="question-${q.id}" data-question-id="${q.id}">
+                        <div class="question-header">
+                            <div class="question-number">${index + 1}</div>
+                            <div class="question-meta">
+                                <div class="question-category">${q.category}</div>
+                                <div class="question-text">${q.question}</div>
+                            </div>
+                            <div class="question-points">1 pt</div>
+                        </div>
+                        <div class="options-list" id="options-${q.id}">
+                            ${q.options.map((opt, optIndex) => `
+                                <div class="option-item" id="option-${q.id}-${optIndex}">
+                                    <input type="radio"
+                                           name="question-${q.id}"
+                                           id="q${q.id}-opt${optIndex}"
+                                           value="${optIndex}"
+                                           onchange="selectAnswer(${q.id}, ${optIndex}, ${q.correct})">
+                                    <label class="option-label" for="q${q.id}-opt${optIndex}">
+                                        <span class="option-marker">${String.fromCharCode(65 + optIndex)}</span>
+                                        <span class="option-text">${opt}</span>
+                                    </label>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div class="question-feedback" id="feedback-${q.id}">
+                            <div class="feedback-header" id="feedback-header-${q.id}">
+                                <span id="feedback-icon-${q.id}"></span>
+                                <span id="feedback-title-${q.id}"></span>
+                            </div>
+                            <div class="feedback-text">${q.explanation}</div>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += questionHtml;
+            });
+
+            // Add submit button
+            container.innerHTML += `
+                <div style="text-align: center; margin: 2rem 0;">
+                    <button class="btn btn-primary btn-lg" id="submit-btn" onclick="submitQuiz()" disabled>
+                        <i data-lucide="check-circle" style="width: 20px; height: 20px;"></i>
+                        Voir mes résultats
+                    </button>
+                    <p style="color: var(--text-3); font-size: 0.9rem; margin-top: 0.5rem;">
+                        Répondez à toutes les questions pour voir vos résultats
+                    </p>
+                </div>
+            `;
+
+            lucide.createIcons();
+        }
+
+        function selectAnswer(questionId, selectedIndex, correctIndex) {
+            const question = quizQuestions.find(q => q.id === questionId);
+            const questionCard = document.getElementById(`question-${questionId}`);
+            const options = document.querySelectorAll(`#options-${questionId} .option-item`);
+            const feedback = document.getElementById(`feedback-${questionId}`);
+            const feedbackHeader = document.getElementById(`feedback-header-${questionId}`);
+            const feedbackIcon = document.getElementById(`feedback-icon-${questionId}`);
+            const feedbackTitle = document.getElementById(`feedback-title-${questionId}`);
+
+            // If already answered, don't process again
+            if (answeredQuestions.has(questionId)) return;
+
+            // Mark as answered
+            answeredQuestions.add(questionId);
+            userAnswers[questionId] = selectedIndex;
+
+            // Disable all options
+            options.forEach(opt => opt.classList.add('disabled'));
+
+            // Check answer
+            const isCorrect = selectedIndex === correctIndex;
+
+            if (isCorrect) {
+                score++;
+                questionCard.classList.add('answered-correct');
+                options[selectedIndex].classList.add('correct');
+                feedback.classList.add('correct', 'show');
+                feedbackHeader.classList.add('correct');
+                feedbackIcon.textContent = '✓';
+                feedbackTitle.textContent = 'Bonne réponse !';
+            } else {
+                questionCard.classList.add('answered-wrong');
+                options[selectedIndex].classList.add('wrong');
+                options[correctIndex].classList.add('correct');
+                feedback.classList.add('wrong', 'show');
+                feedbackHeader.classList.add('wrong');
+                feedbackIcon.textContent = '✗';
+                feedbackTitle.textContent = 'Mauvaise réponse';
+            }
+
+            updateProgress();
+            checkCompletion();
+        }
+
+        function updateProgress() {
+            const answered = answeredQuestions.size;
+            const total = quizQuestions.length;
+            const percentage = (answered / total) * 100;
+
+            document.getElementById('current-question').textContent = Math.min(answered + 1, total);
+            document.getElementById('current-score').textContent = score;
+            document.getElementById('progress-fill').style.width = percentage + '%';
+        }
+
+        function checkCompletion() {
+            const submitBtn = document.getElementById('submit-btn');
+            if (answeredQuestions.size === quizQuestions.length) {
+                submitBtn.disabled = false;
+                submitBtn.classList.add('animate-pulse');
+            }
+        }
+
+        function submitQuiz() {
+            document.getElementById('questions-section').style.display = 'none';
+            document.getElementById('quiz-progress').style.display = 'none';
+
+            const results = document.getElementById('quiz-results');
+            results.classList.add('show');
+
+            // Update results
+            const percentage = (score / quizQuestions.length) * 100;
+            document.getElementById('results-score').textContent = `${score}/${quizQuestions.length}`;
+            document.getElementById('correct-count').textContent = score;
+            document.getElementById('wrong-count').textContent = quizQuestions.length - score;
+
+            // Determine level and message
+            const resultsIcon = document.getElementById('results-icon');
+            const resultsLevel = document.getElementById('results-level');
+            const resultsMessage = document.getElementById('results-message');
+
+            if (percentage >= 90) {
+                resultsIcon.textContent = '🏆';
+                resultsIcon.className = 'results-icon excellent';
+                resultsLevel.textContent = 'Niveau Expert';
+                resultsLevel.className = 'results-level level-expert';
+                resultsMessage.innerHTML = `
+                    <strong>Excellent travail !</strong> Vous maîtrisez parfaitement les concepts fondamentaux des LLM et du Prompt Engineering.
+                    Vous êtes prêt à explorer les techniques avancées et à les appliquer dans des contextes professionnels complexes.
+                `;
+            } else if (percentage >= 70) {
+                resultsIcon.textContent = '⭐';
+                resultsIcon.className = 'results-icon good';
+                resultsLevel.textContent = 'Niveau Avancé';
+                resultsLevel.className = 'results-level level-advanced';
+                resultsMessage.innerHTML = `
+                    <strong>Très bien !</strong> Vous avez une bonne compréhension des concepts clés.
+                    Le cours suivant vous permettra de consolider vos connaissances et d'apprendre des techniques plus avancées.
+                `;
+            } else if (percentage >= 50) {
+                resultsIcon.textContent = '📚';
+                resultsIcon.className = 'results-icon average';
+                resultsLevel.textContent = 'Niveau Intermédiaire';
+                resultsLevel.className = 'results-level level-intermediate';
+                resultsMessage.innerHTML = `
+                    <strong>Bon début !</strong> Vous avez des bases solides mais certains concepts méritent d'être approfondis.
+                    Le cours suivant vous aidera à combler ces lacunes et à progresser rapidement.
+                `;
+            } else {
+                resultsIcon.textContent = '🚀';
+                resultsIcon.className = 'results-icon needs-work';
+                resultsLevel.textContent = 'Niveau Débutant';
+                resultsLevel.className = 'results-level level-beginner';
+                resultsMessage.innerHTML = `
+                    <strong>Bienvenue dans le monde de l'IA !</strong> Ne vous découragez pas, tout le monde commence quelque part.
+                    Le cours suivant est conçu pour vous accompagner pas à pas dans votre apprentissage du Prompt Engineering.
+                `;
+            }
+
+            // Scroll to results
+            results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            lucide.createIcons();
+        }
+
+        function restartQuiz() {
+            // Reset state
+            currentQuestion = 0;
+            score = 0;
+            answeredQuestions = new Set();
+            userAnswers = {};
+
+            // Reset UI
+            document.getElementById('quiz-results').classList.remove('show');
+            document.getElementById('quiz-intro').style.display = 'block';
+            document.getElementById('questions-section').style.display = 'block';
+            document.getElementById('questions-section').classList.remove('show');
+
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>

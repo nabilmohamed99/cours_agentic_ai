@@ -25,6 +25,7 @@
             title: "Fondamentaux des LLM",
             slug: "fundamentals",
             children: [
+                { title: "Benchmarks des LLM", slug: "benchmarks", path: "pages/benchmarks.html" },
                 { title: "La Tokenisation", slug: "tokenisation", path: "pages/tokenisation.html" },
                 { title: "L'Embedding", slug: "embedding", path: "pages/embedding.html" },
                 { title: "Encodage Positionnel", slug: "positional-encoding", path: "pages/positional-encoding.html" },
@@ -33,6 +34,21 @@
                 { title: "Apprendre à Prédire", slug: "prediction", path: "pages/prediction.html" },
                 { title: "Instruction Tuning", slug: "fine-tuning", path: "pages/fine-tuning.html" },
                 { title: "GPT-2 from Scratch", slug: "gpt2-scratch", path: "pages/gpt2-scratch.html" },
+            ]
+        },
+        {
+            title: "Module 1 - Exercices",
+            slug: "module1-exercices",
+            children: [
+                { title: "📋 Quiz d'Évaluation LLM", slug: "quiz-llm", path: "pages/quiz-llm.html" },
+            ]
+        },
+        {
+            title: "Prompt Engineering",
+            slug: "prompt-engineering",
+            children: [
+                { title: "Introduction au Prompting", slug: "prompt-intro", path: "pages/prompt-intro.html" },
+                { title: "Techniques Avancées", slug: "prompt-techniques", path: "pages/prompt-techniques.html" },
             ]
         }
     ];
