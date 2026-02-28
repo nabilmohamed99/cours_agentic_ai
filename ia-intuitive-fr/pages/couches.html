@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="fr" class="theme-dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Couches de Compréhension - Académie IA Intuitive</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/prose.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- KaTeX pour les formules mathématiques -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}, {left: '\\(', right: '\\)', display: false}]});"></script>
+</head>
+<body>
+    <div class="reader-grid">
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <div class="top-controls">
+            <button class="icon-btn mobile-menu-toggle"><i data-lucide="menu"></i></button>
+            <div class="spacer"></div>
+            <button class="icon-btn theme-toggle"><i data-lucide="sun"></i></button>
+        </div>
+
+        <main class="main-content">
+            <article>
+                <header class="article-header">
+                    <p class="article-category">Fondamentaux des LLM</p>
+                    <h1 class="article-title">Couches de Compréhension</h1>
+                </header>
+
+                <div class="prose content-body">
+                    <p>Après une seule couche d'attention, notre phrase « Le chat était assis sur le tapis » devient déjà plus informative. Les mots ne sont plus isolés. Par exemple, « assis » peut intégrer des informations de « chat », et « tapis » peut s'aligner avec « sur » pour encoder une relation spatiale basique. Même à ce stade, les tokens commencent à représenter plus que leur sens dictionnaire.</p>
+
+                    <p>Mais considérons maintenant une phrase plus complexe :</p>
+                    <ul>
+                        <li><em>« Le chat qui a chassé la souris était assis sur le tapis. »</em></li>
+                    </ul>
+
+                    <p>Pour que le token « assis » représente pleinement son rôle ici, il a besoin d'accéder à plusieurs éléments de contexte :</p>
+                    <ol>
+                        <li>Que « chat » est le sujet grammatical.</li>
+                        <li>Que ce chat a participé à une autre action, à savoir « chassé ».</li>
+                        <li>Que cette action impliquait un objet, la « souris ».</li>
+                    </ol>
+
+                    <p>Une seule couche d'attention permet techniquement à « assis » d'attendre directement vers n'importe quel token, y compris « chat » ou « souris ». Cependant, il n'est pas toujours simple pour une seule couche de combiner de manière fiable de telles relations indirectes. L'information circule souvent plus naturellement par étapes : souris vers chassé, chassé vers chat, et chat vers assis. C'est une des raisons pour lesquelles les Transformers empilent plusieurs couches d'attention. Chaque couche construit sur la précédente, enrichissant progressivement les représentations pour que les couches supérieures capturent des relations plus complexes.</p>
+
+                    <hr>
+
+                    <h2 id="flux-information">Comment l'Information Circule à Travers les Couches</h2>
+
+                    <p>Une analogie utile est la relecture d'un roman policier. À la première lecture, vous enregistrez les faits de surface, comme qui apparaît et quelles actions se produisent. À la deuxième lecture, vous commencez à connecter les événements, comme lier le comportement d'un personnage à un indice antérieur. À la troisième lecture, vous pouvez voir comment tout s'emboîte et mène à la conclusion. Les couches de Transformers opèrent de manière itérative similaire.</p>
+
+                    <h3>Couche 1 : Relations Basiques</h3>
+                    <pre><code>« Le chat était assis sur le tapis »
+- « chat » devient conscient qu'il est spécifié par « Le »
+- « assis » absorbe que « chat » est l'acteur
+- « sur » regarde en arrière vers « assis » pour comprendre l'action qu'il modifie</code></pre>
+
+                    <p>À ce stade, les représentations sont encore simples. Les tokens encodent principalement des indices grammaticaux et sémantiques proches.</p>
+
+                    <h3>Couche 2 : Construction sur le Contexte</h3>
+                    <pre><code>Maintenant « sur » attend vers « assis », mais « assis » a déjà été mis à jour par la Couche 1
+- « assis » (de la Couche 1) sait déjà que le sujet était « chat »
+- Quand « sur » attend vers « assis », il apprend indirectement que l'action impliquait un « chat »
+- « sur » encode maintenant : une préposition liée à une action d'être assis effectuée par un chat</code></pre>
+
+                    <p>Ici, les tokens commencent à échanger des informations qui ont déjà été partiellement composées. « Sur » n'a pas eu besoin de regarder directement « chat » pour le connaître ; il a obtenu cette information via « assis ».</p>
+
+                    <h3>Couche 3 : Sens Riche et Composé</h3>
+                    <pre><code>« tapis » entre finalement en jeu
+- « tapis » attend vers « sur », qui porte maintenant l'historique complet (Le + chat + assis)
+- « tapis » peut maintenant se représenter non seulement comme un revêtement de sol, mais comme la destination spécifique de l'action de ce chat particulier</code></pre>
+
+                    <p>En empilant les couches, les tokens passent des indices de surface vers un sens relationnel multi-étapes. Le modèle ne copie pas des mots d'une position à une autre. Au lieu de cela, il fait circuler et affine des représentations vectorielles, chaque couche les remodelant via l'attention, l'addition résiduelle et les transformations feedforward.</p>
+
+                    <h2 id="connexion-residuelle">La Connexion Résiduelle</h2>
+
+                    <p>Un défi dans l'entraînement de réseaux de neurones très profonds est que lorsque l'information traverse de nombreuses couches, elle peut se dégrader ou même disparaître progressivement. Cela se manifeste de deux façons :</p>
+                    <ol>
+                        <li>Pendant la rétropropagation, les gradients peuvent rétrécir à mesure qu'ils remontent couche par couche, rendant les premières couches difficiles à entraîner.</li>
+                        <li>Pendant la propagation avant, les transformations répétées peuvent effacer le signal d'entrée original.</li>
+                    </ol>
+
+                    <p>Sans protection, les couches ultérieures peuvent opérer sur des représentations qui ont dérivé loin de la séquence originale.</p>
+
+                    <p>Les <strong>connexions résiduelles</strong> résolvent ce problème. Au lieu de remplacer le vecteur d'un token uniquement par la nouvelle sortie de la couche, le Transformer ajoute la nouvelle sortie par-dessus l'entrée originale de cette couche. Cela garantit que le signal original est toujours préservé et transmis, peu importe la profondeur du modèle.</p>
+
+                    <div class="image-placeholder">
+                        <img src="" alt="Diagramme d'architecture avec connexions résiduelles">
+                        <p>Diagramme d'architecture montrant les chemins résiduels qui contournent les sous-couches puis sont ajoutés au flux principal.</p>
+                    </div>
+
+                    <p>Si vous regardez le diagramme d'architecture ci-dessus, vous verrez les chemins résiduels étiquetés. Les chemins résiduels sont dessinés comme des flèches qui contournent les sous-couches puis sont ajoutées au flux principal. C'est la connexion résiduelle en action. C'est une garantie structurelle que les représentations antérieures restent accessibles aux calculs ultérieurs.</p>
+
+                    <div class="image-placeholder">
+                        <img src="" alt="Illustration simplifiée de l'effet autoroute">
+                        <p>L'exemple simplifié démontre cet effet « autoroute ». La sortie de la couche est simplement ajoutée à son entrée.</p>
+                    </div>
+
+                    <p>L'exemple simplifié ci-dessus démontre cet effet « autoroute ». La sortie de la couche est simplement ajoutée à son entrée. Bien que les modèles réels utilisent des vecteurs beaucoup plus grands et incluent une étape de normalisation à ce stade (que nous couvrirons ensuite), la logique centrale reste la même. La nouvelle information est additive, affinant le vecteur plutôt que de l'écraser.</p>
+
+                    <h2 id="apprentissage-couches">Ce que les Différentes Couches Apprennent</h2>
+
+                    <p>Quand les chercheurs veulent comprendre ce qu'un Transformer apprend à l'intérieur de chaque couche, ils le « sondent ». Sonder décrit le processus de vérification de quelle information est <em>disponible</em> dans ces représentations à une couche donnée.</p>
+
+                    <p>Par exemple :</p>
+                    <h3>Couches Précoces (1-4) : Surface et Syntaxe</h3>
+                    <ul>
+                        <li>Indices de partie du discours (nom, verbe, adjectif).</li>
+                        <li>Liens grammaticaux locaux.</li>
+                        <li>Frontières de phrases.</li>
+                    </ul>
+
+                    <p>Exemple avec <em>« Le rapide renard brun saute »</em> :</p>
+                    <ul>
+                        <li>Couche 1 : « rapide » et « brun » enregistrent qu'ils sont des modificateurs.</li>
+                        <li>Couche 2 : Les deux se lient plus fortement à « renard ».</li>
+                        <li>Couche 3 : « renard » porte une représentation combinée « rapide brun renard ».</li>
+                    </ul>
+
+                    <h3>Couches Moyennes (5-8) : Sémantique et Rôles</h3>
+                    <ul>
+                        <li>Structures sujet–verbe–objet.</li>
+                        <li>Coréférence (connexion des pronoms aux noms).</li>
+                        <li>Rôles sémantiques (qui a fait quoi à qui).</li>
+                    </ul>
+
+                    <p>Exemple avec <em>« Elle lui a dit que le chat était assis dessus »</em> :</p>
+                    <ul>
+                        <li>Couche 5 : « elle » et « lui » commencent à se lier à leurs référents.</li>
+                        <li>Couche 6 : « dessus » commence à intégrer le contexte de « tapis ».</li>
+                        <li>Couche 7 : La chaîne complète de coréférence émerge.</li>
+                    </ul>
+
+                    <h3>Couches Tardives (9-12) : Abstractions Spécifiques à la Tâche</h3>
+                    <ul>
+                        <li>Raisonnement multi-sauts.</li>
+                        <li>Dépendances complexes.</li>
+                        <li>Préparation des sorties pour la prédiction.</li>
+                    </ul>
+
+                    <p>Exemple avec <em>« Le mathématicien qui a résolu le théorème qui a bloqué Einstein était... »</em> :</p>
+                    <ul>
+                        <li>Couche 10 : Connecte « mathématicien » $\rightarrow$ « résolu » $\rightarrow$ « théorème » $\rightarrow$ « bloqué » $\rightarrow$ « Einstein ».</li>
+                        <li>Couche 11 : Encode cela comme décrivant un mathématicien exceptionnel.</li>
+                        <li>Couche 12 : Positionne le modèle pour prédire des compléments comme « brillant » ou « renommé ».</li>
+                    </ul>
+
+                    <p>Ces rôles de couches ne sont pas rigides, mais ils illustrent comment la profondeur permet au modèle de passer des patterns de surface vers des relations abstraites et des signaux spécifiques à la tâche.</p>
+
+                    <h2 id="pouvoir-profondeur">Le Pouvoir de la Profondeur</h2>
+
+                    <p>La profondeur permet au sens de s'affiner étape par étape parce que les couches ultérieures ne partent pas de zéro. Elles héritent d'un contexte partiellement traité des couches antérieures et l'affinent ensuite.</p>
+
+                    <p>Un exemple classique est le mot <em>avocat</em>. Isolé, il est ambigu (le fruit ou le juriste ?), mais le contexte le pousse vers un sens spécifique.</p>
+
+                    <p>Prenons la phrase : <strong>« J'ai pris rendez-vous avec l'avocat pour mon procès. »</strong></p>
+                    <pre><code>Couche 1 : Indices locaux
+- « avocat » attend vers « procès » et « rendez-vous »
+- Commence à pencher vers le sens juridique
+
+Couche 6 : Indices enrichis
+- « procès » porte maintenant un contexte juridique
+- « rendez-vous » est marqué comme une action professionnelle
+- « avocat » bascule fermement vers « juriste »
+
+Couche 12 : Sens composé
+- « avocat » encode maintenant une idée riche et spécifique au contexte :
+  un professionnel du droit impliqué dans des affaires juridiques
+- Positionné pour prédire des mots comme « plaidoirie » ou « audience »</code></pre>
+
+                    <p>Un petit mais important cadrage : le modèle ne choisit pas dans un dictionnaire de sens. La représentation est continuellement remodelée pour que le vecteur « avocat » devienne plus compatible avec des continuations juridiques et moins compatible avec des continuations culinaires. La profondeur aide parce que chaque couche peut ajouter des preuves, résoudre l'ambiguïté et compresser le résultat sous une forme que le prédicteur de token suivant peut utiliser.</p>
+
+                    <h2 id="normalisation-couche">Normalisation de Couche (Layer Normalization)</h2>
+
+                    <p>À mesure que chaque couche ajoute de nouvelles informations aux vecteurs, leurs valeurs peuvent commencer à devenir trop grandes ou trop petites. Si cette dérive continue à travers de nombreuses couches, le réseau peut devenir instable. Certains signaux peuvent exploser, tandis que d'autres peuvent s'estomper.</p>
+
+                    <div class="image-placeholder">
+                        <img src="" alt="Visualisation de la normalisation de couche">
+                        <p>Visualisation montrant comment les valeurs des vecteurs sont normalisées pour maintenir la stabilité.</p>
+                    </div>
+
+                    <p>La <strong>Normalisation de Couche</strong> est le mécanisme qui maintient les choses sous contrôle. Pour le vecteur de chaque token :</p>
+                    <ol>
+                        <li><strong>Calculer les Statistiques :</strong> Calculer la moyenne et l'écart type des valeurs dans le vecteur.</li>
+                        <li><strong>Normaliser :</strong> Redimensionner le vecteur pour qu'il ait une moyenne de 0 et un écart type de 1.</li>
+                        <li><strong>Mettre à l'Échelle et Décaler :</strong> Enfin, multiplier par un paramètre « gain » apprenable ($\gamma$) et ajouter un paramètre « biais » apprenable ($\beta$).</li>
+                    </ol>
+
+                    <p>L'objectif n'est pas de changer ce que le vecteur représente, mais de garder son échelle prévisible. Aucune dimension unique ne devrait dominer les autres simplement parce que son amplitude a grandi au fil des couches successives.</p>
+
+                    <p>L'étape 3 assure que le réseau n'est pas forcé de s'en tenir strictement à une échelle « 0 à 1 » si les données nécessitent autrement. Cela donne au modèle la stabilité de la normalisation avec la flexibilité de décaler les valeurs si nécessaire.</p>
+
+                    <p>Supposons qu'après une couche, le vecteur pour le mot « chat » ressemble à ceci : <code>[2.0, 0.5, -1.0, 1.5]</code></p>
+                    <ul>
+                        <li>Moyenne = $(2.0 + 0.5 + (-1.0) + 1.5) / 4 = 0.75$</li>
+                        <li>Écart type $\approx 1.15$</li>
+                    </ul>
+
+                    <p>Après normalisation de couche, chaque nombre est ajusté :</p>
+                    $$\begin{aligned}
+(2.0 - 0.75) / 1.15 \approx 1.09 \\
+(0.5 - 0.75) / 1.15 \approx -0.22 \\
+(-1.0 - 0.75) / 1.15 \approx -1.52 \\
+(1.5 - 0.75) / 1.15 \approx 0.65
+\end{aligned}$$
+
+                    <p>Nouveau vecteur normalisé : <code>[1.09, -0.22, -1.52, 0.65]</code></p>
+
+                    <p>Le vecteur est maintenant stable et prêt pour l'opération suivante.</p>
+
+                    <h2 id="reseau-feedforward">Le Réseau Feed-Forward</h2>
+
+                    <p>Après chaque couche d'attention, il y a un autre composant : <strong>un Réseau Feed-Forward (FFN)</strong>. Alors que l'attention déplace l'information entre les tokens, le FFN opère <em>à l'intérieur</em> de chaque token, indépendamment des autres.</p>
+
+                    <div class="image-placeholder">
+                        <img src="" alt="Diagramme du réseau Feed-Forward">
+                        <p>Diagramme montrant le FFN traitant chaque token individuellement après l'échange d'attention.</p>
+                    </div>
+
+                    <p>Pensez-y de cette façon :</p>
+                    <ul>
+                        <li>L'attention décide qui échange des informations avec qui.</li>
+                        <li>Le FFN décide comment chaque token devrait transformer l'information qu'il vient de recevoir.</li>
+                    </ul>
+
+                    <p>La structure du FFN est simple. Le vecteur de chaque token passe d'abord par une transformation linéaire qui étend sa dimensionnalité, souvent quatre fois plus grande. Cela crée un « espace de réflexion » supplémentaire, donnant au modèle de la place pour représenter des combinaisons plus riches de caractéristiques. Une fonction d'activation non linéaire (communément <strong>GELU</strong>) est ensuite appliquée, ce qui permet au réseau de capturer des patterns plus complexes qu'une simple somme pondérée ne pourrait. Sans cette non-linéarité, le FFN s'effondrerait en une seule opération linéaire et n'ajouterait aucune puissance expressive.</p>
+
+                    <p>Pour comprendre GELU, il aide de commencer par <strong>ReLU</strong> (Rectified Linear Unit). Malgré le nom, ReLU est simple : il garde les valeurs positives et met les valeurs négatives à zéro. Cela brise la linéarité et permet aux réseaux de modéliser des patterns plus complexes.</p>
+
+                    <div class="image-placeholder">
+                        <img src="" alt="Graphique de la fonction ReLU">
+                        <p>Graphique de la fonction ReLU : garde les valeurs positives, met les négatives à zéro.</p>
+                    </div>
+
+                    <p><strong>GELU</strong>, abréviation de Gaussian Error Linear Unit, est une extension plus douce de ReLU. Au lieu de couper toutes les valeurs négatives brusquement, elle les réduit progressivement basé sur la probabilité. Cela rend GELU plus flexible et souvent plus efficace. Le Transformer original utilisait ReLU, mais les modèles GPT sont passés à GELU parce qu'elle tend à produire de meilleures performances à grande échelle.</p>
+
+                    <div class="image-placeholder">
+                        <img src="" alt="Graphique de la fonction GELU">
+                        <p>Graphique de la fonction GELU : réduction progressive des valeurs négatives basée sur la probabilité.</p>
+                    </div>
+
+                    <p>Finalement, après GELU, une autre transformation linéaire compresse le vecteur vers sa taille originale, prêt à rejoindre le flux du modèle.</p>
+
+                    <p>Même si le FFN travaille sur chaque token isolément, il est crucial. L'attention décide quelle information tirer du reste de la phrase, mais le FFN détermine <em>comment</em> cette information est interprétée, remodelée et intégrée. Sans le FFN, le modèle redistribuerait principalement des signaux entre les tokens sans les transformer profondément. Comme pour l'attention, le FFN est enveloppé dans des connexions résiduelles et de la normalisation pour garder les représentations stables à travers de nombreuses couches.</p>
+
+                    <p>Dans les LLMs comme GPT-3, environ deux tiers de tous les paramètres résident dans les couches FFN. Cela reflète combien de la capacité du modèle vient de ces transformations par token plutôt que de l'attention seule.</p>
+
+                    <div class="image-placeholder">
+                        <img src="" alt="Expansion et compression dans le FFN">
+                        <p>L'expansion et la compression agissent comme donner à chaque token plus de place pour « réfléchir », puis le distiller en une forme compacte et significative.</p>
+                    </div>
+
+                    <p>Cette expansion et compression agit comme donner à chaque token plus de place pour réfléchir, puis le distiller en une forme compacte et significative.</p>
+
+                    <hr>
+
+                    <h1 id="bloc-transformer">Le Bloc Transformer Complet</h1>
+
+                    <p>Les modèles GPT modernes utilisent un ordonnancement légèrement optimisé de ces composants appelé « Pre-Norm », qui aide la stabilité de l'entraînement. Un bloc complet ressemble typiquement à ceci :</p>
+                    <ol>
+                        <li><strong>Layer Norm :</strong> Normaliser l'entrée d'abord.</li>
+                        <li><strong>Attention Multi-Têtes :</strong> Regarder en arrière vers les tokens précédents.</li>
+                        <li><strong>Connexion Résiduelle :</strong> Ajouter le résultat de l'attention à l'entrée originale.</li>
+                        <li><strong>Layer Norm :</strong> Normaliser le résultat.</li>
+                        <li><strong>Réseau Feed-Forward :</strong> Traiter le token individuellement.</li>
+                        <li><strong>Connexion Résiduelle :</strong> Ajouter le résultat du FFN au flux.</li>
+                    </ol>
+
+                    <p>Ce bloc est répété de nombreuses fois : <strong>12</strong> fois dans GPT-2, <strong>24</strong> fois dans GPT-3 medium, et <strong>96</strong> fois dans le plus grand GPT-3. La profondeur compte parce que chaque couche construit des abstractions plus riches. Les couches superficielles capturent la syntaxe locale, les couches moyennes capturent le sens, et les couches plus profondes intègrent tout en prédictions sensibles au contexte.</p>
+
+                    <hr>
+
+                    <h1 id="prediction-finale">La Prédiction Finale</h1>
+
+                    <p>Après toutes les couches, la position du token final contient une représentation riche. Pour « Le chat était assis sur le <code>___</code> », le dernier « le » a été transformé en quelque chose qui encode :</p>
+                    <ul>
+                        <li>Le sujet (chat).</li>
+                        <li>L'action (était assis).</li>
+                        <li>La relation (sur quelque chose).</li>
+                        <li>Les contraintes grammaticales (un nom devrait suivre).</li>
+                        <li>Les attentes sémantiques (une surface convenable pour s'asseoir).</li>
+                    </ul>
+
+                    <p>Une transformation linéaire finale projette cette représentation vers l'espace du vocabulaire. Ensuite, une <strong>fonction softmax</strong> convertit les scores en probabilités pour chaque mot. « Tapis » obtient le score le plus élevé parce qu'il satisfait la grammaire, le sens et le contexte en même temps.</p>
+
+                    <p>Avec cela, nous avons vu comment les Transformers construisent la compréhension à travers des couches empilées d'attention, de normalisation et de calcul feed-forward. Dans le prochain chapitre, nous nous tournerons vers l'entraînement. Nous examinerons comment les modèles apprennent à partir de corpus de texte massifs, comment les paramètres sont ajustés à travers l'erreur de prédiction, et comment l'objectif simple de « prédire le mot suivant » donne naissance à la machinerie interne sophistiquée explorée ici.</p>
+
+                    <hr>
+
+                    <h1 id="references">Références</h1>
+                    <ol>
+                        <li>BERT Rediscovers the Classical NLP pipeline <a href="https://aclanthology.org/P19-1452/" target="_blank" rel="noopener noreferrer">https://aclanthology.org/P19-1452/</a></li>
+                        <li>What Does BERT Learn about the Structure of Language? <a href="https://aclanthology.org/P19-1356/" target="_blank" rel="noopener noreferrer">https://aclanthology.org/P19-1356/</a></li>
+                        <li>The Illustrated GPT-2 <a href="https://jalammar.github.io/illustrated-gpt2/" target="_blank" rel="noopener noreferrer">https://jalammar.github.io/illustrated-gpt2/</a></li>
+                        <li>Transformer Feed-Forward Layers are Key-Value Memories <a href="https://arxiv.org/abs/2012.14913" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2012.14913</a></li>
+                        <li>3b1b <a href="https://www.youtube.com/watch?v=9-Jl0dxWQs8&list=PLZHQObOWTQDNU6R1_67000Dx_ZCJB-3pi&index=8" target="_blank" rel="noopener noreferrer">https://www.youtube.com/watch?v=9-Jl0dxWQs8</a></li>
+                    </ol>
+                </div>
+
+                <div class="nav-buttons">
+                    <a href="attention.html" class="nav-btn prev">Précédent</a>
+                    <a href="prediction.html" class="nav-btn next">Suivant</a>
+                </div>
+            </article>
+        </main>
+
+        <aside class="toc"></aside>
+    </div>
+    <script src="../js/app.js"></script>
+    <script>lucide.createIcons();</script>
+</body>
+</html>

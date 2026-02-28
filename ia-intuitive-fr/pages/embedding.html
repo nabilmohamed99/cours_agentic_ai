@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="fr" class="theme-dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>La Couche d'Embedding - Académie IA Intuitive</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/prose.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            renderMathInElement(document.body, {
+                delimiters: [
+                    {left: "$$", right: "$$", display: true},
+                    {left: "\\(", right: "\\)", display: false},
+                    {left: "$", right: "$", display: false}
+                ]
+            });
+            lucide.createIcons();
+        });
+    </script>
+</head>
+<body>
+    <div class="reader-grid">
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <div class="top-controls">
+            <button class="icon-btn mobile-menu-toggle"><i data-lucide="menu"></i></button>
+            <div class="spacer"></div>
+            <button class="icon-btn theme-toggle"><i data-lucide="sun"></i></button>
+        </div>
+
+        <main class="main-content">
+            <div class="content-container">
+                <article class="prose">
+                    <h1>La Couche d'Embedding</h1>
+
+                    <p>Nous avons réussi à transformer notre texte en IDs de tokens comme $[976, 9059, 382]$ (représentant "Le chat est..."). Cependant, nous avons encore un problème.</p>
+
+                    <p>Ces nombres ne signifient rien par eux-mêmes. Pour un ordinateur, le nombre <strong>402</strong> est juste un entier arbitraire. Il n'est pas intrinsèquement "animal" ou "poilu". Le modèle a besoin d'une représentation qui capture :</p>
+
+                    <ul>
+                        <li><strong>La similarité :</strong> Les mots similaires (comme "chat" et "chaton") se ressemblent mathématiquement.</li>
+                        <li><strong>Les relations :</strong> Nous pouvons préserver les connexions logiques (comme "Roi" est à "Reine" ce que "Homme" est à "Femme").</li>
+                        <li><strong>La densité :</strong> Nous pouvons condenser beaucoup de sens dans un petit espace.</li>
+                    </ul>
+
+                    <div class="image-placeholder">
+                        <img src="../images/embedding_location.png" alt="Position de l'embedding dans le Transformer">
+                        <p class="caption">Où se trouve cet "embedding" dans un Transformer ?</p>
+                    </div>
+
+                    <hr>
+
+                    <h2 id="one-hot-encoding">Encodage One-Hot</h2>
+
+                    <p>L'approche naïve pour gérer les données catégorielles est l'<strong>Encodage One-Hot</strong>.</p>
+
+                    <p>Disons que notre vocabulaire n'est que de 5 mots : <code>["Le", "chat", "est", "jouant", "."]</code>. Pour représenter "Le" (ID 0), nous créons un vecteur de longueur 5. Nous mettons un <code>1</code> à la position 0 et <code>0</code> partout ailleurs.</p>
+
+                    <div class="image-placeholder">
+                        <img src="../images/onehot.png" alt="Encodage One-Hot">
+                        <p class="caption">L'entrée est d'abord découpée en tokens, chaque token reçoit un ID unique, puis est converti en vecteurs one-hot où une seule position est "activée" (réglée à 1).</p>
+                    </div>
+
+                    <p>Cela fonctionne bien pour des exemples simples, mais les vocabulaires du monde réel ont <strong>50 000+</strong> tokens.</p>
+
+                    <ul>
+                        <li>"chat" $\rightarrow$ $[0,0,0,\dots,1,\dots0,0,0]$</li>
+                    </ul>
+
+                    <p>Cela donne un vecteur avec 49 999 zéros et un seul un.</p>
+
+                    <p>C'est une <strong>représentation creuse (sparse)</strong>, et elle a deux problèmes majeurs. Premièrement, elle est incroyablement gaspilleuse en mémoire. Deuxièmement, et plus important, elle crée des <strong>données sans signification.</strong> Dans ce format, la distance mathématique entre "chat" et "chaton" est identique à la distance entre "chat" et "avion". Le modèle n'a aucun moyen de savoir quels mots sont sémantiquement liés ; ils ne sont que des pics isolés dans un vide massif.</p>
+
+                    <hr>
+
+                    <h2 id="dense-embeddings">Embeddings Denses</h2>
+
+                    <p>Pour résoudre cela, nous utilisons des <strong>Embeddings Denses.</strong> Au lieu d'utiliser un vecteur massif de zéros, nous compressons le sens dans un vecteur plus petit de taille fixe. Le Transformer original utilisait 512 dimensions. Les modèles modernes augmentent significativement cette taille : GPT-3 utilise 12 288.</p>
+
+                    <p>Donc plutôt que juste 0 ou 1, chaque position dans ce vecteur est un nombre décimal (comme 0.2, -0.89, ou 0.001) qui représente une "caractéristique" spécifique du mot.</p>
+
+                    <pre><code>One-Hot (taille 50 000) :
+"chat" → [0,0,0,...,1,...,0,0,0] (Surtout de l'espace vide avec isolation)
+
+Embedding Dense (taille 512) :
+"chat" → [0.2, -0.5, 0.8, ..., 0.3] (Rempli d'informations)</code></pre>
+
+                    <p><strong>Pourquoi $512$ nombres ?</strong> Pensez-y comme décrire la personnalité de quelqu'un. Un seul nombre (par ex., "taille") n'est pas suffisant pour définir comment il est. Vous avez besoin de plusieurs dimensions comme <em>Introversion, Ouverture, Gentillesse, Humour, etc.</em></p>
+
+                    <p>De même, pour capturer la nuance d'un mot comme "chat", le modèle a besoin de nombreuses "dimensions de caractéristiques". Une dimension pourrait capturer "vivant vs. objet", une autre pourrait capturer "taille", et une autre pourrait capturer "fourrure".</p>
+
+                    <h3 id="understanding-dimensions">Comprendre et Visualiser les Dimensions</h3>
+
+                    <p>Les gens sont souvent déroutés par le mot "dimension".</p>
+
+                    <p>Si on parle d'un graphe standard à 2 dimensions, nous avons un axe x et un axe y. Nous pouvons mapper le mot "chat" au vecteur $[5, -0.2]$. Cela signifie simplement que le concept de "chat" est situé 5 pas à droite et 0.2 pas en bas. C'est un point spécifique dans l'espace.</p>
+
+                    <div class="image-placeholder">
+                        <img src="../images/catvector.png" alt="Vecteur chat 2D">
+                        <p class="caption">Vecteur "chat" dans un espace 2D</p>
+                    </div>
+
+                    <p>De même, le Transformer fonctionne exactement de la même manière, juste à une échelle que nous ne pouvons pas dessiner. Quand nous disons que la taille de l'embedding est <strong>512</strong>, nous disons que notre "espace" a 512 axes au lieu de juste deux. Chaque token est un vecteur avec une coordonnée spécifique sur chacun de ces axes.</p>
+
+                    <p>Nous passons essentiellement d'un numéro d'ID sans signification (comme "Article #42") à une <strong>position dans un espace sémantique.</strong></p>
+
+                    <p>Rendons cela concret. Imaginez un espace d'embedding simple en 2D où la première dimension représente les attributs "Vivant" et la seconde représente les attributs "Mécanique".</p>
+
+                    <p>Si nous traçons <em>Chat, Chien,</em> et <em>Avion</em>, leurs coordonnées pourraient ressembler à ceci :</p>
+
+                    <pre><code>Chat:   [0.95, 0.02]  (Haut Vivant, Bas Mécanique)
+Chien:  [0.97, 0.04]  (Haut Vivant, Bas Mécanique)
+Avion:  [0.01, 0.85]  (Bas Vivant, Haut Mécanique)</code></pre>
+
+                    <p>Idéalement, la première dimension pour chat et chien sera très proche de $1$ ou exactement $1$, tandis que la seconde dimension sera très proche de $0$. Alors que l'embedding pour avion sera l'inverse. Et comme vous pouvez le voir dans l'exemple, les vecteurs pour <em>Chat</em> et <em>Chien</em> sont presque identiques. Si vous les traciez, ils seraient juste l'un à côté de l'autre. <em>Avion</em>, cependant, est dans une partie complètement différente du graphe.</p>
+
+                    <p>Comme <em>Chat</em> et <em>Chien</em> sont physiquement proches dans cet espace d'embedding, le modèle comprend mathématiquement qu'ils sont des concepts liés. Cette "proximité spatiale" est la base entière de la façon dont le modèle capture le sens.</p>
+
+                    <hr>
+
+                    <h2 id="embedding-matrix">La Matrice d'Embedding</h2>
+
+                    <p>Mais maintenant que nous avons des embeddings, comment convertissons-nous réellement l'entier <code>3797</code> en un vecteur de 512 nombres ? Y a-t-il une fonction mathématique complexe ?</p>
+
+                    <p>Non. C'est effectivement une <strong>Table de Correspondance.</strong></p>
+
+                    <p>Pensez à la Couche d'Embedding comme une feuille de calcul géante qui vit à l'intérieur du modèle.</p>
+
+                    <ul>
+                        <li><strong>Lignes :</strong> Une pour chaque token dans le vocabulaire (50 257 tokens).</li>
+                        <li><strong>Colonnes :</strong> La dimension d'embedding (512 ou plus).</li>
+                    </ul>
+
+                    <p>Quand le modèle reçoit l'ID de token <strong>3797</strong> ("chat") :</p>
+
+                    <ul>
+                        <li>Il va à la <strong>Ligne 3797</strong> de la matrice.</li>
+                        <li>Il copie la liste de nombres dans cette ligne.</li>
+                        <li>Cette liste est votre vecteur d'embedding.</li>
+                    </ul>
+
+                    <div class="image-placeholder">
+                        <img src="../images/embedding_matrix.png" alt="Matrice d'Embedding">
+                        <p class="caption">La matrice d'embedding : une simple table de correspondance où l'ID est un index de ligne.</p>
+                    </div>
+
+                    <p>C'est aussi simple que cela. L'ID est juste un index pour trouver la bonne ligne.</p>
+
+                    <p>Dans <strong>GPT-3</strong>, les dimensions sont massives :</p>
+                    <ul>
+                        <li>Vocabulaire : 50 257</li>
+                        <li>Taille d'embedding : 12 288</li>
+                        <li>Taille totale : ~617 millions de paramètres juste pour la couche d'embedding !</li>
+                    </ul>
+
+                    <p>Donc la matrice d'embedding est de forme (dimension_vocabulaire, dimension_embedding). L'article original du Transformer utilisait <strong>512 dimensions.</strong> Les modèles modernes augmentent significativement cette taille. GPT-3, par exemple, utilise <strong>12 288 dimensions par token,</strong> lui donnant bien plus de pouvoir expressif.</p>
+
+                    <hr>
+
+                    <h2 id="how-embeddings-learn">Comment les Embeddings "Apprennent" le Sens</h2>
+
+                    <p>Nous ne codons pas ces vecteurs à la main. Nous ne pouvons pas définir manuellement que "chat" est 0.2 unités de "poil". La matrice d'embedding est apprise pendant l'entraînement, mise à jour en même temps que tous les autres paramètres du modèle.</p>
+
+                    <p>Au début de l'entraînement, la Matrice d'Embedding est initialisée avec du <strong>bruit aléatoire.</strong> "Chat" pourrait être mathématiquement proche de "Table" ou "Ciel".</p>
+
+                    <p>À mesure que le modèle s'entraîne sur des milliards de tokens, il essaie constamment de prédire le mot suivant. Quand il se trompe, l'algorithme de rétropropagation calcule l'erreur et ajuste légèrement les nombres dans les vecteurs.</p>
+
+                    <p>Considérez ces contextes :</p>
+                    <ul>
+                        <li>"Le <strong>chat</strong> était assis sur le tapis."</li>
+                        <li>"Le <strong>chien</strong> était assis sur le tapis."</li>
+                        <li>"L'<strong>avion</strong> volait dans le ciel."</li>
+                    </ul>
+
+                    <p>Parce que "chat" et "chien" apparaissent dans des environnements presque identiques (assis, tapis, animaux de compagnie), le processus d'entraînement tend à faire converger leurs vecteurs. Dans l'exemple ci-dessus, ils peuvent agir comme des variables interchangeables dans l'équation de la phrase. Pendant ce temps, "avion" apparaît dans des contextes totalement différents, donc son vecteur est poussé par l'entraînement dans une région différente de l'espace.</p>
+
+                    <pre><code>"chat"  -> [0.2, -0.5, 0.8, ...]
+            vs..
+"chien" -> [0.3, -0.4, 0.7, ...]  (nombres similaires !)
+"avion" -> [0.9,  0.1, -0.2, ...] (nombres différents !)</code></pre>
+
+                    <p>Après l'entraînement, les relations deviennent si précises que vous pouvez effectuer de l'<strong>arithmétique sémantique :</strong></p>
+
+                    <pre><code>vecteur("roi") - vecteur("homme") + vecteur("femme") = vecteur("reine")</code></pre>
+
+                    <p>Cela fonctionne parce que la "direction" que vous prenez pour aller de <em>Homme</em> à <em>Roi</em> (ajouter "royauté") est la même direction que vous prenez pour aller de <em>Femme</em> à <em>Reine.</em></p>
+
+                    <hr>
+
+                    <h2 id="recap">Récapitulatif et La Pièce Manquante</h2>
+
+                    <p>Vérifions où nous en sommes dans l'architecture.</p>
+
+                    <p><strong>Étape 1 : Texte $\rightarrow$ Tokens.</strong><br>
+                    Nous commençons avec une phrase et la convertissons en IDs de tokens.</p>
+
+                    <div class="image-placeholder">
+                        <img src="../images/text_to_tokens.png" alt="Texte vers Tokens">
+                        <p class="caption">Conversion du texte en IDs de tokens</p>
+                    </div>
+
+                    <p><strong>Étape 2 : Tokens $\rightarrow$ Vecteurs d'Embedding.</strong><br>
+                    Chaque ID de token est mappé vers un vecteur dense dans un espace de haute dimension (typiquement 512 dimensions). Par exemple :</p>
+
+                    <div class="image-placeholder">
+                        <img src="../images/tokens_to_embeddings.png" alt="Tokens vers Embeddings">
+                        <p class="caption">Chaque token devient un vecteur dense</p>
+                    </div>
+
+                    <hr>
+
+                    <p>Nous avons maintenant des vecteurs riches et significatifs pour chaque mot. Mais il manque une dernière pièce.</p>
+
+                    <p>Les vecteurs d'embedding ne contiennent aucune information sur la position. Pour le modèle, ces deux phrases semblent identiques :</p>
+                    <ol>
+                        <li>"Le <strong>chat</strong> a mangé la <strong>souris.</strong>"</li>
+                        <li>"La <strong>souris</strong> a mangé le <strong>chat.</strong>"</li>
+                    </ol>
+
+                    <p>Le modèle sait <em>ce que</em> les mots signifient, mais il ne sait pas <em>où</em> ils sont.</p>
+
+                    <p>Pour corriger cela, nous avons besoin des <strong>Encodages Positionnels.</strong> Nous créons un second vecteur qui représente la <strong>position</strong> (1ère place, 2ème place, 3ème place...). Nous <strong>additionnons</strong> simplement ce vecteur de position au vecteur du mot.</p>
+
+                    <pre><code>Entrée Finale = Embedding du Mot + Embedding de Position</code></pre>
+
+                    <p>Cela "étiquette" le mot "chat" avec l'information qui dit "Je suis le deuxième mot de la phrase." Nous approfondirons comment cela fonctionne dans le chapitre suivant.</p>
+
+                    <hr>
+
+                    <h2 id="references">Références</h2>
+                    <ol>
+                        <li><a href="https://medium.com/@hunter-j-phillips/the-embedding-layer-27d9c980d124" target="_blank">The Embedding Layer</a></li>
+                        <li><a href="https://nlp.seas.harvard.edu/annotated-transformer/" target="_blank">The Annotated Transformer</a></li>
+                    </ol>
+                </article>
+
+                <div class="nav-buttons">
+                    <a href="tokenisation.html" class="nav-btn prev">Précédent</a>
+                    <a href="positional-encoding.html" class="nav-btn next">Suivant</a>
+                </div>
+            </div>
+        </main>
+
+        <aside class="toc"></aside>
+    </div>
+    <script src="../js/app.js"></script>
+</body>
+</html>

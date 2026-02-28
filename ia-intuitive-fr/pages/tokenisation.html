@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="fr" class="theme-dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tokenisation - Académie IA Intuitive</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/prose.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            renderMathInElement(document.body, {
+                delimiters: [
+                    {left: "$$", right: "$$", display: true},
+                    {left: "\\(", right: "\\)", display: false},
+                    {left: "$", right: "$", display: false}
+                ]
+            });
+            lucide.createIcons();
+        });
+    </script>
+</head>
+<body>
+    <div class="reader-grid">
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <div class="top-controls">
+            <button class="icon-btn mobile-menu-toggle"><i data-lucide="menu"></i></button>
+            <div class="spacer"></div>
+            <button class="icon-btn theme-toggle"><i data-lucide="sun"></i></button>
+        </div>
+
+        <main class="main-content">
+            <div class="content-container">
+                <article class="prose">
+                    <h1>La Tokenisation</h1>
+
+                    <p>Avant qu'un transformer puisse apprendre quoi que ce soit, le texte doit devenir des nombres. Lorsque vous tapez "Bonjour le monde" dans ChatGPT, vous voyez des lettres. Le modèle, lui, voit un flux de nombres qu'il peut multiplier, additionner et analyser. Nous en avons brièvement parlé dans l'introduction, regardons maintenant sous le capot.</p>
+
+                    <p>Dans ce chapitre, nous aborderons la tokenisation plus en détail, en nous concentrant sur :</p>
+                    <ul>
+                        <li><strong>Le découpage :</strong> Comment le texte est divisé en unités significatives.</li>
+                        <li><strong>L'encodage :</strong> Comment ces morceaux deviennent des numéros d'ID.</li>
+                        <li><strong>L'importance :</strong> Pourquoi cette étape détermine le vocabulaire et la flexibilité du modèle.</li>
+                    </ul>
+
+                    <p>À la fin, vous comprendrez pourquoi "Le chat dort" devient $[464, 3797, 2495]$ et comment cela permet la génération de langage.</p>
+
+                    <div class="image-placeholder">
+                        <img src="../images/1tiktokenizer.gif" alt="Animation Tiktokenizer">
+                        <p class="caption">Animation de Tiktokenizer en action</p>
+                    </div>
+
+                    <hr>
+
+                    <h2 id="why-numbers">Pourquoi avons-nous besoin de nombres ?</h2>
+
+                    <p>À ce stade, nous comprenons que les modèles de langage apprennent en prédisant le mot suivant. La phrase "Le chat était assis sur le tapis" enseigne au modèle que "tapis" vient probablement après "sur le". Le texte s'entraîne lui-même. Aucun étiquetage humain n'est requis.</p>
+
+                    <p>Cette approche "auto-supervisée" nous permet d'entraîner sur des milliards de phrases. Mais voici le hic. <strong>Les ordinateurs ne peuvent pas faire de maths avec des mots.</strong> Ils ne peuvent pas multiplier "chat" ou soustraire "dort". Ils ont besoin de nombres.</p>
+
+                    <pre><code>Ce que vous tapez : "Le chat était assis sur le tapis."
+Ce que GPT voit : 976, 9059, 10139, 402, 290, 2450, 13</code></pre>
+
+                    <hr>
+
+                    <h2 id="characters-bytes-unicode">Caractères, octets et Unicode</h2>
+
+                    <p>Comment mapper le texte en nombres de manière cohérente et significative ?</p>
+
+                    <p>Revenons à l'histoire de l'informatique. Les premiers systèmes utilisaient l'<strong>ASCII</strong>, une table qui assignait des nombres à 128 caractères de base. Ceux-ci incluaient des lettres, des chiffres, de la ponctuation et des symboles. En ASCII, la phrase "Le chat" est représentée ainsi :</p>
+
+                    <div class="image-placeholder">
+                        <img src="../images/ascii_mapping.png" alt="Mappage ASCII">
+                        <p class="caption">Mots individuels mappés vers des IDs de tokens (illustration)</p>
+                    </div>
+
+                    <p>Bien que cela permettait aux ordinateurs de stocker du texte, cela présentait une limitation majeure pour la modélisation du langage : ces nombres ne capturent pas le sens. Pour l'ordinateur, la séquence '99, 97, 116' est juste trois valeurs séparées, pas le concept unifié de "chat". De plus, l'ASCII ne couvrait que les caractères anglais.</p>
+
+                    <p>Les systèmes modernes utilisent <strong>Unicode</strong>, qui assigne un nombre unique (appelé point de code) à chaque symbole de chaque langue humaine, y compris les emojis. <strong>UTF-8</strong> est la méthode la plus courante pour encoder ces points de code en octets pour le stockage et la transmission. Maintenant, chaque caractère, que ce soit "a", "?" ou "🐱", a un nombre unique.</p>
+
+                    <p>Maintenant que nous pouvons représenter n'importe quel caractère comme un nombre, la question devient : quelle est la bonne unité à alimenter dans un modèle ?</p>
+
+                    <hr>
+
+                    <h2 id="finding-chunks">Trouver des morceaux significatifs</h2>
+
+                    <p>Simplement transformer des caractères en nombres nous permet de stocker du texte, mais cela n'aide pas le modèle à comprendre le texte. La façon dont nous choisissons de "découper" le texte, ou de le diviser, affecte considérablement la qualité de l'apprentissage du modèle.</p>
+
+                    <p>Considérons la génération du mot "compréhension" :</p>
+                    <ul>
+                        <li><strong>Niveau caractère :</strong> Le modèle doit générer 13 étapes séparées (c, o, m, p, r...).</li>
+                        <li><strong>Niveau mot :</strong> Le modèle le génère en une étape, si le mot est dans son vocabulaire.</li>
+                        <li><strong>Niveau sous-mot :</strong> Le modèle pourrait générer "compré" + "hension" (2 étapes).</li>
+                    </ul>
+
+                    <p>Le choix du découpage détermine la vitesse de génération, la taille du vocabulaire et la capacité du modèle à gérer de nouveaux mots.</p>
+
+                    <h3 id="character-level">Tokenisation au niveau des caractères</h3>
+
+                    <p>L'approche la plus simple traite chaque caractère comme un token :</p>
+
+                    <pre><code>Entrée : "Compréhension"
+
+Étape 1 (Découper) : "C"-"o"-"m"-"p"-"r"-"é"-"h"-"e"-"n"-"s"-"i"-"o"-"n"
+                                         ↓
+Étape 2 (Mapper) :   [67, 111, 109, 112, 114, 233, 104, 101, 110, 115, 105, 111, 110]</code></pre>
+
+                    <p>Bien que cela donne une taille de vocabulaire minuscule (juste l'alphabet + symboles), cela crée des séquences incroyablement longues. Dans les exemples ci-dessus, c'est 13 tokens pour un seul mot. Pour écrire un paragraphe, le modèle doit traiter des milliers de tokens. De plus, le modèle doit apprendre l'orthographe à partir de zéro, plutôt que de se concentrer sur le sens sémantique.</p>
+
+                    <h3 id="word-level">Tokenisation au niveau des mots</h3>
+
+                    <p>L'approche traditionnelle, souvent utilisée dans les anciens modèles NLP, est la tokenisation par mots. Vous divisez une phrase par espaces et ponctuation, et chaque mot distinct dans vos données d'entraînement devient une entrée dans le vocabulaire.</p>
+
+                    <div class="image-placeholder">
+                        <img src="../images/word_level_tokenization.png" alt="Tokenisation niveau mot">
+                        <p class="caption">Tokenisation au niveau des mots : La phrase d'entrée est divisée en mots individuels.</p>
+                    </div>
+
+                    <p>Pour rendre cela utile, chaque mot unique reçoit un ID entier unique et permanent.</p>
+                    <ul>
+                        <li>"le" → 976</li>
+                        <li>"chat" → 9059</li>
+                        <li>"." → 13</li>
+                    </ul>
+
+                    <p>À partir de ce moment, ces mappages sont fixes. Une fois que vous assignez "chat" à 9059, cela ne change jamais. Quand le modèle voit 9059, il sait qu'il s'agit d'un chat.</p>
+
+                    <div class="image-placeholder">
+                        <img src="../images/tokenization_example.png" alt="Exemple de tokenisation">
+                        <p class="caption">Tokenisation : Conversion du texte d'entrée en IDs de tokens.</p>
+                    </div>
+
+                    <h3 id="detokenization">Le processus inverse : Détokenisation</h3>
+
+                    <p>Mapper des mots en entiers n'est que la moitié de l'histoire. Quand le modèle génère une réponse, il produit des nombres. Nous devons transformer ces nombres en texte lisible. C'est ce qu'on appelle la <strong>Détokenisation</strong>, ou décodage.</p>
+
+                    <p>Si le modèle produit $[976, 9059]$, le détokeniseur consulte le dictionnaire et affiche "le chat".</p>
+
+                    <div class="image-placeholder">
+                        <img src="../images/detokenization.png" alt="Détokenisation">
+                        <p class="caption">Détokenisation : C'est exactement l'inverse de la tokenisation. Nous convertissons les IDs de tokens en texte.</p>
+                    </div>
+
+                    <p>La détokenisation est nécessaire pour deux raisons. Premièrement, les humains ont besoin d'une sortie lisible. Deuxièmement, les métriques d'évaluation et les systèmes en aval attendent des chaînes textuelles, pas des séquences d'entiers. Il est donc important de garder les règles de tokenisation et de détokenisation cohérentes entre l'entraînement et l'inférence.</p>
+
+                    <hr>
+
+                    <h2 id="oov-problem">Le problème "Hors vocabulaire"</h2>
+
+                    <p>La tokenisation au niveau des mots semble géniale, mais le français est immense. Il y a plus de 135 000 mots en usage courant. Si nous incluons chaque variation, comme "court", "courts", "courir", "courant", nous aurions besoin de millions d'entrées. C'est trop coûteux en calcul.</p>
+
+                    <p>Donc nous limitons généralement la taille du vocabulaire. Par exemple, nous pourrions garder seulement les 50 000 mots les plus courants. Mais cela crée un problème majeur.</p>
+
+                    <p>Supposez que vous entraîniez un modèle sur un ensemble de données de textes anciens. Votre vocabulaire a 900 mots. Ensuite, vous essayez d'utiliser le modèle sur du texte moderne et il rencontre le mot "smartphone". Le tokeniseur cherche "smartphone" dans sa liste. Le mot n'y est pas.</p>
+
+                    <p>C'est une erreur <strong>Hors Vocabulaire (OOV)</strong>. Pour empêcher le programme de planter, les tokeniseurs utilisent un token spécial : <code>&lt;|unk|&gt;</code> (Inconnu).</p>
+
+                    <pre><code>Entrée : "Le chat était assis sur smartphone."
+Le modèle voit : "Le chat était assis sur &lt;|unk|&gt;."</code></pre>
+
+                    <p>"Smartphone" n'est pas dans le vocabulaire donc il est remplacé par le token &lt;unk&gt;.</p>
+
+                    <p>Si votre texte est plein de tokens <code>&lt;|unk|&gt;</code>, le modèle perd complètement le sens.</p>
+
+                    <hr>
+
+                    <h2 id="special-tokens">Tokens spéciaux</h2>
+
+                    <p>En plus de gérer les mots inconnus, le modèle a besoin d'aide pour naviguer dans le texte. Nous ajoutons des "Tokens Spéciaux" au vocabulaire pour agir comme des panneaux de signalisation :</p>
+
+                    <ul>
+                        <li><strong>&lt;|bos|&gt;</strong> (Beginning of Sequence - Début de séquence) : Marque le début d'une conversation.</li>
+                        <li><strong>&lt;|eos|&gt;</strong> (End of Sequence - Fin de séquence) : Marque la fin d'une conversation. Sans cela, le modèle pourrait simplement s'arrêter au milieu d'une phrase ou divaguer indéfiniment.</li>
+                        <li><strong>&lt;|pad|&gt;</strong> (Padding - Remplissage) : C'est crucial pour les mathématiques en coulisses.</li>
+                    </ul>
+
+                    <p><strong>Pourquoi le padding ?</strong> Les modèles traitent les phrases en groupes appelés lots (batches) pour être plus rapides, car le calcul aime les rectangles nets. Mais vous ne pouvez pas empiler une phrase de 5 mots sur une phrase de 10 mots dans une matrice mathématique. Donc, nous utilisons des tokens <code>&lt;|pad|&gt;</code> pour remplir l'espace vide dans les phrases courtes afin qu'elles correspondent toutes à la longueur de la plus longue. Le modèle est entraîné à ignorer ces tokens de remplissage.</p>
+
+                    <div class="image-placeholder">
+                        <img src="../images/special_tokens.png" alt="Tokens spéciaux">
+                        <p class="caption">Dans cette image, vous pouvez voir les tokens spéciaux utilisés pour formater des paires instruction-réponse système-assistant.</p>
+                    </div>
+
+                    <p>Pour un peu plus de contexte, c'est le format ChatML, utilisé par des modèles comme GPT-4 pour structurer les conversations à plusieurs tours :</p>
+                    <ul>
+                        <li><strong>&lt;|im_start|&gt;</strong> : Marque le début d'un message d'un rôle spécifique.</li>
+                        <li><strong>&lt;|im_sep|&gt;</strong> : Sépare le nom du rôle (système, utilisateur, assistant) du contenu réel du message.</li>
+                        <li><strong>&lt;|im_end|&gt;</strong> : Marque la fin de ce message.</li>
+                    </ul>
+
+                    <p>La structure suit ce modèle :</p>
+                    <pre><code>&lt;|im_start|&gt;rôle&lt;|im_sep|&gt;le contenu va ici&lt;|im_end|&gt;</code></pre>
+
+                    <p>Cela permet au modèle de comprendre clairement : "Qui parle ?" et "Qu'ont-ils dit ?" Sans ces marqueurs de tokens spéciaux, le modèle verrait un blob continu de texte sans savoir où les instructions système se terminent et où la question de l'utilisateur commence.</p>
+
+                    <hr>
+
+                    <h2 id="subword-tokenization">Tokenisation en sous-mots</h2>
+
+                    <p>Nous voulons le meilleur des deux mondes. Nous voulons la brièveté de la tokenisation par mots, et nous voulons la flexibilité de la tokenisation par caractères pour éviter le problème <code>&lt;|unk|&gt;</code>.</p>
+
+                    <p>La solution est la <strong>Tokenisation en sous-mots</strong>.</p>
+
+                    <p>L'idée est de décomposer les mots en parties significatives. Les mots courants, comme "le" ou "pomme", restent comme des tokens uniques. Les mots rares ou complexes sont décomposés en morceaux plus petits et familiers.</p>
+
+                    <h3 id="bpe">Byte Pair Encoding (BPE)</h3>
+
+                    <p>À l'origine, le Byte Pair Encoding (BPE) était une technique de compression de données introduite par Philip Gage en 1994. Son but était de réduire la taille des fichiers en remplaçant itérativement les paires d'octets les plus fréquentes par un seul octet inutilisé.</p>
+
+                    <p>En 2016, Rico Sennrich et al. ont adapté cet algorithme pour le Traitement du Langage Naturel. Plutôt que de compresser des données pour le stockage, ils ont utilisé la logique de fusion pour combiner des caractères fréquents en sous-mots significatifs.</p>
+
+                    <p>Comment fonctionne le BPE : il commence avec des caractères individuels et fusionne itérativement les paires les plus fréquentes.</p>
+
+                    <ol>
+                        <li>Il scanne les données et voit que "a" et "t" apparaissent souvent ensemble. Il les fusionne en "at".</li>
+                        <li>Il voit que "t" et "h" apparaissent souvent ensemble, et les fusionne en "th".</li>
+                        <li>Il répète cela jusqu'à atteindre une taille de vocabulaire spécifique. C'est généralement autour de 50 000 tokens.</li>
+                    </ol>
+
+                    <div class="image-placeholder">
+                        <img src="../images/bpe.png" alt="Byte Pair Encoding">
+                        <p class="caption">Illustration du processus BPE</p>
+                    </div>
+
+                    <p>Le BPE standard est puissant, mais il a encore une faiblesse. Il repose sur une liste fixe de "caractères de base" (généralement les caractères Unicode trouvés dans les données d'entraînement).</p>
+
+                    <p>Imaginez que vous avez entraîné un tokeniseur BPE principalement sur du texte anglais. Il connaît l'alphabet anglais et la ponctuation courante. Maintenant, imaginez qu'un utilisateur tape un symbole Kanji japonais rare ou un nouvel emoji sorti hier.</p>
+
+                    <p>Le tokeniseur consulte sa liste de caractères connus. Il ne trouve pas l'emoji spécifique. Comme il ne peut même pas décomposer l'emoji en caractères plus petits, il échoue. Il est forcé de remplacer cet emoji par le token <code>&lt;|unk|&gt;</code>.</p>
+
+                    <p>Pour être vraiment "universel", notre modèle doit pouvoir lire n'importe quelle chaîne de texte, même celles qu'il n'a jamais vues, sans planter.</p>
+
+                    <h3 id="byte-level-bpe">BPE au niveau des octets</h3>
+
+                    <p>Pour résoudre cela, des modèles comme GPT-2 et GPT-3 utilisent le <strong>BPE au niveau des octets</strong>, une méthode introduite par OpenAI dans l'article GPT-2.</p>
+
+                    <p>Nous savons que les ordinateurs ne stockent pas réellement des "lettres" ou des "emojis". Ils stockent des octets. Un octet est un nombre entre 0 et 255. Chaque morceau de texte, dans n'importe quelle langue, est juste une séquence de ces octets (grâce à l'encodage UTF-8).</p>
+
+                    <p>Le BPE au niveau des octets commence avec un vocabulaire de base des 256 valeurs possibles. Cela garantit que chaque morceau de texte possible peut être représenté.</p>
+
+                    <p><strong>Cela élimine complètement le token <code>&lt;|unk|&gt;</code>.</strong> Puisque le tokeniseur connaît chaque octet, il peut traiter n'importe quelle chaîne de texte, code ou symboles.</p>
+
+                    <p>Si le modèle voit un nouvel emoji (qui est juste une séquence d'octets), il tente de le tokeniser comme un tout. S'il n'a jamais vu l'emoji avant, il le décompose simplement en les 4 octets bruts qui le créent.</p>
+
+                    <div class="image-placeholder">
+                        <img src="../images/byte_level_bpe.png" alt="BPE niveau octet">
+                        <p class="caption">BPE au niveau des octets en action</p>
+                    </div>
+
+                    <p>Par exemple, si le tokeniseur rencontre le mot "bycloudAI" :</p>
+                    <ul>
+                        <li>Il pourrait reconnaître "by" et "cloud" comme des tokens entiers.</li>
+                        <li>Il pourrait ne pas reconnaître "AI" si c'est rare dans ce contexte.</li>
+                        <li>Dans le pire des cas absolu, il se rabat sur les octets individuels qui composent les lettres.</li>
+                    </ul>
+
+                    <p>Il n'a jamais à dire "Je ne connais pas ça." Il le décompose simplement jusqu'à trouver des parties qu'il reconnaît.</p>
+
+                    <h3 id="wordpiece">Tokenisation WordPiece</h3>
+
+                    <p>WordPiece est célèbre car il a été utilisé par BERT (un modèle Google plus ancien mais très important).</p>
+
+                    <p>Il est très similaire au BPE, mais avec une différence subtile de stratégie :</p>
+                    <ul>
+                        <li><strong>BPE</strong> se soucie de la <strong>fréquence</strong> : Il fusionne des paires parce qu'elles apparaissent souvent.</li>
+                        <li><strong>WordPiece</strong> se soucie de la <strong>probabilité</strong> : Il fusionne des paires qui augmentent la capacité du modèle à prédire les données d'entraînement.</li>
+                    </ul>
+
+                    <p>Pensez-y ainsi : BPE cherche les pièces de puzzle les plus populaires. WordPiece cherche les pièces de puzzle qui s'assemblent le mieux pour compléter l'image.</p>
+
+                    <div class="image-placeholder">
+                        <img src="../images/wordpiece.png" alt="WordPiece">
+                        <p class="caption">Tokenisation WordPiece</p>
+                    </div>
+
+                    <h3 id="sentencepiece">Tokenisation SentencePiece</h3>
+
+                    <p>Si vous regardez les modèles open-source modernes comme Llama ou T5, vous verrez SentencePiece.</p>
+
+                    <p>Les méthodes précédentes (Word et BPE) divisent généralement la phrase par espaces d'abord. Mais qu'en est-il des langues comme le chinois ou le japonais qui n'utilisent pas d'espaces ?</p>
+
+                    <p><strong>SentencePiece</strong> est une bibliothèque qui peut implémenter plusieurs algorithmes, y compris BPE et Unigram LM. Son innovation clé est de traiter le texte comme un flux brut de caractères, y compris les espaces (souvent en remplaçant les espaces par un underscore spécial comme _). Cela le rend agnostique à la langue, fonctionnant aussi bien pour l'anglais, le chinois ou le japonais.</p>
+
+                    <p>Lors de l'utilisation de l'algorithme Unigram, SentencePiece fonctionne en sens inverse par rapport au BPE. Il commence avec un grand vocabulaire et élague les tokens qui contribuent le moins à la vraisemblance globale des données d'entraînement.</p>
+
+                    <div class="image-placeholder">
+                        <img src="../images/sentencepiece.png" alt="SentencePiece">
+                        <p class="caption">Tokenisation SentencePiece</p>
+                    </div>
+
+                    <p>Chaque approche a des compromis. Les tokeniseurs de caractères garantissent la couverture mais ralentissent l'entraînement car les séquences sont plus longues. Les tokeniseurs au niveau des mots sont simples et produisent des séquences courtes mais nécessitent un token inconnu explicite et un très grand vocabulaire pour couvrir les formes rares. Les méthodes de sous-mots comme BPE et WordPiece trouvent un équilibre, gardant les longueurs de séquence gérables tout en garantissant que vous pouvez représenter des mots rares ou nouveaux. Le BPE au niveau des octets ajoute de la robustesse en faisant de la tokenisation une transformation sans perte sur les octets, c'est pourquoi il est populaire dans de nombreux grands modèles génératifs.</p>
+
+                    <hr>
+
+                    <h2 id="complete-pipeline">Le pipeline complet</h2>
+
+                    <p>Mettons tout ensemble. Traçons la phrase "Le chat joue" à travers le pipeline GPT.</p>
+
+                    <p><strong>Texte original :</strong> "Le chat joue."</p>
+
+                    <p><strong>Tokenisation (gpt-4o) :</strong> Le tokeniseur divise le texte. Notez que les espaces sont inclus comme partie des mots.</p>
+                    <pre><code>["Le", " chat", " joue", "."]</code></pre>
+
+                    <p><strong>Mappage Token vers ID :</strong> Le tokeniseur consulte les IDs dans son vocabulaire.</p>
+                    <pre><code>Résultat : [976, 9059, 8252, 13]</code></pre>
+
+                    <p><strong>Génération & Détokenisation :</strong> Quand le modèle termine, nous inversons le processus.</p>
+                    <pre><code>[976, 9059, 8252, 13] → ["Le", " chat", " joue", "."] → "Le chat joue."</code></pre>
+
+                    <div class="image-placeholder">
+                        <img src="../images/overall_pipeline.png" alt="Pipeline complet">
+                        <p class="caption">Le pipeline complet de tokenisation</p>
+                    </div>
+
+                    <p>Dans GPT-3, le vocabulaire contenait <strong>50 257 tokens</strong>.</p>
+
+                    <hr>
+
+                    <h2 id="whats-next">Et ensuite ?</h2>
+
+                    <p>Nous avons réussi à transformer du texte en nombres ! Mais il y a encore un problème. Pour le modèle, le nombre 3797 ("chat") est juste un ID arbitraire. Il n'est pas numériquement lié à 3798 ou 3796. Le nombre ne capture pas l'essence d'un chat.</p>
+
+                    <p>Pour résoudre cela, nous avons besoin des <strong>Embeddings</strong>, que nous aborderons dans les prochains chapitres.</p>
+
+                    <hr>
+
+                    <h2 id="references">Références</h2>
+                    <ol>
+                        <li><a href="https://github.com/rasbt/LLMs-from-scratch" target="_blank">https://github.com/rasbt/LLMs-from-scratch</a></li>
+                        <li><a href="https://huggingface.co/docs/transformers/en/tokenizer_summary" target="_blank">https://huggingface.co/docs/transformers/en/tokenizer_summary</a></li>
+                        <li><a href="https://medium.com/data-science/understanding-llms-from-scratch-using-middle-school-math-e602d27ec876" target="_blank">Understanding LLMs from scratch</a></li>
+                        <li><a href="https://en.wikipedia.org/wiki/GPT-3" target="_blank">https://en.wikipedia.org/wiki/GPT-3</a></li>
+                    </ol>
+                </article>
+
+                <div class="nav-buttons">
+                    <a href="../index.html" class="nav-btn prev">Précédent</a>
+                    <a href="embedding.html" class="nav-btn next">Suivant</a>
+                </div>
+            </div>
+        </main>
+
+        <aside class="toc"></aside>
+    </div>
+    <script src="../js/app.js"></script>
+</body>
+</html>

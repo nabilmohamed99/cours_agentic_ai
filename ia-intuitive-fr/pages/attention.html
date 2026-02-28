@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="fr" class="theme-dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attention - Académie IA Intuitive</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/prose.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- KaTeX pour les mathématiques -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}, {left: '\\(', right: '\\)', display: false}]});"></script>
+</head>
+<body>
+    <div class="reader-grid">
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <div class="top-controls">
+            <button class="icon-btn mobile-menu-toggle"><i data-lucide="menu"></i></button>
+            <div class="spacer"></div>
+            <button class="icon-btn theme-toggle"><i data-lucide="sun"></i></button>
+        </div>
+
+        <main class="main-content">
+            <article>
+                <header class="article-header">
+                    <p class="article-category">Fondamentaux des LLM</p>
+                    <h1 class="article-title">L'Attention</h1>
+                </header>
+
+                <div class="prose content-body">
+                    <p>Prenons du recul pour voir où nous en sommes. Nous construisons un modèle qui lit du texte et prédit le mot suivant. Jusqu'à présent, nous avons découpé notre entrée en tokens. Pour simplifier, supposons qu'un token équivaut à un mot. Chaque token est converti en une liste de nombres appelée <strong>vecteur d'embedding</strong>. Ces nombres encodent le sens de sorte que les mots avec des définitions similaires pointent dans des directions similaires dans cet espace multidimensionnel. Nous avons aussi ajouté des informations positionnelles pour que le modèle sache si "chat" apparaît en premier, troisième ou dernier dans la phrase.</p>
+
+                    <div class="image-placeholder">
+                        <img src="" alt="Pipeline jusqu'à l'attention">
+                        <p>Image: Tokens → Embeddings → Encodages positionnels → ???</p>
+                    </div>
+
+                    <p>Mais voici le problème. Regardez ce qui se passe avec le mot <em>"avocat"</em> dans ces trois phrases :</p>
+                    <ul>
+                        <li>"J'ai mangé un <em>avocat</em> au petit-déjeuner."</li>
+                        <li>"Mon <em>avocat</em> m'a appelé ce matin."</li>
+                        <li>"L'<em>avocat</em> de la défense a pris la parole."</li>
+                    </ul>
+
+                    <p>Notre table d'embedding n'a qu'une seule entrée pour <em>"avocat"</em>. Quand le modèle cherche <em>"avocat"</em>, il récupère toujours exactement le même vecteur. Disons qu'il ressemble à $[0.3, 0.7, 0.2, ...]$. Ce vecteur statique unique a du mal à capturer le fruit, le métier juridique et le rôle au tribunal en même temps.</p>
+
+                    <p><strong>L'attention</strong> résout ce problème. La recherche d'embedding n'est vraiment que l'Étape 1. Elle fournit la version générique d'<em>"avocat"</em>. À l'Étape 2, l'attention permet aux mots environnants de passer des informations à <em>"avocat"</em> pour affiner son sens.</p>
+
+                    <p>À un niveau élevé, quand <em>"avocat"</em> apparaît près de <em>"mangé"</em> et <em>"petit-déjeuner"</em>, le mécanisme d'attention calcule des combinaisons pondérées d'informations de ces mots environnants et les mélange dans la représentation d'<em>"avocat"</em>. Quand il apparaît près de <em>"appelé"</em> et <em>"dossier"</em>, une combinaison différente d'informations environnantes est mélangée à la place. Partant du même embedding initial, la représentation résultante diverge selon le contexte.</p>
+
+                    <p>Ce processus ne décide pas explicitement "quel sens <em>avocat</em> devrait avoir." Au lieu de cela, à travers des poids d'attention appris et des transformations linéaires, le modèle produit différents vecteurs contextualisés pour <em>"avocat"</em> qui sont utiles pour prédire ce qui vient ensuite dans chaque phrase.</p>
+
+                    <p>Cet effet n'est pas limité aux mots ambigus. L'attention permet à toute information encodée dans la représentation d'un token d'influencer tout autre token qui en a besoin. Quand le modèle voit <em>"Le chat s'est assis sur le"</em>, la représentation de <em>"assis"</em> peut incorporer des informations de <em>"chat"</em>, aidant le modèle à capturer que quelque chose d'animal fait l'action de s'asseoir plutôt que quelque chose d'inanimé ou d'abstrait.</p>
+
+                    <p>Quand nous devons prédire ce qui vient après <em>"Le chat s'est assis sur le"</em>, c'est le dernier mot <em>"le"</em> qui est utilisé pour faire la prédiction. Mais ce <em>"le"</em> n'est plus un simple article. À travers plusieurs couches d'attention et de transformation, sa représentation a incorporé des informations de toute la séquence. Il reflète qu'il y a une entité impliquée (<em>chat</em>), qu'une action s'est produite (<em>assis</em>), et qu'un lieu est décrit (<em>sur</em>). Ce contexte accumulé fait de <em>"tapis"</em> une continuation beaucoup plus probable qu'un mot comme <em>"équation"</em>.</p>
+
+                    <p>Ce mécanisme continue à fonctionner pour des entrées plus longues aussi. La représentation à la position finale n'est pas un résumé littéral de tout ce qui a précédé, mais un état contextualisé qui incorpore sélectivement toute information antérieure la plus utile pour prédire le mot suivant.</p>
+
+                    <hr>
+
+                    <h2 id="comment-attention-fonctionne">Comment l'Attention Fonctionne Réellement</h2>
+
+                    <p>Voyons le mécanisme derrière ce flux d'information. Nous utiliserons <em>"Le chat assis"</em> et nous concentrerons sur comment <em>"assis"</em> rassemble le contexte.</p>
+
+                    <p>À ce stade du modèle, l'<a href="embedding.html">embedding</a> de chaque mot a déjà été combiné avec son <a href="positional-encoding.html">encodage positionnel</a>. Ce vecteur résultant contient à la fois la définition du mot et son emplacement dans la séquence. Tout au long de ce chapitre, quand nous référençons l'"embedding" ou la "représentation" d'un mot, nous parlons de ce <strong>vecteur combiné</strong>. C'est la matière première qui entre dans le mécanisme d'attention.</p>
+
+                    <p>Maintenant, <em>"assis"</em> doit déterminer quels autres mots aident à définir son rôle dans cette phrase spécifique.</p>
+
+                    <h3 id="creation-query">Création de la Query (Requête)</h3>
+
+                    <p>Imaginez que <em>"assis"</em> a besoin de poser une question au reste des mots de la phrase : "Qui ou quoi fait l'action de s'asseoir ?"</p>
+
+                    <p>Mais les ordinateurs ne peuvent pas poser des questions en français. Ils ont besoin de nombres. Donc nous convertissons ce besoin d'information en un <strong>"vecteur de requête" (query vector)</strong>.</p>
+
+                    <p>Le mot <em>"assis"</em> commence comme son vecteur d'embedding. Disons qu'il a $768$ nombres (la dimension d'embedding).</p>
+
+                    <pre><code>embedding "assis": [0.2, -0.5, 0.8, 0.1, ..., 0.3]  (768 nombres au total)</code></pre>
+
+                    <p>Cet embedding contient toute l'information sur <em>"assis"</em>. Son sens comme participe passé, ses sujets et objets typiques, tout. Au moment où nous atteignons le mécanisme d'attention, l'encodage positionnel a déjà été ajouté à l'embedding du mot. Donc <em>"assis"</em> n'est plus juste $[0.2, -0.5, 0.8, 0.1]$ de la table (pour simplifier, prenons juste $4$ dimensions). C'est en fait :</p>
+
+                    <pre><code>embedding "assis" de la table: [0.2, -0.5, 0.8, 0.1]
++ encodage positionnel pour position 2: [0.1, 0.2, -0.1, 0.05]
+= Représentation Combinée: [0.3, -0.3, 0.7, 0.15]</code></pre>
+
+                    <div class="image-placeholder">
+                        <img src="" alt="Embedding combiné avec encodage positionnel">
+                        <p>Image: Embedding + Encodage Positionnel = Vecteur combiné</p>
+                    </div>
+
+                    <p>Cependant, ce vecteur est encore trop général. Nous devons le distiller en une <em>"question"</em> spécifique concernant ce que <em>"assis"</em> cherche en ce moment.</p>
+
+                    <p><strong>C'est le travail de la Matrice Query ($W_q$).</strong> Vous pouvez la considérer comme un traducteur qui convertit l'embedding complet en une question focalisée. La matrice query commence avec des valeurs aléatoires. Pendant l'entraînement, le modèle ajuste les poids pour apprendre quels patterns dans un embedding devraient se traduire en quels types de questions.</p>
+
+                    <p>Traçons cela avec des nombres simplifiés. Imaginons que nos embeddings ont juste $4$ dimensions et les queries ont juste $2$ :</p>
+
+                    <div class="image-placeholder">
+                        <img src="" alt="Multiplication matrice Query">
+                        <p>Image: Vecteur d'embedding × Matrice Query → Vecteur Query</p>
+                    </div>
+
+                    <p>Le calcul implique de multiplier le vecteur d'entrée par les colonnes de la matrice et de sommer les résultats (ce qui est une transformation linéaire) :</p>
+                    <ul>
+                        <li>Premier nombre query : $(0.3 \times 0.7) + (-0.3 \times 0.1) + (0.7 \times -0.2) + (0.15 \times 0.5) = 0.12$</li>
+                        <li>Second nombre query : $(0.3 \times 0.3) + (-0.3 \times 0.9) + (0.7 \times 0.4) + (0.15 \times 0.2) = 0.13$</li>
+                    </ul>
+
+                    <p>"Assis" est maintenant représenté par le vecteur query : $[0.12, 0.13]$</p>
+
+                    <p>Cette même Matrice Query $W_q$ est appliquée à chaque mot de la séquence. Chaque mot est projeté dans un vecteur query basé sur son propre sens.</p>
+
+                    <div class="image-placeholder">
+                        <img src="" alt="Query pour tous les mots">
+                        <p>Image: Chaque mot génère son propre vecteur Query</p>
+                    </div>
+
+                    <p>Les vecteurs query sont intentionnellement plus petits que les embeddings. Dans GPT-3, chaque embedding a 12 288 nombres, mais chaque query n'en a que 128 (la dimension d'embedding divisée par 96 têtes d'attention). Cette compression force le modèle à se concentrer sur ce qui compte le plus pour trouver des connexions.</p>
+
+                    <p>La Matrice Query qui fait cette transformation est un ensemble massif de paramètres apprenables. Dans une seule tête d'attention de GPT-3, le modèle doit apprendre plus de $1.5$ million de poids juste pour effectuer cette unique transformation correctement.</p>
+
+                    <h3 id="creation-key">Création de la Key (Clé)</h3>
+
+                    <p>L'attention est comme une rue à double sens. Pendant que <em>"assis"</em> crée une query demandant <em>"de quelles informations ai-je besoin ?"</em>, il doit simultanément créer une <strong>"key"</strong> qui annonce <em>"quelles informations je peux fournir."</em></p>
+
+                    <p>Pour la générer, nous prenons exactement le même embedding d'entrée pour <em>"assis"</em>, mais nous le passons à travers une matrice différente : la <strong>Matrice Key ($W_k$)</strong>.</p>
+
+                    <div class="image-placeholder">
+                        <img src="" alt="Multiplication matrice Key">
+                        <p>Image: Même embedding × Matrice Key différente → Vecteur Key</p>
+                    </div>
+
+                    <p><strong>Calcul de la key de "assis" :</strong></p>
+                    <ul>
+                        <li>Premier nombre key : $(0.3 \times 0.4) + (-0.3 \times 0.8) + (0.7 \times 0.3) + (0.15 \times 0.1) = 0.09$</li>
+                        <li>Second nombre key : $(0.3 \times 0.6) + (-0.3 \times 0.2) + (0.7 \times 0.5) + (0.15 \times 0.7) = 0.58$</li>
+                    </ul>
+
+                    <p>"Assis" est maintenant représenté par le vecteur key : $[0.09, 0.58]$</p>
+
+                    <p>Cette key diffuse essentiellement les attributs du mot aux autres mots qui pourraient les chercher :</p>
+
+                    <div class="image-placeholder">
+                        <img src="" alt="Keys pour tous les mots">
+                        <p>Image: Chaque mot diffuse sa Key aux autres</p>
+                    </div>
+
+                    <p>Les vecteurs query et key doivent avoir les mêmes dimensions (dans GPT-3, les deux font 128). C'est nécessaire pour l'étape suivante, où nous les comparons mathématiquement.</p>
+
+                    <h3 id="matching-qk">Appariement des Queries avec les Keys</h3>
+
+                    <p>Maintenant vient le moment clé. Chaque mot a créé sa query (<em>"de quoi ai-je besoin ?"</em>) et sa key (<em>"que puis-je fournir ?"</em>). Il est temps de les apparier pour voir qui devrait prêter attention à qui.</p>
+
+                    <p>Pour déterminer si la query de "assis" est pertinente pour la key de "chat", nous calculons le <strong>produit scalaire</strong>. Nous multiplions leurs nombres correspondants et sommons le résultat. Mathématiquement, cela mesure à quel point les deux vecteurs sont alignés.</p>
+
+                    <div class="image-placeholder">
+                        <img src="" alt="Produit scalaire Query-Key">
+                        <p>Image: Query · Key = Score de similarité</p>
+                    </div>
+
+                    <p>Un nombre positif plus élevé signifie une forte pertinence (les vecteurs pointent dans la même direction). Un score proche de zéro signifie peu de pertinence. Nous calculons cela pour chaque paire query-key dans notre phrase.</p>
+
+                    <p>Voici à quoi ressemble le calcul complet pour "Le chat assis" :</p>
+
+                    <div class="image-placeholder">
+                        <img src="" alt="Matrice de similarité">
+                        <p>Image: Matrice montrant les scores Q·K pour toutes les paires</p>
+                    </div>
+
+                    <p>En pratique, nous ne faisons pas cela une paire à la fois. Nous empilons toutes les queries dans une matrice et toutes les keys dans une autre (transposée), puis multiplions les matrices. Cela calcule le produit scalaire pour chaque paire possible simultanément.</p>
+
+                    <p>La boîte rouge ci-dessus met en évidence comment la query de "Le" (Ligne 1) vérifie contre la key de "Le" (Col 1). La boîte bleue montre la query de "assis" (Ligne 3) vérifiant contre la key de "assis" (Col 3).</p>
+
+                    <p>Cela nous donne notre matrice de scores :</p>
+
+                    <div class="image-placeholder">
+                        <img src="" alt="Matrice de scores d'attention">
+                        <p>Image: Matrice de scores avec valeurs et code couleur</p>
+                    </div>
+
+                    <p>Chaque nombre montre à quel point cette key (colonne) est pertinente pour cette query (ligne). Quelques patterns se démarquent :</p>
+                    <ul>
+                        <li><strong>La query "Le" attend fortement "chat" (0.65)</strong> : Le déterminant cherche le nom qu'il modifie.</li>
+                        <li><strong>La query "chat" a des scores élevés partout (0.55, 0.53, 0.49)</strong> : En tant que sujet, il rassemble du contexte de partout.</li>
+                        <li><strong>La query "assis" a des scores globalement plus bas</strong>, avec son attention la plus élevée allant vers "chat" (0.15). Le verbe a trouvé son sujet.</li>
+                    </ul>
+
+                    <p>L'intensité des couleurs reflète les scores : vert plus foncé signifie attention plus forte. Remarquez que la ligne "assis" est notablement plus claire, indiquant que le verbe est plus sélectif sur ce à quoi il prête attention.</p>
+
+                    <p>Ces scores bruts quantifient combien "assis" devrait écouter "chat" versus "Le" ou <strong>lui-même</strong>.</p>
+
+                    <h3 id="scores-probabilites">Des Scores aux Probabilités</h3>
+
+                    <p>Ces scores bruts peuvent être n'importe quel nombre de moins l'infini à plus l'infini. Mais nous avons besoin qu'ils agissent comme des poids. Nous avons besoin qu'ils nous disent quel pourcentage d'information prendre de chaque mot. Donc nous les convertissons en probabilités qui somment à $1$.</p>
+
+                    <p>Cela se passe en deux étapes :</p>
+
+                    <p><strong>Étape 1 : Mettre à l'échelle les scores</strong><br>
+                    Rappelez-vous comment nous avons simplifié nos exemples en utilisant des queries et keys de 2 dimensions ? Dans les vrais modèles, ces vecteurs ont 128 dimensions. Quand vous multipliez deux vecteurs de 128 dimensions ensemble (le produit scalaire), vous additionnez 128 multiplications séparées. Cela peut créer des nombres énormes.</p>
+
+                    <p>Pensez-y. Si la plupart de ces 128 multiplications vous donnent 1 ou 2, vous vous retrouvez avec des scores comme 50 ou 100. Sans mise à l'échelle, ces grands scores bruts domineraient complètement après softmax, faisant que le modèle prête attention à un seul mot et ignore tout le reste. Cela forcerait aussi le modèle à choisir un seul mot gagnant et ignorer complètement tous les autres, tuant le flux de gradient pendant l'entraînement.</p>
+
+                    <p>Pour éviter cela, nous divisons les scores par $\sqrt{d_k}$ (la racine carrée de la dimension des keys).</p>
+
+                    <p>Pour notre exemple jouet avec des keys de 2 dimensions :</p>
+                    <pre><code>Score brut: 0.15
+Score mis à l'échelle: 0.15 / √2 = 0.15 / 1.41 = 0.11</code></pre>
+
+                    <p>Dans les vrais modèles comme GPT-3 avec des keys de 128 dimensions :</p>
+                    <pre><code>Score brut: 45.2
+Score mis à l'échelle: 45.2 / √128 = 45.2 / 11.3 = 4.0</code></pre>
+
+                    <p>Cette mise à l'échelle garde les scores dans une plage raisonnable, peu importe combien de dimensions nous utilisons.</p>
+
+                    <p><strong>Étape 2 : Appliquer softmax pour créer des probabilités</strong><br>
+                    Maintenant nous avons des scores mis à l'échelle. Mettons à l'échelle tous les scores de "assis" pour qu'ils s'additionnent à $100\%$ :</p>
+
+                    <pre><code>Scores bruts pour "assis": ["Le": 0.12, "chat": 0.15, "assis": 0.09]
+
+Après mise à l'échelle par √2 = 1.41:
+["Le": 0.085, "chat": 0.106, "assis": 0.064]</code></pre>
+
+                    <p>Softmax fonctionne en prenant l'exponentielle de chaque score ($e^x$) puis en les normalisant. Voici comment c'est fait :</p>
+                    <ol>
+                        <li>Exponentiez chaque score.</li>
+                        <li>Sommez toutes les exponentielles.</li>
+                        <li>Divisez chaque exponentielle par cette somme.</li>
+                    </ol>
+
+                    <p>Exemple avec les scores de "assis" (après mise à l'échelle) :</p>
+
+                    <div class="image-placeholder">
+                        <img src="" alt="Calcul Softmax">
+                        <p>Image: e^0.085 / (e^0.085 + e^0.106 + e^0.064) = probabilités</p>
+                    </div>
+
+                    <p>Pourquoi ce processus élaboré au lieu de juste diviser par la somme ? Parce que les exponentielles amplifient les différences. Un score de 2 devient $e^2 = 7.4$, tandis qu'un score de 1 devient $e^1 = 2.7$. L'écart s'élargit de 1 à environ 5. Cela encourage le modèle à être décisif sur quels mots sont pertinents.</p>
+
+                    <p>Voyons un exemple plus dramatique :</p>
+
+                    <div class="image-placeholder">
+                        <img src="" alt="Softmax amplifie les différences">
+                        <p>Image: Scores [0.5, 2.0, 0.3] → Softmax → [11%, 84%, 5%]</p>
+                    </div>
+
+                    <p>Voyez comment softmax a transformé le score de $2$ en $84\%$ d'attention ? Il amplifie le gagnant tout en gardant tout comme des probabilités valides.</p>
+
+                    <p>Softmax a deux propriétés clés qui le rendent parfait pour l'attention. Premièrement, les sorties sont toujours positives et somment à $1$ (probabilités valides). Deuxièmement, il amplifie les différences tout en gardant tout dans une plage bornée. Cela empêche tout poids d'attention unique de dominer trop tout en restant décisif.</p>
+
+                    <h3 id="masquage">Empêcher les Fuites du Futur avec le Masquage</h3>
+
+                    <p>Nous avons déjà discuté comment les <a href="index.html">modèles de langage causaux</a> ne peuvent regarder qu'en arrière, jamais en avant. Chaque mot ne peut voir que ce qui l'a précédé. Cela empêche le modèle de <em>"tricher"</em> pendant l'entraînement en voyant les mots futurs quand il apprend à les prédire, c'est-à-dire si le modèle pouvait voir le mot à la position 4 en essayant de prédire la position 4, il tricherait.</p>
+
+                    <p>Donc ici, nous imposons cela par le <strong>masquage</strong>. Avant d'appliquer softmax, nous mettons tous les scores des positions futures à moins l'infini ($-\infty$). Quand softmax voit moins l'infini, il sort exactement zéro. Maintenant <em>"assis"</em> ne rassemble des informations que des positions $0-2$. Le futur est complètement caché. Le pattern de masquage crée une structure triangulaire où chaque position ne peut prêter attention qu'à elle-même et tout ce qui la précède.</p>
+
+                    <ul>
+                        <li>Position 0 voit seulement position 0.</li>
+                        <li>Position 1 voit positions 0 et 1.</li>
+                        <li>Position 2 voit positions 0, 1 et 2.</li>
+                    </ul>
+
+                    <div class="image-placeholder">
+                        <img src="" alt="Masque causal triangulaire">
+                        <p>Image: Matrice triangulaire avec -∞ au-dessus de la diagonale</p>
+                    </div>
+
+                    <p>Cela crée une fenêtre de "regard en arrière" qui grandit à mesure que nous générons du texte. Cependant, cette matrice croît quadratiquement. Avec $10$ tokens, nous calculons $100$ interactions. Avec $100\,000$ tokens, nous devons calculer et stocker $10$ milliards d'interactions.</p>
+
+                    <p>Cette croissance quadratique est pourquoi les fenêtres de contexte sont limitées. Doubler la longueur du contexte quadruple le calcul, en faisant l'un des principaux goulots d'étranglement du Transformer. L'architecture est brillante pour comprendre les relations, mais coûteuse à grande échelle.</p>
+
+                    <h3 id="creation-values">Création des Values (Valeurs)</h3>
+
+                    <p>Nous avons vu comment les queries et les keys déterminent <strong>qui</strong> devrait prêter attention à <strong>qui</strong>. Mais nous n'avons pas discuté de <strong>quelle</strong> information est réellement transférée. C'est là que la <strong>Matrice Value ($W_v$)</strong> intervient.</p>
+
+                    <p>Tout comme les queries et les keys, chaque mot crée une value. C'est l'information réelle qu'il partagera avec les autres mots qui le trouvent pertinent.</p>
+
+                    <p>Nous n'utilisons pas l'embedding brut comme charge utile parce que l'information requise par le mot qui attend pourrait être spécifique. La Matrice Value filtre l'embedding, extrayant seulement les caractéristiques pertinentes (comme le temps, la pluralité ou le genre) nécessaires pour l'opération courante.</p>
+
+                    <div class="image-placeholder">
+                        <img src="" alt="Multiplication matrice Value">
+                        <p>Image: Embedding × Matrice Value → Vecteur Value</p>
+                    </div>
+
+                    <p>Calcul de la value de "assis" :</p>
+                    <ul>
+                        <li>Premier nombre value : $(0.3 \times 0.3) + (-0.3 \times 0.6) + (0.7 \times 0.2) + (0.15 \times 0.5) = 0.13$</li>
+                        <li>Second nombre value : $(0.3 \times 0.1) + (-0.3 \times 0.4) + (0.7 \times 0.7) + (0.15 \times 0.3) = 0.45$</li>
+                    </ul>
+
+                    <p>Donc "assis" crée le vecteur value : $[0.13, 0.45]$.</p>
+
+                    <p>Comme les queries et les keys, les vecteurs value ont la même dimension par tête (128 dans GPT-3). Cette cohérence simplifie l'architecture : chaque tête travaille avec des vecteurs Q, K et V de taille identique.</p>
+
+                    <h3 id="somme-ponderee">La Somme Pondérée</h3>
+
+                    <p>Maintenant nous combinons tout. Rappelez-vous nos scores d'attention qui nous disaient des pourcentages ?</p>
+
+                    <pre><code>"assis" devrait prendre:
+- 33.3% de "Le"
+- 34.0% de "chat"
+- 32.6% de "assis" lui-même</code></pre>
+
+                    <p>Nous utilisons ces pourcentages pour créer un mélange pondéré des vecteurs value :</p>
+
+                    <div class="image-placeholder">
+                        <img src="" alt="Somme pondérée des values">
+                        <p>Image: 0.333×V("Le") + 0.340×V("chat") + 0.326×V("assis") = Vecteur Contexte</p>
+                    </div>
+
+                    <p>Ce vecteur résultant $[0.39, 0.34]$ est le <strong>Vecteur de Contexte</strong>. Il représente "assis" enrichi par le contexte de "Le" et "chat".</p>
+
+                    <h3 id="mise-a-jour-embeddings">Finalement, Mise à Jour des Embeddings</h3>
+
+                    <p>Nous ne pouvons pas simplement remplacer l'ancien "assis" par ce nouveau vecteur. Si nous le faisions, nous perdrions l'identité originale du mot. Au lieu de cela, nous voulons <em>affiner</em> le mot.</p>
+
+                    <p>Nous traitons ce vecteur de contexte comme une correction ou un ajout. Dans les Transformers standards, ce vecteur est projeté de retour à la dimension originale en utilisant une <strong>Matrice de Sortie ($W_O$)</strong> et ensuite ajouté à l'embedding original.</p>
+
+                    <p>Cette addition est connue comme une <strong>Connexion Résiduelle</strong>.</p>
+
+                    <pre><code>Embedding Original + Sortie d'Attention = Représentation Finale</code></pre>
+
+                    <div class="image-placeholder">
+                        <img src="" alt="Connexion résiduelle">
+                        <p>Image: Embedding original + Sortie d'attention = Nouveau embedding enrichi</p>
+                    </div>
+
+                    <p>L'embedding pour "assis" contient maintenant son sens dictionnaire original <em>plus</em> le contexte spécifique que c'est une action effectuée par un chat.</p>
+
+                    <h3 id="image-complete-une-tete">L'Image Complète pour Une Tête d'Attention</h3>
+
+                    <p>Ce processus entier est l'opération pour une <strong>seule tête d'attention</strong>. Elle est définie par 3 matrices de poids apprises que le modèle découvre pendant l'entraînement :</p>
+
+                    <ol>
+                        <li><strong>$W_q$ (Query)</strong> : Qu'est-ce que je cherche ?</li>
+                        <li><strong>$W_k$ (Key)</strong> : Qu'est-ce que j'ai ?</li>
+                        <li><strong>$W_v$ (Value)</strong> : Quelle information je partage ?</li>
+                    </ol>
+
+                    <p>La formule complète de l'attention ressemble à ceci :</p>
+
+                    <div class="math-block">
+                        $$\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right)V$$
+                    </div>
+
+                    <div class="image-placeholder">
+                        <img src="" alt="Formule d'attention visualisée">
+                        <p>Image: Diagramme du flux Q, K, V → Scores → Softmax → Sortie</p>
+                    </div>
+
+                    <p>Ici, $QK^T$ calcule les scores de correspondance, diviser par $\sqrt{d_k}$ les met à l'échelle, Softmax les convertit en probabilités, et multiplier par $V$ extrait l'information.</p>
+
+                    <p>Chaque embedding contient maintenant non seulement son sens original mais aussi le contexte pertinent des mots environnants. <em>"Avocat"</em> sait s'il est un fruit ou un métier. <em>"Assis"</em> sait si un chat ou une personne l'a fait. Chaque mot a été enrichi avec précisément l'information dont il a besoin de son contexte.</p>
+
+                    <hr>
+
+                    <h2 id="multi-head-attention">Attention Multi-Têtes (MHA)</h2>
+
+                    <p>Cependant, une tête d'attention ne peut capturer qu'un seul type de relation. Et si <em>"assis"</em> a besoin de savoir à la fois <strong>qui</strong> s'est assis (le sujet) et <strong>où</strong> il s'est assis (le lieu) ? Un seul pattern d'attention ne peut pas capturer efficacement les deux relations en même temps. S'il essaie, il doit diviser son attention, faisant potentiellement un travail médiocre sur les deux.</p>
+
+                    <p>Les Transformers résolvent cela avec l'<strong>Attention Multi-Têtes (MHA)</strong>, où ils exécutent plusieurs têtes d'attention en parallèle, chacune apprise pour chercher différents patterns.</p>
+
+                    <div class="image-placeholder">
+                        <img src="" alt="Multi-Head Attention">
+                        <p>Image: Plusieurs têtes en parallèle avec différents focus</p>
+                    </div>
+
+                    <p>Pensez-y comme avoir plusieurs spécialistes lisant la même phrase :</p>
+                    <ul>
+                        <li>La Tête 1 pourrait se spécialiser dans les relations <strong>sujet-verbe</strong> ("qui a fait quoi").</li>
+                        <li>La Tête 2 pourrait se concentrer sur les relations de <strong>lieu</strong> ("où les choses se passent").</li>
+                        <li>La Tête 3 pourrait suivre les <strong>pronoms</strong> vers leurs références ("il" réfère à "chat").</li>
+                        <li>La Tête 4 pourrait identifier les relations <strong>descriptives</strong> ("pelucheux" décrit "chat").</li>
+                    </ul>
+
+                    <p>Chaque tête a son propre ensemble distinct de matrices Query, Key et Value. Cela signifie :</p>
+                    <ul>
+                        <li>Différentes matrices $W_q$ et $W_k$ → différents patterns d'attention (quoi chercher).</li>
+                        <li>Différentes matrices $W_v$ → différentes informations à transmettre (quoi partager).</li>
+                    </ul>
+
+                    <h3 id="echelle-mha">L'Échelle de l'Attention Multi-Têtes</h3>
+
+                    <p>Regardons les vrais modèles :</p>
+                    <ul>
+                        <li>GPT-2 : 12 têtes d'attention</li>
+                        <li>BERT : 12 têtes d'attention</li>
+                        <li>GPT-3 : 96 têtes d'attention</li>
+                    </ul>
+
+                    <p>Avec les 96 têtes de GPT-3, voici ce qui se passe en parallèle :</p>
+                    <ol>
+                        <li><strong>96 différentes matrices Query</strong> créent 96 types différents de questions.</li>
+                        <li><strong>96 différentes matrices Key</strong> créent 96 façons différentes d'annoncer l'information.</li>
+                        <li><strong>96 différents patterns d'attention</strong> émergent de la comparaison de ces queries et keys.</li>
+                        <li><strong>96 différentes matrices Value</strong> déterminent quelle information est transmise.</li>
+                        <li><strong>96 différentes mises à jour</strong> sont calculées pour l'embedding de chaque mot.</li>
+                    </ol>
+
+                    <h3 id="combiner-tetes">Combiner Toutes les Têtes</h3>
+
+                    <p>Après que toutes les têtes ont calculé leurs mises à jour, nous devons les combiner. Ici, nous les <strong>concaténons</strong> (les empilons côte à côte) et ensuite appliquons une transformation finale appelée la <strong>Projection de Sortie</strong>.</p>
+
+                    <p>Pour le mot <em>"assis"</em> :</p>
+
+                    <div class="image-placeholder">
+                        <img src="" alt="Concaténation des têtes">
+                        <p>Image: [Sortie Tête1 | Sortie Tête2 | ...] → Projection → Vecteur final</p>
+                    </div>
+
+                    <p>Ce long vecteur concaténé contient toutes les informations de tous les spécialistes. Pour le rendre utilisable, nous le passons à travers la <strong>Matrice de Projection de Sortie ($W_O$)</strong>. C'est une transformation linéaire apprise qui synthétise les différentes perspectives de toutes les têtes en une seule mise à jour cohérente, mélangeant les infos grammaticales de la Tête 1 avec les infos de lieu de la Tête 2 en un seul vecteur.</p>
+
+                    <p>La forme de la matrice de sortie est : (nombre de têtes $\times$ dimension par tête) $\rightarrow$ dimension d'embedding.</p>
+
+                    <p>Dans notre exemple jouet, c'est $(2 \times 2) \rightarrow 4$. Dans GPT-3, c'est $(96 \times 128) \rightarrow 12\,288$.</p>
+
+                    <p>Remarquez que dans GPT-3, les dimensions d'entrée et de sortie sont les mêmes (12 288). Ce n'est pas une coïncidence. La dimension par tête (128) est choisie pour que quand toutes les têtes sont concaténées (96 $\times$ 128), le résultat égale la dimension d'embedding. La projection de sortie est une transformation linéaire apprise qui synthétise les différentes perspectives de toutes les têtes en une seule mise à jour cohérente.</p>
+
+                    <p>Voyons cela avec <em>"Le chat assis sur le tapis"</em> avec un exemple inventé :</p>
+
+                    <p><strong>Tête 1 (Spécialiste Sujet-Verbe) :</strong></p>
+                    <ul>
+                        <li>"assis" prête fortement attention à "chat" ($70\%$).</li>
+                        <li>Apprend : "un animal a effectué cette action".</li>
+                    </ul>
+
+                    <p><strong>Tête 2 (Spécialiste Lieu) :</strong></p>
+                    <ul>
+                        <li>"assis" prête fortement attention à "tapis" ($65\%$) et "sur" ($25\%$).</li>
+                        <li>Apprend : "cela s'est passé sur une surface".</li>
+                    </ul>
+
+                    <p><strong>Tête 3 (Spécialiste Déterminant) :</strong></p>
+                    <ul>
+                        <li>"chat" prête attention à "Le" ($80\%$).</li>
+                        <li>Apprend : "c'est un chat spécifique, pas les chats en général".</li>
+                    </ul>
+
+                    <p>Chaque tête capture quelque chose de différent. Le mot <em>"assis"</em> est enrichi d'informations de multiples perspectives simultanément. Il sait à la fois <strong>qui</strong> s'est assis et <strong>où</strong> l'action s'est passée, plus des détails grammaticaux, le tout en une passe.</p>
+
+                    <p>Ce traitement parallèle de différents types de relations est ce qui rend les transformers si puissants. Au lieu de choisir ce qui est le plus important, ils peuvent tout suivre en même temps, laissant chaque tête se spécialiser dans ce qu'elle fait le mieux.</p>
+
+                    <hr>
+
+                    <h2 id="flux-complet">Tracer le Flux Complet</h2>
+
+                    <p>Finalement, traçons exactement ce qui arrive à "assis" dans "Le chat assis" :</p>
+
+                    <p><strong>Étape 1 : Commencer avec les embeddings</strong></p>
+                    <pre><code>"assis" = [0.3, -0.3, 0.7, 0.15] (4 nombres encodant le sens et la position)</code></pre>
+
+                    <p><strong>Étape 2 : Créer Query, Key et Value</strong><br>
+                    Chacune des 2 têtes d'attention crée ses propres Q, K, V :</p>
+                    <pre><code>Tête 1:
+  "assis" × W_q¹ → query "assis" demandant "qui a fait cette action?"
+  "chat" × W_k¹ → key "chat" disant "Je suis un nom"
+  "chat" × W_v¹ → value "chat" contenant l'information sur le chat</code></pre>
+
+                    <p><strong>Étape 3 : Calculer les scores d'attention</strong><br>
+                    La query de "assis" compare avec toutes les keys (seuls "Le", "chat" et "assis" sont visibles à cause du masquage causal) :</p>
+                    <pre><code>query "assis" · key "Le" = 0.12 (faible pertinence)
+query "assis" · key "chat" = 0.15 (plus haute pertinence)
+query "assis" · key "assis" = 0.09 (un peu d'auto-attention)</code></pre>
+
+                    <p><strong>Étape 4 : Convertir en pourcentages (softmax)</strong></p>
+                    <pre><code>"Le" obtient 33.3%
+"chat" obtient 34.0%
+"assis" obtient 32.6%</code></pre>
+
+                    <p><strong>Étape 5 : Mélanger les values</strong></p>
+                    <pre><code>Mise à jour finale = 0.333 × value "Le" + 0.340 × value "chat" + 0.326 × value "assis"
+                   = [0.39, 0.34]</code></pre>
+
+                    <p><strong>Étape 6 : Répéter pour toutes les 2 têtes en parallèle</strong></p>
+                    <pre><code>La Tête 1 trouve le sujet ("chat")
+La Tête 2 surveille les patterns grammaticaux</code></pre>
+
+                    <p><strong>Étape 7 : Combiner et mettre à jour</strong></p>
+                    <pre><code>Embedding original "assis": [0.3, -0.3, 0.7, 0.15]
+Toutes les têtes concaténées et projetées: [0.1, 0.2, 0.05, -0.1]
+Embedding enrichi "assis": [0.4, -0.1, 0.75, 0.05]</code></pre>
+
+                    <p>Maintenant <em>"assis"</em> sait que c'est une action effectuée par un chat, se passant sur quelque chose, au passé. Tout ce contexte capturé dans son embedding mis à jour.</p>
+
+                    <hr>
+
+                    <h2 id="ce-que-nous-avons-construit">Ce Que Nous Avons Construit</h2>
+
+                    <p>Donc maintenant, le mécanisme d'attention résout notre problème original. Les mots ne vivent plus en isolation. <em>"Avocat"</em> peut déterminer s'il est un fruit ou un métier. <em>"Assis"</em> sait si un chat ou une personne l'a fait. Chaque token a été transformé d'une entrée de dictionnaire statique en une représentation riche et contextualisée.</p>
+
+                    <p>Mais voici le truc. Nous n'avons fait cela qu'une seule fois. Les embeddings n'ont été mis à jour qu'une seule fois avec le contexte, mais et si ils ont besoin de plusieurs tours d'affinage ? Et si comprendre <em>"avocat"</em> nécessite d'abord de comprendre <em>"mangé"</em>, qui lui-même a besoin de contexte d'autres mots ?</p>
+
+                    <p>La compréhension profonde nécessite de l'itération. Tout comme les humains pourraient relire une phrase complexe pour saisir pleinement les nuances, c'est pourquoi les transformers sont conçus pour empiler plusieurs couches d'attention.</p>
+
+                    <p>Dans le prochain chapitre, nous verrons comment empiler $12$, $24$ ou $96$ de ces couches permet au modèle de raisonner, résolvant des problèmes où le contexte repose sur du contexte qui repose sur encore plus de contexte pour construire la compréhension profonde qui fait que ChatGPT semble presque magique.</p>
+
+                    <hr>
+
+                    <h2 id="references">Références</h2>
+
+                    <ol>
+                        <li><a href="https://nlp.seas.harvard.edu/annotated-transformer/" target="_blank" rel="noopener noreferrer">https://nlp.seas.harvard.edu/annotated-transformer/</a> Annotated Transformer</li>
+                        <li><a href="https://www.datacamp.com/blog/attention-mechanism-in-llms-intuition" target="_blank" rel="noopener noreferrer">https://www.datacamp.com/blog/attention-mechanism-in-llms-intuition</a> DataCamp Attention</li>
+                        <li><a href="https://www.youtube.com/watch?v=eMlx5fFNoYc" target="_blank" rel="noopener noreferrer">https://www.youtube.com/watch?v=eMlx5fFNoYc</a> 3Blue1Brown</li>
+                    </ol>
+                </div>
+
+                <div class="nav-buttons">
+                    <a href="positional-encoding.html" class="nav-btn prev">Précédent</a>
+                    <a href="couches.html" class="nav-btn next">Suivant</a>
+                </div>
+            </article>
+        </main>
+
+        <aside class="toc"></aside>
+    </div>
+    <script src="../js/app.js"></script>
+    <script>lucide.createIcons();</script>
+</body>
+</html>

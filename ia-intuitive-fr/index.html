@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Introduction - Nabil Mohammed</title>
+    <meta name="description" content="Apprenez l'IA, de manière intuitive">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/prose.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            renderMathInElement(document.body, {
+                delimiters: [
+                    {left: "$$", right: "$$", display: true},
+                    {left: "\\(", right: "\\)", display: false},
+                    {left: "$", right: "$", display: false}
+                ]
+            });
+            lucide.createIcons();
+        });
+    </script>
+</head>
+<body>
+    <div class="reader-grid">
+        <aside id="sidebar" class="sidebar"></aside>
+
+        <div class="top-controls"></div>
+
+        <main class="main-content">
+            <div class="content-container">
+                <article class="prose">
+                    <h1>Introduction</h1>
+
+                    <p>Tapez n'importe quoi dans <a href="https://chatgpt.com/">ChatGPT</a> en ce moment même. Demandez-lui d'écrire un poème sur la pizza, et en quelques secondes, vous recevez quelque chose de créatif, cohérent et complètement original. Cela ressemble à de la magie, n'est-ce pas ?</p>
+
+                    <div class="image-placeholder">
+                        <img src="images/1pizza.gif" alt="Pizza poem generation gif">
+                        <p class="caption">Animation de ChatGPT générant un poème</p>
+                    </div>
+
+                    <p>Mais voici ce qui s'est réellement passé pendant ces brefs instants : des millions de nombres ont dansé à travers des opérations mathématiques, chacun soigneusement orchestré par quelque chose appelé un <strong>Transformer</strong>. ChatGPT n'a jamais reçu de définition de dictionnaire pour "pizza" ni de recette pour écrire de la poésie. Personne n'a codé ces règles en dur, et il ne cherche pas dans une base de données de poèmes. Au lieu de cela, ce sont simplement des nombres qui sont multipliés et additionnés, des milliards de fois.</p>
+
+                    <pre><code>> Comment la multiplication et l'addition peuvent-elles créer de la poésie ?</code></pre>
+
+                    <hr>
+
+                    <h2 id="brief-history">Brève histoire</h2>
+                    <p>Avant de continuer, prenons du recul pour comprendre comment nous en sommes arrivés là.</p>
+
+                    <p><strong>L'Intelligence Artificielle (IA)</strong> fait généralement référence à tout système qui imite l'intelligence humaine. Ce qui la distingue des logiciels standards, c'est sa capacité à capturer et répliquer des heuristiques humaines (raccourcis mentaux / règles empiriques), ce qui est impossible pour des systèmes statiques basés sur des règles.</p>
+
+                    <p>Prenons l'exemple classique de la <strong>détection de spam</strong>.</p>
+
+                    <p>Pour attraper le spam, les programmeurs avaient l'habitude d'écrire des règles explicites : "Si un email contient le mot <code>loterie</code>, marquez-le comme spam." Mais que se passe-t-il si l'expéditeur malveillant change le format ? Que faites-vous lorsqu'ils écrivent <code>l o t e r i e</code>, <code>łöterïe</code>, ou <code>lotarie</code> ?</p>
+
+                    <p>Vous pourriez écrire une nouvelle règle pour chaque variation, mais il existe une infinité de façons pour un expéditeur d'essayer de vous piéger. Vous auriez besoin d'écrire une infinité de règles en réponse. Et ce n'est que pour le mot <code>loterie</code>. Que se passe-t-il lorsqu'ils passent à l'arnaque du "Prince Nigérian" ? Ou si une vraie loterie notifie un gagnant ? Vous ne voudriez pas bloquer cela.</p>
+
+                    <p>Tenter de capturer chaque possibilité avec des règles manuelles est impossible.</p>
+
+                    <p>Cela ne passe simplement pas à l'échelle. Cependant, le <strong>Machine Learning (Apprentissage Automatique)</strong> a changé cette approche. Au lieu d'écrire des règles, nous montrons à un <em>modèle</em> des milliers d'exemples. Nous lui donnons des emails de spam et des emails légitimes, et il apprend à reconnaître les modèles par lui-même.</p>
+
+                    <p>Mais il y avait encore un problème. Dans les débuts du Machine Learning, les humains devaient encore décider quelles caractéristiques comptaient.</p>
+
+                    <p>Quelqu'un devait formater les données et dire à l'ordinateur : "Cherche des mots-clés spécifiques", ou "Regarde l'adresse de l'expéditeur". Si les données étaient trop complexes, comme une image ou un paragraphe de texte nuancé, le modèle avait du mal car les humains ne pouvaient pas facilement définir les règles à apprendre. Pire encore, le modèle était limité par sa capacité. Si vous demandiez à un modèle simple de reconnaître une arnaque de loterie, une arnaque de prince nigérian et un lien de phishing en même temps, il pourrait échouer à les séparer efficacement. C'est comme demander de construire un carré parfait avec seulement trois bâtons, c'est impossible. Parfois, l'outil n'est tout simplement pas assez complexe pour la tâche.</p>
+
+                    <div class="image-placeholder">
+                        <img src="images/1ndfnndnn.png" alt="Deep Neural Networks vs Neural Networks">
+                        <p class="caption">Les réseaux de neurones profonds se distinguent des réseaux de neurones par leur profondeur ou le nombre de couches cachées.</p>
+                    </div>
+
+                    <p>C'est là qu'intervient le <strong>Deep Learning (Apprentissage Profond)</strong>. Le Deep Learning repose sur le même mécanisme fondamental que le machine learning, mais avec un avantage unique : il utilise des réseaux de neurones incroyablement grands et multicouches.</p>
+
+                    <div class="image-placeholder">
+                        <img src="images/11firstimage.png" alt="AI Hierarchy">
+                        <p class="caption">La hiérarchie de l'IA : Les LLMs sont un sous-ensemble de l'IA générative, qui relève du deep learning, une branche du machine learning, le tout sous le grand parapluie de l'intelligence artificielle.</p>
+                    </div>
+
+                    <p>Le deep learning existe depuis les années 1980, mais il ne fonctionnait pas bien initialement par manque de puissance de calcul (spécifiquement, des GPU puissants).</p>
+
+                    <p>Mais en 2012, cela a changé. Un système de deep learning appelé <strong>AlexNet</strong> a remporté la compétition ImageNet (une compétition pour classer une énorme base de données d'images) avec une marge massive. Il a réussi parce que les créateurs n'ont pas eu à dire manuellement au modèle à quoi ressemblait un "chat" ou une "voiture". Le modèle a appris les caractéristiques clés tout seul.</p>
+
+                    <div class="image-placeholder">
+                        <img src="images/Pasted image 20251201193510.png" alt="AlexNet Dimensions">
+                        <p class="caption">Le réseau (ici AlexNet) est si grand qu'il est impossible de le dessiner avec des nœuds individuels, d'où la représentation par dimensions.</p>
+                    </div>
+
+                    <p>Lorsque les chercheurs ont regardé sous le capot, ils ont découvert que les premières couches d'AlexNet détectaient des bords simples. Les couches suivantes combinaient les bords en formes (comme des cercles ou des coins). Les couches plus profondes combinaient ces formes pour reconnaître des silhouettes d'objets entiers (comme une roue ou une oreille). Chaque couche s'appuyait sur la précédente. Aucun humain n'a dit à AlexNet de chercher des "bords" ou des "cercles". Il a découvert ces caractéristiques hiérarchiques par lui-même à travers des couches de traitement extrêmement profondes. C'est là que le Deep Learning brille vraiment : il est assez complexe pour trouver des corrélations que les humains pourraient ne même pas soupçonner.</p>
+
+                    <div class="image-placeholder">
+                        <img src="images/Pasted image 20251201193410.png" alt="Layer visualization">
+                        <p class="caption">Voici ce que chaque couche "voit" : capturant des caractéristiques allant de simples lignes, aux courbes, jusqu'aux silhouettes d'objets.</p>
+                    </div>
+
+                    <p>Les <strong>Large Language Models (LLMs)</strong> sont fondamentalement du deep learning appliqué au texte. Le "Large" fait référence à leur échelle : des milliards de paramètres entraînés sur des quantités massives de texte.</p>
+
+                    <p>Cependant, malgré leur magie, ils ne comprennent pas vraiment le langage comme les humains. Ils font quelque chose de plus simple mais incroyablement puissant :</p>
+
+                    <p><strong>Ils prédisent le mot suivant dans une séquence.</strong></p>
+
+                    <hr>
+
+                    <h2 id="neural-networks">Réseaux de neurones</h2>
+                    <p>Pour générer du langage de manière fiable, le modèle doit s'améliorer sur des millions d'exemples, ce qui nécessite une manière systématique d'attribuer la responsabilité aux paramètres individuels.</p>
+
+                    <p>Tous les modèles de deep learning, y compris les LLMs, sont construits sur quelque chose appelé des réseaux de neurones. Et voici l'idée unificatrice : les réseaux de neurones sont des <em>approximateurs de fonctions</em>.</p>
+
+                    <p>Chaque tâche peut être formulée comme l'apprentissage d'une fonction \(f(x) = y\).</p>
+
+                    <table class="table-auto">
+                        <thead>
+                            <tr>
+                                <th>Tâche</th>
+                                <th>Entrée \(x\)</th>
+                                <th>Sortie \(y\)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Détection de spam</td>
+                                <td>texte de l'email</td>
+                                <td>spam ou non</td>
+                            </tr>
+                            <tr>
+                                <td>Classification d'image</td>
+                                <td>pixels</td>
+                                <td>"chat" ou "chien"</td>
+                            </tr>
+                            <tr>
+                                <td>Recommandation de film</td>
+                                <td>vos préférences</td>
+                                <td>aime ou n'aime pas</td>
+                            </tr>
+                            <tr>
+                                <td>Prédiction du mot suivant</td>
+                                <td>mots précédents</td>
+                                <td>mot suivant</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <p>Nous ne connaissons pas la "vraie" fonction qui mappe parfaitement les entrées aux sorties. Le réseau de neurones l'<em>approxime</em> en apprenant à partir d'exemples. Il prend des nombres en entrée et sort des nombres. Mais les humains communiquent avec des mots, pas des nombres. Nous devons donc convertir nos données en nombres avant de les donner à un réseau de neurones, puis interpréter les nombres de sortie en quelque chose de significatif.</p>
+
+                    <p>Construisons l'intuition du fonctionnement d'un réseau de neurones avec un exemple simple : un prédicteur de préférence de film.</p>
+
+                    <p>Imaginez que vous voulez prédire si vous aimerez un film basé sur seulement deux facteurs :</p>
+                    <ul>
+                        <li>Combien d'<strong>action</strong> il contient (échelle 0 à 1) ?</li>
+                        <li>Combien de <strong>comédie</strong> il contient (échelle 0 à 1) ?</li>
+                    </ul>
+
+                    <p>Voici nos données d'entraînement :</p>
+
+                    <table class="table-auto">
+                        <thead>
+                            <tr>
+                                <th>Film</th>
+                                <th>Action</th>
+                                <th>Comédie</th>
+                                <th>Vous avez aimé ?</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Film 1</td>
+                                <td>0.1</td>
+                                <td>0.9</td>
+                                <td>Oui (fan de comédie)</td>
+                            </tr>
+                            <tr>
+                                <td>Film 2</td>
+                                <td>0.8</td>
+                                <td>0.2</td>
+                                <td>Non (trop d'action)</td>
+                            </tr>
+                            <tr>
+                                <td>Film 3</td>
+                                <td>0.3</td>
+                                <td>0.7</td>
+                                <td>Oui (comédie avec un peu d'action)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="image-placeholder">
+                        <img src="images/1nn.png" alt="Simple Neural Network">
+                        <p class="caption">Un réseau de neurones simple avec deux entrées (Comédie, Action), quatre poids (w1-w4), deux biais (b1, b2), et deux sorties.</p>
+                    </div>
+
+                    <p><strong>Les Composants</strong></p>
+                    <ul>
+                        <li><strong>Neurones</strong> : Conteneurs qui détiennent des nombres. Notre couche d'entrée a 2 neurones (score d'action, score de comédie). Notre couche de sortie a 2 neurones (probabilité de "aimer", probabilité de "ne pas aimer").</li>
+                        <li><strong>Paramètres</strong> : Les nombres ajustables à l'intérieur du réseau. Pensez-y comme des millions de petits boutons qui sont réglés pendant l'entraînement. Ceux-ci incluent :
+                            <ul>
+                                <li><strong>Poids (Weights)</strong> : Nombres qui multiplient chaque entrée (comme des scores d'importance).</li>
+                                <li><strong>Biais (Biases)</strong> : Nombres ajoutés à la fin (comme des ajustements de base).</li>
+                            </ul>
+                        </li>
+                    </ul>
+
+                    <p><strong>Passe Avant (Forward Pass) : Le calcul</strong><br>
+                    Retraçons un exemple. Le Film 1 a \(\text{action}=0.1\) et \(\text{comédie}=0.9\).</p>
+
+                    <p><strong>Étape 1 : Initialisation aléatoire</strong><br>
+                    Le réseau commence avec des poids et des biais aléatoires car il n'a encore rien appris...</p>
+
+                    <div class="image-placeholder">
+                        <img src="images/1nn2.png" alt="Forward Pass">
+                        <p class="caption">Passe avant en action : le réseau multiplie les entrées par les poids, ajoute les biais, et produit des scores bruts.</p>
+                    </div>
+
+                    <ul>
+                        <li>Poids pour action \(\rightarrow\) aimer : \(0.5\)</li>
+                        <li>Poids pour comédie \(\rightarrow\) aimer : \(-0.3\)</li>
+                        <li>Biais pour aimer : \(0.1\)</li>
+                    </ul>
+                    <ul>
+                        <li>Poids pour action \(\rightarrow\) pas aimer : \(-0.2\)</li>
+                        <li>Poids pour comédie \(\rightarrow\) pas aimer : \(0.6\)</li>
+                        <li>Biais pour pas aimer : \(0.2\)</li>
+                    </ul>
+
+                    <p><strong>Étape 2 : Calculer le neurone "aimer"</strong></p>
+                    <pre><code>aimer = (action * poids) + (comédie * poids) + biais
+aimer = (0.1 * 0.5) + (0.9 * -0.3) + 0.1
+aimer = 0.05 + (-0.27) + 0.1
+aimer = -0.12</code></pre>
+
+                    <p><strong>Étape 3 : Calculer le neurone "pas aimer"</strong></p>
+                    <pre><code>pas_aimer = (action * poids) + (comédie * poids) + biais
+pas_aimer = (0.1 * -0.2) + (0.9 * 0.6) + 0.2
+pas_aimer = -0.02 + 0.54 + 0.2
+pas_aimer = 0.72</code></pre>
+                    <p>C'est une transformation linéaire des poids, entrées et biais.</p>
+
+                    <p><strong>Étape 4 : Convertir en probabilités</strong><br>
+                    Nous utilisons une fonction appelée <strong>Softmax</strong> pour transformer ces nombres en probabilités (nombres entre 0 et 1 dont la somme fait 1) :</p>
+                    <pre><code>probabilité_aimer     = 0.24
+probabilité_pas_aimer = 0.76</code></pre>
+
+                    <p>Le réseau prédit que nous n'aimerons pas le Film 1 (\(76\%\) de chance de ne pas aimer). Mais nous l'avons réellement aimé ! Le réseau a tort. Ce que nous venons de calculer s'appelle une passe avant (forward pass). Nous avons commencé avec des entrées, avancé à travers le réseau, et obtenu une sortie.</p>
+
+                    <p><strong>Étape 5 : Mesurer l'Erreur</strong><br>
+                    Le réseau avait tort, mais nous devons mesurer exactement à quel point. Cette mesure s'appelle la <strong>perte (loss)</strong>.</p>
+
+                    <p>Nous voulions :
+                    <ul>
+                        <li>"aimer" = \(1.0\) (\(100\%\) aimer)</li>
+                        <li>"pas aimer" = \(0.0\) (\(0\%\) pas aimer)</li>
+                    </ul>
+                    </p>
+                    <p>Nous avons obtenu :
+                    <ul>
+                        <li>"aimer" = \(0.24\)</li>
+                        <li>"pas aimer" = \(0.76\)</li>
+                    </ul>
+                    </p>
+
+                    <p>Une façon courante de mesurer cette erreur est de mettre au carré les différences et de les additionner :</p>
+                    <pre><code>Perte = (1.0 - 0.24)² + (0.0 - 0.76)²
+Perte = (0.76)² + (0.76)²
+Perte = 0.58 + 0.58 = 1.16</code></pre>
+
+                    <p>Plus la perte est grande, plus nous avions tort. Notre objectif est de rendre ce nombre aussi petit que possible.</p>
+
+                    <p><strong>Étape 6 : Ajuster les Paramètres</strong><br>
+                    C'est là que ça devient intelligent. Nous devons ajuster nos poids et biais pour réduire la perte. Mais dans quel sens devons-nous les ajuster ?</p>
+
+                    <p>Nous calculons quelque chose appelé <strong>Gradients</strong>. Un gradient nous dit : "Si j'augmente ce poids d'une petite quantité, de combien la perte change-t-elle ?" C'est comme demander, "Si je tourne ce bouton légèrement dans le sens horaire, est-ce que l'erreur monte ou descend ?"</p>
+
+                    <p>Par exemple :
+                    <ul>
+                        <li>Poids actuel comédie \(\rightarrow\) aimer : \(-0.3\).</li>
+                        <li>Le calcul du gradient nous dit qu'augmenter ce poids diminue la perte.</li>
+                        <li>Donc nous l'augmentons légèrement : \(-0.3 + 0.01 = -0.29\).</li>
+                    </ul>
+                    </p>
+
+                    <p>Ce processus est appelé <strong>Rétropropagation (Backpropagation)</strong> parce que nous travaillons à l'envers depuis la perte (sortie) vers les poids (entrée).</p>
+
+                    <p>La passe avant va de l'entrée \(\rightarrow\) sortie. La rétropropagation va de la sortie \(\rightarrow\) entrée.</p>
+
+                    <p><strong>La Boucle d'Entraînement</strong><br>
+                    Voici le cycle d'entraînement complet :
+                    <ol>
+                        <li><strong>Passe avant</strong> : Entrée \(\rightarrow\) calcule la sortie.</li>
+                        <li><strong>Calculer la perte</strong> : Comparer la sortie à la réponse correcte.</li>
+                        <li><strong>Rétropropagation</strong> : Calculer les gradients pour chaque paramètre.</li>
+                        <li><strong>Mise à jour</strong> : Ajuster chaque paramètre légèrement pour réduire la perte.</li>
+                        <li><strong>Répéter</strong> : Faire cela pour chaque exemple d'entraînement.</li>
+                    </ol>
+                    </p>
+
+                    <p>Un passage complet à travers toutes les données d'entraînement est appelé une <strong>Époque (Epoch)</strong>.</p>
+
+                    <p>Après de nombreuses époques, les poids pourraient ressembler à :
+                    <ul>
+                        <li>Poids pour action \(\rightarrow\) aimer : \(-2.1\) (fortement négatif)</li>
+                        <li>Poids pour comédie \(\rightarrow\) aimer : \(3.2\) (fortement positif)</li>
+                        <li>... et ainsi de suite.</li>
+                    </ul>
+                    </p>
+
+                    <p>Maintenant, le réseau a appris votre préférence par les mathématiques pures. Il ne "comprend" pas la comédie ou l'action. Il a juste appris que quand l'entrée 1 est élevée, sortie "pas aimer". Quand l'entrée 2 est élevée, sortie "aimer".</p>
+
+                    <hr>
+
+                    <h2 id="from-movies-to-language">Des Films au Langage</h2>
+                    <p><em>Et si au lieu de prédire des préférences de films, nous prédisions la lettre suivante dans une séquence ?</em></p>
+
+                    <p>Prenons la phrase : "The cat sat o_"</p>
+
+                    <p>D'abord, nous devons convertir cela en nombres. Imaginons que nous attribuons un ID unique à chaque caractère :</p>
+                    <ul>
+                        <li>Position 1: "T" \(\rightarrow\) ID = \(20\)</li>
+                        <li>Position 2: "h" \(\rightarrow\) ID = \(8\)</li>
+                        <li>...</li>
+                    </ul>
+
+                    <div class="image-placeholder">
+                        <img src="images/1nn3.png" alt="Character prediction NN">
+                        <p class="caption">Chaque caractère d'entrée est converti en ID numérique, traité par des couches cachées, et la couche de sortie produit une probabilité pour chaque caractère suivant possible.</p>
+                    </div>
+
+                    <p>Donc nous avons 13 neurones d'entrée. Notre couche de sortie a 27 neurones (A-Z + espace).</p>
+
+                    <p>Après l'entraînement sur des millions de phrases, le réseau apprend des modèles. Quand il voit "the cat sat o", le neurone 'n' obtient la valeur la plus élevée.</p>
+
+                    <p><strong>Générer Plusieurs Caractères.</strong><br>
+                    Maintenant que nous avons prédit 'n', comment continuons-nous ? Nous réinjectons cela dans le réseau en glissant la fenêtre :</p>
+                    <ul>
+                        <li>Étape 1 : "The cat sat o" \(\rightarrow\) prédit 'n'</li>
+                        <li>Étape 2 : "he cat sat on" \(\rightarrow\) prédit ' ' (espace)</li>
+                        <li>Et ainsi de suite...</li>
+                    </ul>
+
+                    <div class="image-placeholder">
+                        <img src="images/1nn4.png" alt="Context window sliding">
+                        <p class="caption">Après avoir prédit 'n', nous glissons la fenêtre vers l'avant. Le modèle "oublie" les caractères précédents au fur et à mesure qu'il génère.</p>
+                    </div>
+
+                    <p>Cette fenêtre est appelée <strong>longueur de contexte (context length)</strong>. C'est pourquoi ChatGPT peut maintenir des conversations cohérentes : c'est toujours de la multiplication et de l'addition, juste avec une fenêtre beaucoup plus grande.</p>
+
+                    <hr>
+
+                    <h2 id="building-llms">Construire des Large Language Models</h2>
+                    <p>Le processus a deux phases principales.</p>
+
+                    <p><strong>Phase 1 : Pré-entraînement (Pre-training)</strong><br>
+                    C'est là que le modèle apprend le langage à partir de zéro. Nous lui donnons d'énormes quantités de texte. Le texte lui-même fournit les étiquettes via l'apprentissage auto-supervisé.</p>
+
+                    <ul>
+                        <li>Entrée : "The cat sat on the" \(\rightarrow\) Étiquette : "mat"</li>
+                        <li>Entrée : "The cat sat on" \(\rightarrow\) Étiquette : "the"</li>
+                    </ul>
+
+                    <div class="image-placeholder">
+                        <img src="images/1causal.png" alt="Self-supervised learning">
+                        <p class="caption">Apprentissage auto-supervisé en action : une seule phrase fournit automatiquement plusieurs exemples d'entraînement.</p>
+                    </div>
+                    <p>Chaque fragment de texte peut devenir des millions d'exemples d'entraînement. Mais bien sûr, tout n'est pas toujours nécessaire. Les données d'entraînement passent par un filtrage de base pour éliminer :</p>
+
+    <ul>
+        <li><strong>Le contenu en double</strong> (le même article apparaissant plusieurs fois).</li>
+        <li><strong>Le contenu toxique ou malveillant.</strong></li>
+        <li><strong>Les informations personnelles</strong> comme les numéros de téléphone ou les adresses.</li>
+        <li><strong>Le texte de faible qualité</strong> (caractères illisibles, code HTML corrompu).</li>
+    </ul>
+
+    <p>Le modèle apprend ensuite en parcourant ces données et en ajustant ses paramètres. Nul besoin d'intervention humaine pour les configurer : ils commencent sous forme de valeurs aléatoires — essentiellement du charabia — puis, grâce à l'entraînement, à la <strong>rétropropagation</strong> et à la répétition, ces nombres aléatoires s'affinent lentement pour devenir des schémas cohérents.</p>
+
+
+
+    <p>Le modèle apprend progressivement à prédire le mot suivant avec plus de précision. L'échelle est colossale : si un ordinateur effectuait 1 milliard d'opérations par seconde, l'entraînement de GPT-3 (175 milliards de paramètres) prendrait plus de 100 millions d'années.</p>
+
+    <p>Cela n'est possible que parce que nous utilisons des milliers de <strong>GPU</strong> fonctionnant en parallèle, ce qui nous permet de terminer l'entraînement en quelques semaines. Nous utiliserons GPT-3 comme exemple fil rouge afin que vous puissiez voir comment ces idées s'appliquent à un système réel.</p>
+
+    <hr>
+
+                    <p>Après le pré-entraînement, nous obtenons un <strong>Modèle de Base</strong> (Base Model).</p>
+
+                    <p>GPT est un tel modèle :
+                    <ul>
+                        <li><strong>Generative</strong> : Il génère du texte.</li>
+                        <li><strong>Pretrained</strong> : Il a appris d'un texte massif non étiqueté.</li>
+                        <li><strong>Transformer</strong> : L'architecture qu'il utilise.</li>
+                    </ul>
+                    </p>
+                    <p>Ce modèle de base est intelligent mais indiscipliné. Il peut compléter du texte, mais il n'est pas encore une aide efficace. Si vous lui demandez <strong>« Quelle est la capitale de la France ? »</strong>, il pourrait répondre <strong>« Et quelle est la capitale de l'Allemagne ? »</strong> parce qu'il pense être en train de générer un questionnaire (quiz).</p>
+
+                    <div class="image-placeholder">
+                        <img src="images/1emergent.png" alt="Emergent behavior">
+                        <p class="caption">Comportement émergent : le modèle apprend des modèles comme les synonymes sans entraînement explicite.</p>
+                    </div>
+                    <p>Le modèle n'est jamais explicitement entraîné à trouver des synonymes. Dans l'image ci-dessus, il a appris ce schéma en observant des structures similaires dans ses données d'entraînement. Mais le modèle de base n'est toujours pas l'assistant utile avec lequel vous interagissez.</p>
+
+<p>Un tel comportement est qualifié de <strong>« comportement émergent »</strong> du modèle.</p>
+
+                    <section>
+    <h3>Phase 2 : Le Fine-tuning (Réglage fin)</h3>
+
+    <p>Les modèles de base sont comme des étudiants brillants mais dissipés. Ils savent énormément de choses, mais ne savent pas comment être utiles. Le <strong>fine-tuning</strong> leur apprend à devenir des assistants efficaces.</p>
+
+    <p>Le <strong>Fine-tuning d'instruction</strong> est l'approche la plus courante. Nous entraînons le modèle sur des milliers de paires "instruction-réponse" :</p>
+
+    <ul>
+        <li><strong>Instruction :</strong> « Résume cet article sur le changement climatique » → <strong>Réponse :</strong> [Un bon résumé]</li>
+        <li><strong>Instruction :</strong> « Écris un e-mail formel pour décliner une réunion » → <strong>Réponse :</strong> [Un e-mail poli]</li>
+        <li><strong>Instruction :</strong> « Explique la photosynthèse à un enfant de 5 ans » → <strong>Réponse :</strong> [Explication simple]</li>
+    </ul>
+
+    <p>Cela apprend au modèle à suivre des instructions plutôt qu'à simplement compléter du texte.</p>
+
+    <p>Le <strong>Fine-tuning de classification</strong> entraîne le modèle à catégoriser du texte :</p>
+
+    <ul>
+        <li><strong>Texte :</strong> « Ce film était terrible » → <strong>Étiquette :</strong> Sentiment négatif</li>
+        <li><strong>Texte :</strong> « La nourriture était délicieuse » → <strong>Étiquette :</strong> Sentiment positif</li>
+    </ul>
+
+    <p>Après le fine-tuning, le modèle devrait se comporter comme un assistant de discussion tel que ChatGPT, Claude ou les autres assistants IA que vous utilisez quotidiennement.</p>
+</section>
+
+                    <hr>
+
+                    <h2 id="transformer-architecture">L'Architecture Transformer</h2>
+                    <section>
+
+    <p>La plupart des LLM modernes reposent sur l'architecture <strong>Transformer</strong>. Bien que des alternatives existent (Mamba, LSTM, RNN), les transformers dominent car ils sont incroyablement efficaces pour traiter le langage. Comprendre les transformers vous donne un aperçu du fonctionnement de GPT, Claude, LLaMA et de presque tous les grands modèles de langage actuels.</p>
+
+    <p>Le transformer original, introduit en 2017, se composait de deux parties :</p>
+
+    <ul>
+        <li><strong>L'Encodeur (Encoder) :</strong> Il prend le texte d'entrée et le convertit en représentations numériques qui capturent le sens et le contexte. Considérez-le comme la partie « compréhension ».</li>
+        <li><strong>Le Décodeur (Decoder) :</strong> Il prend ces représentations numériques et génère le texte de sortie. Considérez-le comme la partie « parole ».</li>
+    </ul>
+</section>
+
+                    <div class="image-placeholder">
+                        <img src="images/tma.png" alt="Transformer Architecture">
+                    </div>
+                    <p>La conception initiale a en réalité été créée pour la traduction. L'encodeur « comprenait » par exemple le mot « Hello » en anglais, et le décodeur générait sa traduction « Bonjour » en français.</p>
+
+<p><em>Plus tard, les chercheurs ont découvert qu'ils pouvaient utiliser ces composants séparément pour différentes tâches :</em></p>
+
+                    <h3>Masked Language Modeling (MLM)</h3>
+                    <section>
+
+    <p>Il s'agit de l'entraînement de type « texte à trous ». Cette méthode utilise uniquement <strong>l'encodeur</strong>. Pendant le pré-entraînement, nous masquons des mots au hasard et demandons au modèle de les prédire :</p>
+
+    <ul>
+        <li><strong>Entrée :</strong> « Le [MASQUE] est assis sur le tapis » → <strong>Prédiction :</strong> « chat »</li>
+    </ul>
+
+    <p>Le modèle <strong>BERT</strong> utilise cette approche. Il lit le texte dans les deux sens (bidirectionnel), ce qui le rend excellent pour comprendre le contexte. C'est l'outil idéal pour des tâches comme l'analyse de sentiment ou la réponse à des questions sur un texte donné.</p>
+</section>
+                    <div class="image-placeholder">
+                        <img src="images/1clmmlm.png" alt="CLM vs MLM">
+                    </div>
+
+                    <h3>Causal Language Modeling (CLM)</h3>
+                    <section>
+
+    <p>Cette méthode utilise uniquement le <strong>décodeur</strong>, ce qui est le cas pour <strong>GPT</strong>. Pendant le pré-entraînement, le modèle prédit le mot suivant :</p>
+
+    <ul>
+        <li><strong>Entrée :</strong> « Le chat est assis » → <strong>Prédiction :</strong> « sur »</li>
+    </ul>
+
+    <p>Le terme <strong>« causal »</strong> signifie que chaque mot ne peut « voir » que ce qui le précède, et non ce qui suit. C'est ainsi que fonctionne GPT. Il est naturellement adapté à la génération de texte, car c'est littéralement ce pour quoi il a été entraîné : générer le mot suivant.</p>
+</section>
+                    <div class="image-placeholder">
+                        <img src="images/1causalincm.png" alt="Causal Modeling">
+                    </div>
+                    <section>
+    <p>ChatGPT, Claude et la plupart des assistants avec lesquels vous interagissez utilisent le <strong>CLM (Causal Language Modeling)</strong>. Ce sont des modèles dits « décodeur uniquement » (decoder-only), entraînés pour générer du texte un mot à la fois, en regardant uniquement vers l'arrière, jamais vers l'avant.</p>
+
+    <p>Avant 2017, date de l'apparition du transformer, les modèles de langage (comme les RNN) traitaient le texte de manière séquentielle. Pour comprendre la phrase « Le chat est assis sur le tapis », ils devaient traiter « Le », puis « chat », puis « est », un par un. C'était extrêmement lent car l'ordinateur devait terminer l'étape 1 avant de commencer l'étape 2.</p>
+
+    <p>Les <strong>Transformers</strong> ont complètement changé la donne. Ils peuvent traiter tous les mots simultanément. Chaque mot peut regarder tous les autres mots en même temps. Par exemple, dans la phrase « Le chat est assis sur le tapis » :</p>
+    <ul>
+        <li>« Le » peut regarder « chat », « assis », « sur », « le » et « tapis » d'un seul coup.</li>
+        <li>« chat » peut regarder tous les mots simultanément.</li>
+        <li>Chaque mot est traité en parallèle.</li>
+    </ul>
+
+    <p>Pendant l'entraînement, un Transformer peut ingérer la phrase entière d'un coup. Cependant, il y a une particularité pour les modèles de type GPT. Même s'il traite les mots en parallèle, nous appliquons un <strong>masque</strong> pour qu'un mot ne puisse « prêter attention » (regarder) qu'aux mots qui le précèdent. Pour la même phrase :</p>
+    <ul>
+        <li>Lors de l'apprentissage du mot « assis », le modèle peut regarder « Le », « chat » et « assis » lui-même.</li>
+        <li>Il ne peut généralement pas regarder « tapis », car c'est le futur qu'il doit prédire.</li>
+    </ul>
+
+    <h3>Au-delà du Texte</h3>
+    <p>Bien que nous nous concentrions sur le texte, les Transformers ont alimenté une révolution générative dans tous les types de médias :</p>
+    <ul>
+        <li><strong>Texte vers Image :</strong> DALL-E, Midjourney et Stable Diffusion créent des images à partir de descriptions textuelles.</li>
+        <li><strong>Texte vers Parole (Speech) :</strong> La voix de ChatGPT qui lit les réponses à haute voix, ou ElevenLabs qui génère des voix réalistes.</li>
+        <li><strong>Texte vers Vidéo :</strong> Sora d'OpenAI, Runway ML ou Grok Imagine génèrent des clips vidéo entiers à partir d'une seule phrase.</li>
+        <li><strong>Traduction de Langues :</strong> C'était la tâche initiale du premier article de recherche sur le Transformer.</li>
+        <li><strong>Génération de Code :</strong> GitHub Copilot qui écrit du code aux côtés des développeurs.</li>
+    </ul>
+
+    <div class="image-placeholder">
+                                <img src="images/ilustration.png" alt="Tiktokenizer animation">
+
+    </div>
+</section>
+
+<section>
+    <p>Nous nous concentrerons principalement sur la variante de génération de texte qui alimente ChatGPT. La tâche principale est simple : <strong>prédire quel mot vient ensuite</strong>.</p>
+
+    <h3>Comment fonctionne réellement la génération de texte ?</h3>
+
+    <p>Avant de plonger dans les détails, examinons le cycle de vie complet d'un prompt. Comprendre ce flux permet de justifier l'existence de chaque composant.</p>
+
+    <ol>
+        <li><strong>Étape 1 : Fournir une séquence initiale au transformer.</strong> Vous tapez « Le chat est assis sur le » et le modèle reçoit ces mots.</li>
+        <li><strong>Étape 2 : Le transformer génère des probabilités pour chaque mot possible suivant.</strong> Il pourrait prédire : « tapis » (30 % de chance), « sol » (25 % de chance), « fauteuil » (20 % de chance), et des milliers d'autres possibilités avec des probabilités plus faibles. Il choisit un mot dans cette distribution de probabilité. Disons qu'il choisit « tapis ».</li>
+        <li><strong>Étape 3 : Ajouter ce mot à l'entrée et recommencer.</strong> L'entrée devient maintenant « Le chat est assis sur le tapis » et nous posons à nouveau la question : « Quel est le mot suivant ? »</li>
+    </ol>
+
+    <p>Cette boucle continue jusqu'à ce que le modèle prédise un jeton spécial d'arrêt (« Stop » token). Chaque réponse, aussi sophistiquée soit-elle, provient de la répétition de cette unique question.</p>
+
+</section>
+
+
+
+
+
+
+
+                    <h2 id="breaking-text-into-tokens">Découper le texte en Tokens</h2>
+                    <section>
+    <h3>La Tokenisation : Transformer le langage en nombres</h3>
+
+    <p>La première étape du traitement du texte pour les transformers et la plupart des LLM consiste à convertir le langage en nombres. Comme les réseaux de neurones ne peuvent fonctionner qu'avec des valeurs continues, les mots doivent être représentés sous une forme numérique.</p>
+
+    <p>La toute première étape est de diviser le texte en <strong>tokens</strong>, qui sont les unités de base que le modèle voit réellement. Un token peut être :</p>
+    <ul>
+        <li>Un mot entier.</li>
+        <li>Une partie d'un mot.</li>
+        <li>Une marque de ponctuation.</li>
+        <li>Ou même un espace vide.</li>
+    </ul>
+
+    <p>Le token est l'unité fondamentale de texte pour un LLM. Voici un exemple utilisant la tokenisation de <strong>gpt-4o</strong> :</p>
+
+
+</section>
+                    <div class="image-placeholder">
+                        <img src="images/1tiktokenizer.gif" alt="Tiktokenizer animation">
+                        <p class="caption">Tiktokenizer en action</p>
+                    </div>
+
+                    <section>
+    <h3>Le fonctionnement interne des Tokens</h3>
+
+    <ul>
+        <li><strong>« The cat sat on the mat. »</strong> est décomposé en 7 tokens.</li>
+        <li>De même, <strong>« Understanding »</strong> peut devenir ["Under", "standing"] (2 tokens) et <strong>« ChatGPT »</strong> devient ["Chat", "GPT"] (2 tokens).</li>
+    </ul>
+
+    <p>Chaque token se voit attribuer un numéro d'identification (ID) unique. Par exemple, le mot <strong>« The »</strong> possède le token #976, tandis que <strong>« cat »</strong> possède le token #9059.</p>
+
+    <blockquote>
+        <p><strong>Le saviez-vous ?</strong> « The » (majuscule) et « the » (minuscule avec un espace) sont des tokens différents. Le modèle ne « lit » pas les lettres ; il ne voit que ces numéros d'ID.</p>
+    </blockquote>
+
+    <p>Ce système fonctionne pour tout type de données :</p>
+    <ul>
+        <li><strong>Pour les images :</strong> Les tokens sont de petits patchs de pixels.</li>
+        <li><strong>Pour l'audio :</strong> Les tokens sont de petits fragments d'ondes sonores.</li>
+    </ul>
+
+    <h3>La Vectorisation</h3>
+    <p>Chaque ID de token est converti en un <strong>vecteur</strong> (essentiellement une liste de nombres). Si le modèle utilise 512 dimensions, chaque token est représenté par une liste de 512 nombres. Ces nombres capturent le sens : dans cet espace multidimensionnel, les mots ayant des sens similaires (comme « chat » et « chien ») sont mathématiquement proches, tandis que les mots aux sens différents (comme « chat » et « multiplication ») sont éloignés.</p>
+
+    <p>Ces vecteurs passent ensuite par les deux moteurs principaux du Transformer :</p>
+
+    <ol>
+        <li><strong>Blocs d'Attention (« Se parler ») :</strong> C'est le super-pouvoir du Transformer. Le mot « bat » (en anglais) a un sens différent dans « baseball bat » et « the bat flew ». L'attention permet au vecteur du mot de regarder les autres mots pour mettre à jour son propre sens selon le contexte.</li>
+        <li><strong>Blocs MLP (« Réfléchir indépendamment ») :</strong> Après avoir partagé le contexte, les mots passent par un Perceptron Multicouche (MLP). C'est comme si le modèle posait des questions spécifiques : « Est-ce un nom ? », « Est-ce une action ? » pour affiner le vecteur selon les schémas appris.</li>
+    </ol>
+
+    <h3>La Prédiction Finale</h3>
+    <p>Après de nombreuses couches d'Attention et de MLP, la « compréhension » est concentrée dans un vecteur final qui produit une probabilité pour chaque token du vocabulaire (souvent plus de 50 000 possibilités) :</p>
+    <ul>
+        <li><strong>« mat »</strong> : 30 % de probabilité.</li>
+        <li><strong>« floor »</strong> : 25 % de probabilité.</li>
+        <li><strong>« couch »</strong> : 15 % de probabilité.</li>
+    </ul>
+
+    <p>Nous utilisons ensuite des techniques comme la <strong>température</strong> ou le <strong>top-k sampling</strong> pour choisir le mot, l'ajouter à la séquence initiale, et recommencer tout le processus.</p>
+
+    <hr>
+
+    <h3>De Prédicteur à Assistant</h3>
+    <p>C'est ainsi que l'on passe d'un simple prédicteur de mots à l'assistant sophistiqué que vous utilisez aujourd'hui.</p>
+</section>
+
+
+                    <p>Cela crée un Modèle de Base. Pour créer ChatGPT, nous utilisons le <strong>fine-tuning</strong> pour lui apprendre à agir comme un assistant utile.</p>
+
+                    <pre><code>Système:   Tu es un assistant utile.
+Utilisateur: Écris un poème sur la pizza.
+Assistant:   [le modèle prédit à partir d'ici]</code></pre>
+<section>
+    <p>ChatGPT apprend ensuite à prédire, mot après mot, ce qu'un assistant utile écrirait dans un scénario donné, en se basant sur les schémas statistiques des conversations sur lesquelles il a été entraîné. Cela produit le flux d'une conversation naturelle, que les programmeurs formatent ensuite sous forme de dialogue de chat pour donner l'illusion que vous parlez à une « IA ».</p>
+
+    <p>Tout cela repose sur le <strong>Transformer</strong>, l'architecture introduite dans l'article révolutionnaire de 2017 intitulé <em>« Attention Is All You Need »</em>.</p>
+
+    <p>Et c'est précisément cette variante, composée uniquement de la partie <strong>décodeur</strong>, qui sert de fondement à la génération de langage.</p>
+</section>
+                    <div class="image-placeholder">
+                        <img src="images/1LLM.png" alt="Decoder-only architecture">
+                        <p class="caption">L'architecture transformer decoder-only utilisée par les modèles style GPT.</p>
+                    </div>
+
+                    <hr>
+                    <h1 id="references">Références</h1>
+                    <ol>
+                        <li>Attention paper <a href="https://proceedings.neurips.cc/paper_files/paper/2017/file/3f5ee243547dee91fbd053c1c4a845aa-Paper.pdf" target="_blank">Paper</a></li>
+                        <li>Understanding LLM from scratch <a href="https://medium.com/data-science/understanding-llms-from-scratch-using-middle-school-math-e602d27ec876" target="_blank">Medium</a></li>
+                        <li>3b1b series <a href="https://www.youtube.com/watch?v=wjZofJX0v4M" target="_blank">YouTube</a></li>
+                        <li>Tiktokenizer application <a href="https://tiktokenizer.vercel.app/" target="_blank">App</a></li>
+                        <li>LLM from scratch <a href="https://www.manning.com/books/build-a-large-language-model-from-scratch" target="_blank">Book</a></li>
+                    </ol>
+
+                    <div class="navigation-footer">
+                        <a href="#" class="nav-prev disabled">
+                            <i data-lucide="chevron-left"></i>
+                            <span>Précédent</span>
+                        </a>
+                        <a href="pages/tokenization.html" class="nav-next">
+                            <span>Suivant: Tokenization</span>
+                            <i data-lucide="chevron-right"></i>
+                        </a>
+                    </div>
+                </article>
+
+            </div>
+        </main>
+
+        <aside class="toc">
+            <div class="toc-container">
+                <h3>Sur cette page</h3>
+                <ul>
+                    <li><a href="#brief-history">Brève histoire</a></li>
+                    <li><a href="#neural-networks">Réseaux de neurones</a></li>
+                    <li><a href="#from-movies-to-language">Des Films au Langage</a></li>
+                    <li><a href="#building-llms">Construire des LLMs</a></li>
+                    <li><a href="#transformer-architecture">L'Architecture Transformer</a></li>
+                    <li><a href="#breaking-text-into-tokens">Découper en Tokens</a></li>
+                    <li><a href="#predictor-to-assistant">De Prédicteur à Assistant</a></li>
+                    <li><a href="#references">Références</a></li>
+                </ul>
+            </div>
+        </aside>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>

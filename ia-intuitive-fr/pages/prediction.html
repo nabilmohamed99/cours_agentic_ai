@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="fr" class="theme-dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apprendre à Prédire - Académie IA Intuitive</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/prose.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            renderMathInElement(document.body, {
+                delimiters: [
+                    {left: "$$", right: "$$", display: true},
+                    {left: "$", right: "$", display: false},
+                    {left: "\\(", right: "\\)", display: false},
+                    {left: "\\[", right: "\\]", display: true}
+                ]
+            });
+        });
+    </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+</head>
+<body>
+    <div class="reader-grid">
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <div class="top-controls">
+            <button class="icon-btn mobile-menu-toggle"><i data-lucide="menu"></i></button>
+            <div class="spacer"></div>
+            <button class="icon-btn theme-toggle"><i data-lucide="sun"></i></button>
+        </div>
+
+        <main class="main-content">
+            <article>
+                <header class="article-header">
+                    <p class="article-category">Fondamentaux des LLM</p>
+                    <h1 class="article-title">Apprendre à Prédire</h1>
+                </header>
+
+                <div class="content-container">
+                    <div class="prose content-body">
+                        <p>Après avoir traversé toutes les couches du Transformer, le dernier vecteur du dernier token contient toute la "compréhension" de la séquence jusqu'à présent. Ce vecteur de dimension $d_{\text{model}}$ (par exemple 768 pour GPT-2) est comme un résumé compressé de tout le contexte. Il reste maintenant à transformer ce vecteur en une <strong>prédiction concrète</strong> : quel est le mot suivant ?</p>
+
+                        <p>Ce chapitre explore la dernière étape du pipeline : comment les nombres deviennent des mots, et comment le modèle "apprend" à faire ces prédictions de mieux en mieux.</p>
+
+                        <hr>
+
+                        <h2 id="unembedding">La Tête de Prédiction (Unembedding)</h2>
+
+                        <p>Au tout début du processus, nous avons utilisé une <strong>matrice d'embedding</strong> pour convertir les tokens (identifiants numériques) en vecteurs riches de sens. La tête de prédiction fait exactement l'inverse : elle convertit le vecteur final en scores pour chaque token possible du vocabulaire.</p>
+
+                        <h3>La Matrice de Dé-embedding</h3>
+
+                        <p>Cette transformation utilise une matrice $W_U$ de dimensions $(d_{\text{model}}, V)$, où $V$ est la taille du vocabulaire (souvent 50 000+ tokens). Mathématiquement :</p>
+
+                        <p>$$\text{logits} = h_{\text{final}} \cdot W_U$$</p>
+
+                        <p>où $h_{\text{final}}$ est le vecteur de sortie de la dernière couche. Le résultat est un vecteur de $V$ valeurs appelées <strong>logits</strong>.</p>
+
+                        <div class="info-box">
+                            <p><strong>Partage de poids (Weight Tying)</strong></p>
+                            <p>Une astuce courante : utiliser la <em>même</em> matrice pour l'embedding et le dé-embedding (en la transposant). Cela réduit le nombre de paramètres et crée une symétrie élégante : les tokens proches dans l'espace d'embedding auront aussi des scores de prédiction similaires.</p>
+                        </div>
+
+                        <h3>Que Représentent les Logits ?</h3>
+
+                        <p>Les logits sont des scores bruts, non normalisés. Un logit élevé signifie que le modèle "pense" que ce token est un bon candidat pour la suite. Par exemple, après "Le chat dort sur le" :</p>
+
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Token</th>
+                                    <th>Logit</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>"tapis"</td>
+                                    <td>8.5</td>
+                                </tr>
+                                <tr>
+                                    <td>"canapé"</td>
+                                    <td>7.2</td>
+                                </tr>
+                                <tr>
+                                    <td>"lit"</td>
+                                    <td>6.8</td>
+                                </tr>
+                                <tr>
+                                    <td>"sol"</td>
+                                    <td>5.1</td>
+                                </tr>
+                                <tr>
+                                    <td>"multiplication"</td>
+                                    <td>-12.3</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <p>Notez que "multiplication" a un score très négatif — ça ne ferait aucun sens grammaticalement ou sémantiquement.</p>
+
+                        <div class="image-placeholder">
+                            <img src="../images/unembedding-matrix.png" alt="Matrice de dé-embedding transformant le vecteur final en logits">
+                            <p>Le vecteur final est multiplié par la matrice de dé-embedding pour produire un score (logit) par token du vocabulaire.</p>
+                        </div>
+
+                        <hr>
+
+                        <h2 id="softmax">Softmax : Des Scores aux Probabilités</h2>
+
+                        <p>Les logits sont utiles, mais pour prendre une décision, nous avons besoin de <strong>probabilités</strong> — des nombres entre 0 et 1 qui s'additionnent à 1. C'est le rôle de la fonction <strong>Softmax</strong>.</p>
+
+                        <h3>La Formule Softmax</h3>
+
+                        <p>Pour un vecteur de logits $z = (z_1, z_2, ..., z_V)$, la probabilité du token $i$ est :</p>
+
+                        <p>$$P(i) = \frac{e^{z_i}}{\sum_{j=1}^{V} e^{z_j}}$$</p>
+
+                        <p>Cette formule a des propriétés importantes :</p>
+                        <ul>
+                            <li><strong>Positivité</strong> : Toutes les probabilités sont $> 0$</li>
+                            <li><strong>Normalisation</strong> : $\sum P(i) = 1$ exactement</li>
+                            <li><strong>Amplification</strong> : Les différences de logits sont amplifiées exponentiellement</li>
+                        </ul>
+
+                        <h3>Exemple Concret</h3>
+
+                        <p>Prenons trois logits simplifiés :</p>
+
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Token</th>
+                                    <th>Logit</th>
+                                    <th>$e^{\text{logit}}$</th>
+                                    <th>Probabilité</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>"tapis"</td>
+                                    <td>2.0</td>
+                                    <td>7.39</td>
+                                    <td>66.5%</td>
+                                </tr>
+                                <tr>
+                                    <td>"canapé"</td>
+                                    <td>1.0</td>
+                                    <td>2.72</td>
+                                    <td>24.5%</td>
+                                </tr>
+                                <tr>
+                                    <td>"lit"</td>
+                                    <td>0.0</td>
+                                    <td>1.00</td>
+                                    <td>9.0%</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <p>Même si la différence entre les logits semble faible (2.0 vs 1.0 vs 0.0), le softmax crée une distribution où "tapis" est nettement favorisé.</p>
+
+                        <div class="image-placeholder">
+                            <img src="../images/softmax-probabilities.png" alt="Distribution de probabilités pour le mot suivant">
+                            <p>Après softmax, chaque token du vocabulaire a une probabilité. Seuls quelques tokens ont des probabilités significatives.</p>
+                        </div>
+
+                        <hr>
+
+                        <h2 id="sampling">Stratégies d'Échantillonnage</h2>
+
+                        <p>Une fois les probabilités calculées, comment choisit-on le mot suivant ? Il existe plusieurs stratégies, chacune avec ses avantages.</p>
+
+                        <h3>Décodage Glouton (Greedy Decoding)</h3>
+
+                        <p>La stratégie la plus simple : toujours prendre le token avec la probabilité la plus élevée.</p>
+
+                        <pre><code>mot_suivant = argmax(probabilités)</code></pre>
+
+                        <p><strong>Avantages :</strong></p>
+                        <ul>
+                            <li>Déterministe et reproductible</li>
+                            <li>Rapide (pas de calculs aléatoires)</li>
+                        </ul>
+
+                        <p><strong>Inconvénients :</strong></p>
+                        <ul>
+                            <li>Textes répétitifs et ennuyeux</li>
+                            <li>Peut tomber dans des boucles ("Je suis content. Je suis content. Je suis...")</li>
+                            <li>Ne génère jamais de surprises créatives</li>
+                        </ul>
+
+                        <h3>Échantillonnage Pur (Pure Sampling)</h3>
+
+                        <p>Choisir aléatoirement selon la distribution de probabilités : un token à 30% a 30% de chances d'être choisi.</p>
+
+                        <p><strong>Avantages :</strong></p>
+                        <ul>
+                            <li>Génère de la diversité</li>
+                            <li>Peut produire des textes créatifs et surprenants</li>
+                        </ul>
+
+                        <p><strong>Inconvénients :</strong></p>
+                        <ul>
+                            <li>Peut choisir des tokens improbables → texte incohérent</li>
+                            <li>Difficilement contrôlable</li>
+                        </ul>
+
+                        <hr>
+
+                        <h2 id="temperature">La Température</h2>
+
+                        <p>La <strong>température</strong> est un hyperparamètre qui contrôle la "confiance" de la distribution. Elle modifie les logits <em>avant</em> le softmax :</p>
+
+                        <p>$$P(i) = \frac{e^{z_i / T}}{\sum_{j=1}^{V} e^{z_j / T}}$$</p>
+
+                        <p>où $T$ est la température.</p>
+
+                        <h3>Effet de la Température</h3>
+
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Température</th>
+                                    <th>Effet</th>
+                                    <th>Comportement</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>$T \to 0$</td>
+                                    <td>Distribution "pic"</td>
+                                    <td>Toujours le token le plus probable (≈ greedy)</td>
+                                </tr>
+                                <tr>
+                                    <td>$T = 1$</td>
+                                    <td>Distribution originale</td>
+                                    <td>Comportement standard</td>
+                                </tr>
+                                <tr>
+                                    <td>$T > 1$</td>
+                                    <td>Distribution "aplatie"</td>
+                                    <td>Plus de diversité, plus de risques</td>
+                                </tr>
+                                <tr>
+                                    <td>$T \to \infty$</td>
+                                    <td>Distribution uniforme</td>
+                                    <td>Choix aléatoire complet</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <h3>Exemple Visuel</h3>
+
+                        <p>Considérons trois tokens avec des probabilités initiales :</p>
+
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Token</th>
+                                    <th>$T=0.5$</th>
+                                    <th>$T=1.0$</th>
+                                    <th>$T=2.0$</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>"tapis"</td>
+                                    <td>85%</td>
+                                    <td>66%</td>
+                                    <td>45%</td>
+                                </tr>
+                                <tr>
+                                    <td>"canapé"</td>
+                                    <td>12%</td>
+                                    <td>24%</td>
+                                    <td>32%</td>
+                                </tr>
+                                <tr>
+                                    <td>"lit"</td>
+                                    <td>3%</td>
+                                    <td>10%</td>
+                                    <td>23%</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <p>À basse température, "tapis" domine. À haute température, les options s'équilibrent.</p>
+
+                        <div class="info-box">
+                            <p><strong>Conseils Pratiques</strong></p>
+                            <ul>
+                                <li><strong>$T = 0.1-0.3$</strong> : Pour des réponses factuelles, de la traduction, du code</li>
+                                <li><strong>$T = 0.7-0.9$</strong> : Pour de l'écriture créative équilibrée</li>
+                                <li><strong>$T > 1.0$</strong> : Pour du brainstorming, de la poésie expérimentale</li>
+                            </ul>
+                        </div>
+
+                        <div class="image-placeholder">
+                            <img src="../images/temperature-effect.png" alt="Effet de la température sur la distribution">
+                            <p>À température basse, la distribution est très "piquée" autour du token le plus probable. À température haute, elle s'aplatit.</p>
+                        </div>
+
+                        <hr>
+
+                        <h2 id="top-k-p">Top-k et Top-p Sampling</h2>
+
+                        <p>La température seule ne suffit pas toujours. Même avec une basse température, des tokens très improbables peuvent être choisis. Les méthodes <strong>Top-k</strong> et <strong>Top-p</strong> ajoutent une protection.</p>
+
+                        <h3>Top-k Sampling</h3>
+
+                        <p>Garder seulement les $k$ tokens les plus probables, redistribuer les probabilités entre eux.</p>
+
+                        <p><strong>Exemple avec $k=3$ :</strong></p>
+                        <ul>
+                            <li>Distribution originale : tapis (40%), canapé (25%), lit (15%), sol (10%), herbe (5%), voiture (3%), ...</li>
+                            <li>Après top-3 : tapis (50%), canapé (31%), lit (19%)</li>
+                        </ul>
+
+                        <p>"Voiture" et "herbe" sont éliminés — ils ne seront jamais choisis.</p>
+
+                        <h3>Top-p Sampling (Nucleus Sampling)</h3>
+
+                        <p>Garder les tokens jusqu'à ce que leur probabilité cumulée atteigne $p$ (souvent 0.9 ou 0.95).</p>
+
+                        <p><strong>Exemple avec $p=0.8$ :</strong></p>
+                        <ul>
+                            <li>tapis (40%) → cumul: 40% ✓</li>
+                            <li>canapé (25%) → cumul: 65% ✓</li>
+                            <li>lit (15%) → cumul: 80% ✓ (stop ici)</li>
+                            <li>sol (10%) → éliminé</li>
+                        </ul>
+
+                        <p>L'avantage de top-p sur top-k : le nombre de tokens conservés s'adapte automatiquement. Si le modèle est très confiant (un token à 90%), seul celui-ci sera gardé. Si l'incertitude est grande, plus de tokens passent le filtre.</p>
+
+                        <div class="info-box">
+                            <p><strong>Combinaisons Courantes</strong></p>
+                            <p>Dans la pratique, on combine souvent plusieurs paramètres :</p>
+                            <ul>
+                                <li>ChatGPT utilise typiquement : $T=0.7$, $top\_p=0.9$</li>
+                                <li>Pour du code : $T=0.2$, $top\_k=40$</li>
+                                <li>Pour de la créativité : $T=1.0$, $top\_p=0.95$</li>
+                            </ul>
+                        </div>
+
+                        <hr>
+
+                        <h2 id="autoregressive">Génération Autorégressive</h2>
+
+                        <p>Le modèle génère du texte <strong>un token à la fois</strong>. Chaque nouveau token est ajouté à l'entrée, et le processus se répète.</p>
+
+                        <h3>La Boucle de Génération</h3>
+
+                        <pre><code>entrée = "Le chat dort sur le"
+
+while not terminé:
+    # 1. Passer l'entrée dans le Transformer
+    logits = transformer(entrée)
+
+    # 2. Appliquer température et sampling
+    probabilités = softmax(logits[-1] / température)
+    probabilités = top_p_filter(probabilités, p=0.9)
+
+    # 3. Échantillonner le prochain token
+    nouveau_token = sample(probabilités)
+
+    # 4. Ajouter à l'entrée
+    entrée = entrée + nouveau_token
+
+    # 5. Vérifier si c'est un token de fin
+    if nouveau_token == "[FIN]":
+        terminé = True
+
+return entrée</code></pre>
+
+                        <h3>Tokens Spéciaux</h3>
+
+                        <p>Les modèles utilisent des tokens spéciaux pour marquer la structure :</p>
+
+                        <ul>
+                            <li><code>[BOS]</code> / <code>&lt;|startoftext|&gt;</code> : Début de séquence</li>
+                            <li><code>[EOS]</code> / <code>&lt;|endoftext|&gt;</code> : Fin de séquence</li>
+                            <li><code>[PAD]</code> : Remplissage pour des séquences de longueur fixe</li>
+                        </ul>
+
+                        <p>Quand le modèle prédit le token de fin, la génération s'arrête.</p>
+
+                        <div class="image-placeholder">
+                            <img src="../images/autoregressive-generation.png" alt="Génération autorégressive token par token">
+                            <p>À chaque étape, le modèle prédit un token. Ce token est ajouté à l'entrée pour l'étape suivante.</p>
+                        </div>
+
+                        <hr>
+
+                        <h2 id="cross-entropy">La Fonction de Perte : Cross-Entropy</h2>
+
+                        <p>Pendant l'entraînement, le modèle doit apprendre à faire de bonnes prédictions. Pour cela, nous utilisons une fonction qui mesure l'erreur : la <strong>cross-entropy</strong> (entropie croisée).</p>
+
+                        <h3>Intuition</h3>
+
+                        <p>La cross-entropy répond à la question : "Quelle était la probabilité que le modèle donnait au token <em>correct</em> ?"</p>
+
+                        <ul>
+                            <li>Si le modèle donnait 90% au bon token → perte faible</li>
+                            <li>Si le modèle donnait 1% au bon token → perte très élevée</li>
+                        </ul>
+
+                        <h3>Formule</h3>
+
+                        <p>Pour un seul token, si $y$ est le vrai token et $\hat{y}$ est la probabilité prédite :</p>
+
+                        <p>$$\mathcal{L} = -\log(\hat{y}_y)$$</p>
+
+                        <p>Pour une séquence de $N$ tokens :</p>
+
+                        <p>$$\mathcal{L}_{\text{total}} = -\frac{1}{N} \sum_{i=1}^{N} \log(\hat{y}_{y_i})$$</p>
+
+                        <h3>Exemple</h3>
+
+                        <p>Le modèle voit "Le chat dort sur le" et doit prédire "tapis".</p>
+
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Scénario</th>
+                                    <th>P("tapis")</th>
+                                    <th>Perte ($-\log P$)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Excellent</td>
+                                    <td>0.90</td>
+                                    <td>0.11</td>
+                                </tr>
+                                <tr>
+                                    <td>Correct</td>
+                                    <td>0.50</td>
+                                    <td>0.69</td>
+                                </tr>
+                                <tr>
+                                    <td>Médiocre</td>
+                                    <td>0.10</td>
+                                    <td>2.30</td>
+                                </tr>
+                                <tr>
+                                    <td>Terrible</td>
+                                    <td>0.01</td>
+                                    <td>4.61</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <p>Plus la probabilité du bon token est faible, plus la perte est élevée.</p>
+
+                        <hr>
+
+                        <h2 id="perplexity">Perplexité : Mesurer la Qualité</h2>
+
+                        <p>La <strong>perplexité</strong> est une métrique dérivée de la cross-entropy, plus intuitive à interpréter.</p>
+
+                        <p>$$\text{Perplexité} = e^{\mathcal{L}} = 2^{\mathcal{L} / \log 2}$$</p>
+
+                        <h3>Interprétation</h3>
+
+                        <p>La perplexité représente le nombre moyen de tokens parmi lesquels le modèle "hésite" à chaque position.</p>
+
+                        <ul>
+                            <li><strong>Perplexité = 1</strong> : Modèle parfait, aucune incertitude</li>
+                            <li><strong>Perplexité = 10</strong> : En moyenne, le modèle hésite entre 10 options</li>
+                            <li><strong>Perplexité = 50 000</strong> : Choix complètement aléatoire parmi le vocabulaire</li>
+                        </ul>
+
+                        <p>Les modèles modernes atteignent des perplexités de 10-30 sur des textes généraux, ce qui est remarquable pour un vocabulaire de 50 000+ tokens.</p>
+
+                        <hr>
+
+                        <h2 id="training-loop">La Boucle d'Entraînement</h2>
+
+                        <p>Rassemblons tout pour voir comment le modèle apprend :</p>
+
+                        <h3>1. Préparer un Batch de Données</h3>
+                        <p>Prendre un lot de séquences de texte du corpus d'entraînement.</p>
+
+                        <h3>2. Forward Pass</h3>
+                        <p>Pour chaque position, prédire le token suivant :</p>
+                        <pre><code>"Le"           → prédire "chat"
+"Le chat"      → prédire "dort"
+"Le chat dort" → prédire "sur"
+...</code></pre>
+
+                        <h3>3. Calculer la Perte</h3>
+                        <p>Comparer les prédictions aux vrais tokens, calculer la cross-entropy moyenne.</p>
+
+                        <h3>4. Backward Pass (Rétropropagation)</h3>
+                        <p>Calculer les gradients : comment chaque paramètre doit changer pour réduire la perte.</p>
+
+                        <h3>5. Mise à Jour des Poids</h3>
+                        <p>Utiliser un optimiseur (comme Adam) pour ajuster les paramètres :</p>
+                        <p>$$\theta_{\text{new}} = \theta_{\text{old}} - \eta \cdot \nabla_\theta \mathcal{L}$$</p>
+
+                        <h3>6. Répéter</h3>
+                        <p>Des millions de fois, sur des milliards de tokens.</p>
+
+                        <div class="info-box">
+                            <p><strong>Échelle de l'Entraînement</strong></p>
+                            <ul>
+                                <li><strong>GPT-2</strong> : 1.5 milliard de paramètres, entraîné sur 40GB de texte</li>
+                                <li><strong>GPT-3</strong> : 175 milliards de paramètres, entraîné sur 570GB</li>
+                                <li><strong>GPT-4</strong> : Estimé à 1+ trillion de paramètres, données non divulguées</li>
+                            </ul>
+                            <p>L'entraînement de GPT-3 aurait coûté environ 4.6 millions de dollars en calcul.</p>
+                        </div>
+
+                        <hr>
+
+                        <h2 id="summary">Résumé</h2>
+
+                        <p>Le processus de prédiction peut se résumer ainsi :</p>
+
+                        <ol>
+                            <li><strong>Dé-embedding</strong> : Le vecteur final est projeté vers un espace de dimension $V$ (taille du vocabulaire)</li>
+                            <li><strong>Softmax</strong> : Les logits deviennent des probabilités normalisées</li>
+                            <li><strong>Échantillonnage</strong> : On choisit un token selon la stratégie (greedy, top-k, top-p)</li>
+                            <li><strong>Température</strong> : Contrôle la diversité vs certitude</li>
+                            <li><strong>Autorégression</strong> : Le token choisi est ajouté à l'entrée, et on recommence</li>
+                        </ol>
+
+                        <p>Pour l'entraînement :</p>
+                        <ol>
+                            <li>Prédire tous les tokens suivants en parallèle</li>
+                            <li>Calculer la cross-entropy par rapport aux vrais tokens</li>
+                            <li>Rétropropager les gradients</li>
+                            <li>Mettre à jour les poids</li>
+                            <li>Répéter sur des milliards d'exemples</li>
+                        </ol>
+
+                        <p>Ce processus simple — prédire le prochain mot — s'avère suffisamment puissant pour capturer la grammaire, le sens, le style, et même des formes de "raisonnement". Mais le modèle résultant est un <strong>compléteur de texte</strong>, pas encore un assistant utile. C'est le sujet du prochain chapitre : comment transformer ce prédicteur en un assistant qui répond à des instructions.</p>
+
+                        <hr>
+
+                        <h2 id="references">Références</h2>
+                        <ol>
+                            <li>Holtzman et al. "The Curious Case of Neural Text Degeneration" (2019) - Introduction du nucleus sampling</li>
+                            <li>Radford et al. "Language Models are Unsupervised Multitask Learners" (2019) - GPT-2 paper</li>
+                            <li>Brown et al. "Language Models are Few-Shot Learners" (2020) - GPT-3 paper</li>
+                            <li>Bengio et al. "A Neural Probabilistic Language Model" (2003) - Fondements des modèles de langue neuronaux</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="nav-buttons">
+                    <a href="couches.html" class="nav-btn prev">Précédent</a>
+                    <a href="fine-tuning.html" class="nav-btn next">Suivant</a>
+                </div>
+            </article>
+        </main>
+
+        <aside class="toc"></aside>
+    </div>
+    <script src="../js/app.js"></script>
+    <script>lucide.createIcons();</script>
+</body>
+</html>

@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="fr" class="theme-dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>L'Encodage Positionnel - Académie IA Intuitive</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/prose.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- KaTeX pour les formules mathématiques -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body, {
+            delimiters: [
+                {left: '$$', right: '$$', display: true},
+                {left: '$', right: '$', display: false},
+                {left: '\\(', right: '\\)', display: false}
+            ]
+        });"></script>
+</head>
+<body>
+    <div class="reader-grid">
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <div class="top-controls">
+            <button class="icon-btn mobile-menu-toggle"><i data-lucide="menu"></i></button>
+            <div class="spacer"></div>
+            <button class="icon-btn theme-toggle"><i data-lucide="sun"></i></button>
+        </div>
+
+        <main class="main-content">
+            <article>
+                <header class="article-header">
+                    <p class="article-category">Fondamentaux des LLM</p>
+                    <h1 class="article-title">L'Encodage Positionnel</h1>
+                </header>
+
+                <div class="prose content-body">
+                    <p>Après l'embedding, nous avons des vecteurs significatifs. Mais si on les additionne, on perd toute information sur l'ordre des mots :</p>
+
+                    <pre><code>"Le chien mord l'homme" = embed("le") + embed("chien") + embed("mord") + embed("l'homme")
+"L'homme mord le chien" = embed("l'homme") + embed("mord") + embed("le") + embed("chien")</code></pre>
+
+                    <p>Si on additionne simplement ces vecteurs, les deux phrases semblent identiques. L'addition ne se soucie pas de l'ordre.</p>
+
+                    <p>Par exemple, $2 + 3 = 3 + 2$, c'est la même chose.</p>
+
+                    <p>Sans information positionnelle, les mots ["chien", "mord", "homme"] peuvent être arrangés en "chien mord homme", "homme mord chien", ou même "mord chien homme". Ils sembleraient tous identiques au modèle, et c'est catastrophique pour comprendre le langage.</p>
+
+                    <div class="image-placeholder">
+                        <img src="" alt="Positional Encoding dans le Transformer">
+                        <p>Diagramme montrant où se situe l'encodage positionnel dans un Transformer</p>
+                    </div>
+
+                    <p>Les Réseaux de Neurones Récurrents (RNN) géraient naturellement l'ordre car ils lisaient un mot à la fois, de gauche à droite. Cependant, l'entraînement est lent.</p>
+
+                    <div class="math-block">
+                        $$chat \rightarrow assis \rightarrow sur \rightarrow tapis$$
+                    </div>
+
+                    <p>Les Transformers, en revanche, traitent tous les mots en même temps.</p>
+
+                    <ul>
+                        <li>[chat, assis, sur, tapis] $\rightarrow$ tous traités simultanément</li>
+                    </ul>
+
+                    <p>Ce traitement parallèle accélère l'entraînement, mais perd l'information d'ordre. Par conséquent, nous devons ajouter une information à chaque mot sur sa position dans la phrase. Cette information supplémentaire s'appelle l'<strong>Encodage Positionnel</strong>. Comme les embeddings, c'est aussi un vecteur.</p>
+
+                    <hr>
+
+                    <h2 id="requirements">Qu'est-ce qui fait un bon encodage positionnel ?</h2>
+
+                    <p>Avant de sauter aux solutions, réfléchissons à ce dont nous avons besoin. Nous voulons étiqueter chaque mot avec sa position. Nous voulons ajouter un vecteur supplémentaire à chaque vecteur d'embedding qui dit au modèle "ceci est le 1er mot" ou "ceci est le 5ème mot". Cependant, ces étiquettes ont besoin de propriétés spéciales pour vraiment fonctionner.</p>
+
+                    <p><strong>Exigence 1 : Chaque position doit être uniquement identifiable.</strong><br>
+                    Nous ne voulons pas que le modèle confonde "le 3ème mot" avec "le 7ème mot". Chaque position a besoin de sa propre étiquette unique. Si un mot apparaît en position 5, il devrait avoir un signal distinct pour "Je suis le 5ème mot".</p>
+
+                    <p><strong>Exigence 2 : Les positions doivent avoir des relations simples.</strong><br>
+                    C'est la plus importante. Le modèle doit apprendre des concepts comme "tokens voisins" ou "mot précédent". De plus, la distance entre la position $5$ et $6$ devrait être la même que la distance entre la position $99$ et $100$. Si l'écart change constamment, le modèle ne peut pas généraliser.</p>
+
+                    <p><strong>Exigence 3 : Fonctionne pour n'importe quelle longueur de phrase.</strong><br>
+                    Le système ne doit pas échouer simplement parce que la phrase est plus longue que ce que le modèle a vu pendant l'entraînement. Si le modèle est entraîné sur des phrases jusqu'à $100$ mots, il devrait encore pouvoir gérer un paragraphe de $200$ mots sans problème.</p>
+
+                    <p><strong>Exigence 4 : Être structuré, pas aléatoire.</strong><br>
+                    Les étiquettes de position doivent suivre un motif clair. Si les positions étaient juste du bruit aléatoire, le modèle gaspillerait de la capacité à les mémoriser au lieu d'apprendre le langage.</p>
+
+                    <hr>
+
+                    <p>Explorons différentes approches et voyons pourquoi elles échouent.</p>
+
+                    <h2 id="attempt-1">Tentative 1 : Simplement ajouter le numéro de position</h2>
+
+                    <p>L'idée la plus simple est d'ajouter le numéro de position à l'embedding de chaque mot.</p>
+
+                    <div class="image-placeholder">
+                        <img src="" alt="Ajouter position directement">
+                        <p>Schéma: Ajouter directement le numéro de position à l'embedding</p>
+                    </div>
+
+                    <pre><code>Position 1:    embedding + 1
+Position 2:    embedding + 2
+...
+Position 100:  embedding + 100</code></pre>
+
+                    <p><strong>Pourquoi ça échoue :</strong><br>
+                    Cela créera un décalage d'échelle. Nos valeurs d'embedding sont de minuscules décimales (ex: $0.05, -0.2$). Si vous ajoutez le nombre $50$ ou $100$ à cela, l'information originale est oblitérée. Le mot "Chat" en position 100 ne ressemble plus à "Chat" ; il ressemble juste au nombre 100.</p>
+
+                    <h2 id="attempt-2">Tentative 2 : Normaliser les positions entre 0 et 1</h2>
+
+                    <p>OK, corrigeons le problème d'échelle. On peut diviser l'index de position par la longueur totale de la phrase. Le premier mot est $0$, le dernier mot est $1$. Donc ça tiendra toujours dans la plage $[0, 1]$.</p>
+
+                    <div class="image-placeholder">
+                        <img src="" alt="Normalisation problématique">
+                        <p>Schéma: Problème de normalisation - le pas change selon la longueur de phrase</p>
+                    </div>
+
+                    <p><strong>Pourquoi ça échoue :</strong><br>
+                    Dans une phrase courte (5 mots), le pas entre les mots est $0.2$.<br>
+                    Dans une phrase longue (100 mots), le pas est $0.01$.</p>
+
+                    <p>Nous ferions aussi face à un autre problème appelé <strong>collision de position</strong>. Le 5ème mot dans une phrase courte obtient le même encodage $(0.5)$ que le 50ème mot dans une phrase longue. Le modèle ne peut pas les distinguer.</p>
+
+                    <p>Un autre problème est encore pire. Regardez ce qui arrive à la distance entre les mots voisins.</p>
+
+                    <div class="image-placeholder">
+                        <img src="" alt="Distance variable entre voisins">
+                        <p>Schéma: Les distances entre mots voisins varient selon la longueur de phrase</p>
+                    </div>
+
+                    <p>Dans la première phrase, les mots voisins sont à $0.5$ d'écart. Dans la seconde, ils sont à $0.25$ d'écart. Le modèle doit apprendre que "mot suivant" signifie des choses différentes dans différentes phrases. C'est confusant pour le modèle.</p>
+
+                    <h2 id="attempt-3">Tentative 3 : Encodage Binaire</h2>
+
+                    <p>Et si on utilisait des nombres binaires ? Convertir chaque position en binaire et utiliser ces $0$ et $1$ comme notre encodage. Cela garantirait que les positions restent entre 0 et 1. De plus, chaque position obtiendrait un motif binaire unique. Ça semble génial.</p>
+
+                    <div class="image-placeholder">
+                        <img src="" alt="Encodage binaire des positions">
+                        <p>Schéma: Représentation binaire des positions</p>
+                    </div>
+
+                    <pre><code>Position 5 = 101 en binaire
+Donc ajouter: [1, 0, 1, 0, 0, 0, ...] au vecteur d'embedding</code></pre>
+
+                    <p>Voici comment ça fonctionne à travers les dimensions :</p>
+
+                    <div class="image-placeholder">
+                        <img src="" alt="Visualisation encodage binaire">
+                        <p>Animation: Visualisation de l'encodage binaire à travers les dimensions</p>
+                        <p><em>Crédit: <a href="https://fleetwood.dev/posts/you-could-have-designed-SOTA-positional-encoding">Fleetwood.dev</a></em></p>
+                    </div>
+
+                    <ul>
+                        <li>Première dimension alterne $0, 1, 0, 1...$ à chaque position.</li>
+                        <li>Deuxième dimension alterne $0, 0, 1, 1, 0, 0, 1, 1...$ toutes les 2 positions.</li>
+                        <li>Troisième dimension alterne $0, 0, 0, 0, 1, 1, 1, 1...$ toutes les 4 positions.</li>
+                        <li>Et ainsi de suite...</li>
+                    </ul>
+
+                    <p>Mais dans de telles méthodes, les positions voisines ont l'air totalement différentes.</p>
+
+                    <pre><code>Position 7:  0111 (binaire)
+Position 8:  1000 (binaire)</code></pre>
+
+                    <p>Ces deux étapes sont voisines dans la phrase, mais regardez leurs vecteurs : <strong>Chaque bit a basculé.</strong> Dans l'espace vectoriel, ces deux points sont massivement éloignés.</p>
+
+                    <p>Cela confond le modèle. Il s'attend à des transitions douces où les mots voisins ont des traits positionnels similaires. Avec le binaire, vous obtenez des sauts soudains et irréguliers qui rendent difficile l'apprentissage des relations relatives.</p>
+
+                    <p>Donc ces tentatives nous disent que nos vecteurs positionnels devraient être petits, changeant doucement et correspondant à l'échelle des embeddings. Nous voulons des valeurs dans une petite plage comme [-1, 1] et nous voulons que les sauts entre positions voisines soient petits (moins de 1).</p>
+
+                    <hr>
+
+                    <h1 id="sinusoidal">Encodage Positionnel Sinusoïdal</h1>
+
+                    <p><strong>Cela nous amène à l'encodage positionnel sinusoïdal utilisé dans les Transformers.</strong> Le Transformer utilise une solution brillante : il traite la position comme une fréquence de signal.</p>
+
+                    <p>L'objectif est de donner à chaque position dans la séquence une "empreinte digitale" unique composée de 512 nombres.</p>
+
+                    <h3>Étape 1 : Organiser 512 Dimensions en Paires</h3>
+                    <p>Au lieu de traiter les 512 dimensions indépendamment, nous les organisons en <strong>256 paires</strong>.</p>
+
+                    <p>La variable <code>i</code> représente l'<strong>index de paire</strong>, pas la dimension.</p>
+
+                    <table>
+                        <thead>
+                            <tr><th>Index de paire <code>i</code></th><th>Dimensions dans cette paire</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>i = 0</td><td>Dimension 0, Dimension 1</td></tr>
+                            <tr><td>i = 1</td><td>Dimension 2, Dimension 3</td></tr>
+                            <tr><td>i = 2</td><td>Dimension 4, Dimension 5</td></tr>
+                            <tr><td>i = 3</td><td>Dimension 6, Dimension 7</td></tr>
+                            <tr><td>...</td><td>...</td></tr>
+                            <tr><td>i = 255</td><td>Dimension 510, Dimension 511</td></tr>
+                        </tbody>
+                    </table>
+
+                    <p>Comment obtenir la dimension à partir de l'index de paire ?</p>
+                    <ul>
+                        <li><strong>Première dimension de la paire</strong> : $2i$ (utilise sin)</li>
+                        <li><strong>Deuxième dimension de la paire</strong> : $2i+1$ (utilise cos)</li>
+                    </ul>
+
+                    <p>Vérifions :</p>
+                    <table>
+                        <thead>
+                            <tr><th>Paire <code>i</code></th><th>$2i$</th><th>$2i+1$</th><th>Dimensions</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>0</td><td>2×0 = 0</td><td>2×0+1 = 1</td><td>0, 1</td></tr>
+                            <tr><td>1</td><td>2×1 = 2</td><td>2×1+1 = 3</td><td>2, 3</td></tr>
+                            <tr><td>2</td><td>2×2 = 4</td><td>2×2+1 = 5</td><td>4, 5</td></tr>
+                            <tr><td>3</td><td>2×3 = 6</td><td>2×3+1 = 7</td><td>6, 7</td></tr>
+                        </tbody>
+                    </table>
+
+                    <p>Donc quand vous voyez la formule dire "dimension 2i", cela signifie "la première dimension de la paire $i$".</p>
+
+                    <h3>Étape 2 : Pourquoi des Paires ?</h3>
+                    <p>Chaque paire contient :</p>
+                    <ul>
+                        <li>Une dimension utilisant <strong>sin</strong>.</li>
+                        <li>Une dimension utilisant <strong>cos</strong>.</li>
+                    </ul>
+
+                    <p>Pourquoi les deux ? Parce que sin seul a un problème :</p>
+                    <table>
+                        <thead>
+                            <tr><th>Position</th><th>$\sin(pos)$</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>0</td><td>0</td></tr>
+                            <tr><td>$\pi$</td><td>0</td></tr>
+                        </tbody>
+                    </table>
+
+                    <p>Les positions 0 et 3.14 semblent identiques. Mais si on ajoute cos :</p>
+                    <table>
+                        <thead>
+                            <tr><th>Position</th><th>$\sin(pos)$</th><th>$\cos(pos)$</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>0</td><td>0</td><td>1</td></tr>
+                            <tr><td>$\pi$</td><td>0</td><td>-1</td></tr>
+                        </tbody>
+                    </table>
+
+                    <p>Maintenant elles sont différentes. La paire travaille ensemble pour créer une empreinte unique.</p>
+
+                    <h3>Étape 3 : Différentes Paires, Différentes Vitesses</h3>
+                    <p>Chaque paire oscille à une vitesse différente :</p>
+                    <ul>
+                        <li>Paire 0 : Très rapide.</li>
+                        <li>Paire 1 : Légèrement plus lente.</li>
+                        <li>Paire 255 : La plus lente.</li>
+                    </ul>
+
+                    <p>La vitesse est contrôlée par un <strong>dénominateur</strong>. Plus grand dénominateur = changement plus lent.</p>
+
+                    <h3>Étape 4 : La Formule</h3>
+
+                    <div class="math-block">
+                        $$\text{PE}(pos, 2i) = \sin\left(\frac{pos}{10000^{\frac{2i}{d}}}\right)$$
+                        $$\text{PE}(pos, 2i+1) = \cos\left(\frac{pos}{10000^{\frac{2i}{d}}}\right)$$
+                    </div>
+
+                    <p>Décomposons :</p>
+                    <ul>
+                        <li>$pos$ = position dans la séquence (0, 1, 2, ...)</li>
+                        <li>$i$ = index de paire (0, 1, 2, ..., 255)</li>
+                        <li>$2i$ = première dimension de la paire (paire, utilise sin)</li>
+                        <li>$2i + 1$ = deuxième dimension de la paire (impaire, utilise cos)</li>
+                        <li>$d$ = dimensions totales (512)</li>
+                        <li>$10000^{\frac{2i}{d}}$ = le dénominateur (contrôle la vitesse)</li>
+                    </ul>
+
+                    <h3>Étape 5 : Calculer le Dénominateur</h3>
+                    <p>Pour la paire $i$, le dénominateur est $10000^{\frac{2i}{d}}$.</p>
+
+                    <table>
+                        <thead>
+                            <tr><th>Paire <code>i</code></th><th>Exposant $2i/512$</th><th>Dénominateur</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>0</td><td>0/512 = 0</td><td>$10000^0 = 1$</td></tr>
+                            <tr><td>1</td><td>2/512 = 0.0039</td><td>$10000^{0.0039} = 1.036$</td></tr>
+                            <tr><td>50</td><td>100/512 = 0.195</td><td>$10000^{0.195} = 6.04$</td></tr>
+                            <tr><td>255</td><td>510/512 = 0.996</td><td>$10000^{0.996} \approx 9646$</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h3>Étape 6 : Application Complète</h3>
+                    <p>Calculons la position 1 pour les 4 premières dimensions.</p>
+
+                    <p><strong>Paire 0 (i=0)</strong></p>
+                    <ul>
+                        <li>Dénominateur = $10000^{0/512}$ = 1</li>
+                        <li>Dimension 0 (qui est $2i=0$) : $\sin(1/1) = 0.841$</li>
+                        <li>Dimension 1 (qui est $2i + 1 = 1$) : $\cos(1/1) = 0.540$</li>
+                    </ul>
+
+                    <p><strong>Paire 1 (i=1)</strong></p>
+                    <ul>
+                        <li>Dénominateur = $10000^{2/512} = 1.036$</li>
+                        <li>Dimension 2 (qui est $2i=2$) : $\sin(1/1.036) = 0.822$</li>
+                        <li>Dimension 3 (qui est $2i + 1 = 3$) : $\cos(1/1.036) = 0.570$</li>
+                    </ul>
+
+                    <p><strong>Résultat pour position 1</strong> : $[0.841, 0.540, 0.822, 0.570, ...]$</p>
+
+                    <h3>Étape 7 : Visualiser les Ondes</h3>
+                    <p>Imaginez plusieurs ondes, chacune oscillant à des vitesses différentes. Vous pouvez voir dans la visualisation ci-dessous comment notre embedding positionnel est dessiné à partir d'ondes sin et cos avec des longueurs d'onde graduellement croissantes. En comparant avec l'encodage binaire, on voit beaucoup de similitude.</p>
+
+                    <div class="image-placeholder">
+                        <img src="" alt="Visualisation des ondes sinusoïdales">
+                        <p>Animation: Ondes sinusoïdales avec différentes fréquences pour l'encodage positionnel</p>
+                        <p><em>Crédit: <a href="https://fleetwood.dev/posts/you-could-have-designed-SOTA-positional-encoding">Fleetwood.dev</a></em></p>
+                    </div>
+
+                    <p>Si vous regardez les colonnes :</p>
+                    <ul>
+                        <li>Paire 0 : Change très vite (complète un cycle toutes les ~6 positions)</li>
+                        <li>Paire 1 : Change légèrement plus lentement</li>
+                        <li>Paire 2 : Encore plus lentement</li>
+                        <li>...</li>
+                        <li>Paire 255 : Change le plus lentement (complète un cycle toutes les ~60,000 positions)</li>
+                    </ul>
+
+                    <p>En échantillonnant ces ondes à un index spécifique, on obtient une combinaison unique de 512 nombres. C'est l'empreinte digitale.</p>
+
+                    <h3>Étape 8 : À Quelle Vitesse Change Chaque Paire ?</h3>
+                    <p>Une onde sinusoïdale complète un cycle complet tous les $2\pi \approx 6.28$ radians. Mais nous divisons la position par le dénominateur, ce qui étire l'onde.</p>
+
+                    <p>$\text{Longueur de cycle} = 2\pi \times \text{dénominateur}$</p>
+
+                    <table>
+                        <thead>
+                            <tr><th>Paire</th><th>Dénominateur</th><th>Longueur de cycle</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>0</td><td>1</td><td>$2\pi \times 1 \approx 6$ positions</td></tr>
+                            <tr><td>1</td><td>1.036</td><td>$2\pi \times 1.036 \approx 6.5$ positions</td></tr>
+                            <tr><td>50</td><td>6.04</td><td>$2\pi \times 6.04 \approx 38$ positions</td></tr>
+                            <tr><td>255</td><td>9646</td><td>$2\pi \times 9646 \approx 60,000$ positions</td></tr>
+                        </tbody>
+                    </table>
+
+                    <p>Les premières paires vous disent "où suis-je exactement ?" (change toutes les quelques positions).<br>
+                    Les dernières paires vous disent "où suis-je approximativement ?" (change sur des milliers de positions).</p>
+
+                    <h3>Étape 9 : Visualiser Toutes les Dimensions en Même Temps</h3>
+
+                    <div class="image-placeholder">
+                        <img src="" alt="Visualisation de toutes les dimensions">
+                        <p>Animation: Toutes les dimensions de l'encodage positionnel en même temps</p>
+                        <p><em>Crédit: <a href="https://www.youtube.com/watch?v=T3OT8kqoqjc">BrainDrain</a></em></p>
+                    </div>
+
+                    <p>Dans cette visualisation, chaque ligne représente une dimension de l'encodage positionnel. Les couleurs montrent les valeurs. Différentes couleurs = différents nombres.</p>
+
+                    <p>Quand nous nous déplaçons à travers les positions (de gauche à droite) :</p>
+                    <ul>
+                        <li><strong>Lignes du haut</strong> (premières paires) : Clignotent rapidement entre les couleurs. Cela signifie que ces dimensions encodent une information de position à grain fin, changeant à chaque mot.</li>
+                        <li><strong>Lignes du bas</strong> (dernières paires) : Restent de couleurs similaires pendant de nombreuses positions. Elles encodent des motifs positionnels plus larges et changeant plus lentement.</li>
+                    </ul>
+
+                    <p>Le modèle apprend à lire les deux. C'est comme avoir une horloge avec une aiguille des secondes (rapide) et une aiguille des heures (lente). Ensemble, elles donnent l'heure exacte.</p>
+
+                    <h3>Étape 10 : La Vue d'Ensemble</h3>
+
+                    <div class="image-placeholder">
+                        <img src="" alt="Matrice d'encodage positionnel colorée">
+                        <p>Matrice d'encodage positionnel colorée. Bleu représente les valeurs négatives, blanc représente zéro, et rouge représente les valeurs positives. Remarquez comment la Paire 0 cycle rapidement à travers les couleurs (haute fréquence), tandis que la Paire 1 reste principalement rouge et blanc (basse fréquence). Chaque ligne forme un motif de couleur unique, donnant à chaque position une empreinte distincte.</p>
+                    </div>
+
+                    <p>Chaque colonne dans cette matrice est l'encodage d'une position. Chaque ligne est une dimension. Le motif émerge :</p>
+                    <ul>
+                        <li>Premières dimensions (haut) : Rayures haute fréquence</li>
+                        <li>Dernières dimensions (bas) : Dégradés de couleur graduels</li>
+                    </ul>
+
+                    <p>Chaque colonne a un motif unique. C'est ce qui rend chaque position distinguable.</p>
+
+                    <h3>Pourquoi Sinus et Cosinus Ensemble ?</h3>
+                    <p>Utiliser à la fois sinus et cosinus est crucial.</p>
+                    <ul>
+                        <li><strong>Ils créent des motifs uniques :</strong> À n'importe quelle position, la combinaison des valeurs sin et cos à travers toutes les fréquences est unique.</li>
+                        <li><strong>Ils permettent le calcul de position relative :</strong> C'est la partie astucieuse. Si le modèle connaît l'encodage à la position <code>p</code>, il peut calculer l'encodage à la position <code>p+k</code> par simple multiplication. Mathématiquement, il existe une matrice M telle que <code>PE(position + k) = M × PE(position)</code>. Cela signifie que le modèle peut apprendre des relations comme "2 mots plus tard" ou "3 mots avant" comme de simples opérations mathématiques.</li>
+                        <li><strong>Ils sont bornés :</strong> Sinus et cosinus produisent toujours des valeurs entre $-1$ et $1$, ce qui garde les valeurs de la matrice d'encodage positionnel dans une plage normalisée.</li>
+                    </ul>
+
+                    <h3>Vérifions si l'encodage sinusoïdal satisfait nos exigences :</h3>
+                    <ul>
+                        <li><strong>Exigence 1 : Positions uniques.</strong> Chaque position obtient une combinaison unique de valeurs sinus/cosinus à travers les dimensions. ✓</li>
+                        <li><strong>Exigence 2 : Relations simples.</strong> Passer de la position <code>p</code> à <code>p+k</code> est juste une transformation linéaire (multiplication matricielle). ✓</li>
+                        <li><strong>Exigence 3 : N'importe quelle longueur.</strong> Sinus et cosinus sont définis pour n'importe quelle entrée, donc nous pouvons encoder la position $1000$ même si nous n'avons entraîné que sur les positions $0-100$. ✓</li>
+                        <li><strong>Exigence 4 : Motif structuré.</strong> Les ondes suivent un motif mathématique clair que le modèle peut apprendre. ✓</li>
+                    </ul>
+
+                    <h3>Voyons ce qui arrive à notre phrase :</h3>
+
+                    <pre><code>Entrée: "Le chat assis"
+
+Étape 1: Obtenir les embeddings
+"Le" → [0.2, -0.5, 0.8, ...] (512 dimensions)
+"chat" → [0.1, 0.4, -0.2, ...] (512 dimensions)
+"assis" → [-0.3, 0.2, 0.9, ...] (512 dimensions)
+
+Étape 2: Calculer les encodages positionnels
+Position 0 → [0, 1, 0, 1, ...] (512 dimensions)
+Position 1 → [0.84, 0.54, 0.82, 0.57, ...] (512 dimensions)
+Position 2 → [0.91, -0.42, 0.99, 0.14, ...] (512 dimensions)
+
+Étape 3: Les additionner
+"Le" à position 0: [0.2, -0.5, 0.8, ...] + [0, 1, 0, ...] = [0.2, 0.5, 0.8, ...]
+"chat" à position 1: [0.1, 0.4, -0.2, ...] + [0.84, 0.54, ...] = [0.94, 0.94, ...]
+"assis" à position 2: [-0.3, 0.2, 0.9, ...] + [0.91, -0.42, ...] = [0.61, -0.22, ...]</code></pre>
+
+                    <div class="image-placeholder">
+                        <img src="" alt="Pipeline complet embedding + position">
+                        <p>Schéma: Processus complet d'addition de l'embedding et de l'encodage positionnel</p>
+                    </div>
+
+                    <p>Maintenant chaque mot porte à la fois :</p>
+                    <ul>
+                        <li>Sa signification (de l'embedding)</li>
+                        <li>Sa position (de l'encodage positionnel)</li>
+                    </ul>
+
+                    <p>Le modèle peut enfin distinguer <em>"chat assis"</em> de <em>"assis chat"</em> !</p>
+
+                    <hr>
+
+                    <h2 id="modern-llms">Note sur les LLM Modernes</h2>
+
+                    <p>Bien que la méthode sinusoïdale soit le fondement mathématique des Transformers, <strong>GPT-2 et GPT-3 utilisent en fait une variation apprise</strong>. Au lieu de calculer des sinus et cosinus à la volée, ils traitent les positions exactement comme des mots : ils les cherchent dans une grande table entraînable.</p>
+
+                    <p>Par exemple, GPT-3 utilise une longueur de séquence maximale de $2,048$. Ses paramètres positionnels sont stockés dans une simple matrice de forme <strong>$(2048, 12288)$</strong>. Le modèle "apprend" le vecteur optimal pour la position 1, la position 2, etc., pendant l'entraînement, et peut finir par se comporter de manière très similaire aux ondes sinusoïdales que nous venons d'explorer.</p>
+
+                    <p>Mais il y a un compromis. Contrairement à la fonction sinusoïdale, qui s'étend théoriquement à l'infini, une matrice d'embedding apprise a une limite dure. Si le modèle n'a pas appris de vecteur pour la position $2,049$, il ne peut pas gérer une séquence de longueur $2,049$.</p>
+
+                    <p>De nos jours, l'industrie utilise une approche hybride. Les modèles frontière (comme Llama, Mistral et PaLM) utilisent <strong>RoPE (Rotary Positional Embeddings)</strong>. RoPE ramène les mathématiques sinusoïdales mais les applique différemment. Nous couvrirons RoPE, ALiBi et YaRN plus tard dans les sections d'architecture avancée. Pour l'instant, l'idée fondamentale des embeddings positionnels est suffisante pour passer au prochain et plus important composant de l'architecture transformer : <strong>l'Auto-Attention</strong>.</p>
+
+                    <hr>
+
+                    <h2 id="references">Références</h2>
+                    <p>[1] <a href="https://kazemnejad.com/blog/transformer_architecture_positional_encoding/" target="_blank">https://kazemnejad.com/blog/transformer_architecture_positional_encoding/</a><br>
+                    [2] <a href="https://fleetwood.dev/posts/you-could-have-designed-SOTA-positional-encoding" target="_blank">https://fleetwood.dev/posts/you-could-have-designed-SOTA-positional-encoding</a><br>
+                    [3] <a href="https://machinelearningmastery.com/a-gentle-introduction-to-positional-encoding-in-transformer-models-part-1/" target="_blank">https://machinelearningmastery.com/a-gentle-introduction-to-positional-encoding-in-transformer-models-part-1/</a></p>
+                </div>
+
+                <div class="nav-buttons">
+                    <a href="embedding.html" class="nav-btn prev">Précédent</a>
+                    <a href="attention.html" class="nav-btn next">Suivant</a>
+                </div>
+            </article>
+        </main>
+
+        <aside class="toc"></aside>
+    </div>
+    <script src="../js/app.js"></script>
+    <script>lucide.createIcons();</script>
+</body>
+</html>

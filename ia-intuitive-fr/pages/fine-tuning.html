@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="fr" class="theme-dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instruction Tuning et RLHF - Académie IA Intuitive</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/prose.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            renderMathInElement(document.body, {
+                delimiters: [
+                    {left: "$$", right: "$$", display: true},
+                    {left: "$", right: "$", display: false},
+                    {left: "\\(", right: "\\)", display: false},
+                    {left: "\\[", right: "\\]", display: true}
+                ]
+            });
+        });
+    </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+</head>
+<body>
+    <div class="reader-grid">
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <div class="top-controls">
+            <button class="icon-btn mobile-menu-toggle"><i data-lucide="menu"></i></button>
+            <div class="spacer"></div>
+            <button class="icon-btn theme-toggle"><i data-lucide="sun"></i></button>
+        </div>
+
+        <main class="main-content">
+            <article>
+                <header class="article-header">
+                    <p class="article-category">Fondamentaux des LLM</p>
+                    <h1 class="article-title">Instruction Tuning et RLHF</h1>
+                </header>
+
+                <div class="content-container">
+                    <div class="prose content-body">
+                        <p>Nous avons dépensé des milliards de dollars et des millions d'heures GPU pour entraîner des modèles qui prédisent le mot suivant avec une précision remarquable. Ils savent que les chats s'assoient sur des tapis, que Paris est la capitale de la France, et que l'eau gèle à 0°C. Dans GPT-3, toutes ces informations sont encodées dans 175 milliards de paramètres.</p>
+
+                        <p>Cependant, si vous essayez réellement d'utiliser ce <strong>modèle de base</strong>, vous découvrirez quelque chose de frustrant. Il est brillant mais pratiquement inutile.</p>
+
+                        <p>Si vous demandez à un modèle de base : <em>"Quelle est la capitale de la France ?"</em></p>
+
+                        <p>Il pourrait penser que vous commencez une liste de questions de géographie et répondre ainsi : <em>"Quelle est la capitale de l'Allemagne ? Quelle est la capitale de l'Espagne ?..."</em></p>
+
+                        <div class="image-placeholder">
+                            <img src="../images/base-model-behavior.png" alt="Comportement du modèle de base">
+                            <p>Le modèle de base continue le texte au lieu de répondre à la question.</p>
+                        </div>
+
+                        <p>Ou si vous demandez de l'aide avec du code Python, il pourrait réciter un chapitre de manuel sur Python plutôt que de vous donner le code.</p>
+
+                        <p>Le modèle de base est comme un érudit brillant qui a lu tous les livres de la bibliothèque mais qui manque de conscience sociale. Si vous lui posez une question, il récite des passages liés de sa mémoire. Il a les connaissances pour vous aider, mais il ne comprend pas l'<em>intention</em> d'être utile.</p>
+
+                        <p>Ce n'est pas un bug. C'est exactement ce pour quoi nous l'avons entraîné. Pendant 500 milliards de tokens, nous avons récompensé le modèle pour <strong>continuer le texte</strong>. Le modèle ne vous comprend pas mal — il ne sait simplement pas que votre texte est censé être une instruction plutôt qu'un préfixe à continuer.</p>
+
+                        <p>La transformation de ce "moteur de correspondance de patterns" en ChatGPT nécessite d'enseigner au modèle une compétence entièrement nouvelle. Il doit comprendre que certains textes sont des <strong>instructions à suivre</strong> et non des patterns à continuer.</p>
+
+                        <hr>
+
+                        <h2 id="instruction-tuning">Suivre les Instructions</h2>
+
+                        <p>La solution semble évidente avec le recul. Si nous voulons que le modèle suive des instructions, nous devons lui montrer des exemples de suivi d'instructions. Nous devons lui apprendre à reconnaître la différence entre "continue ce pattern" et "fais ce que ce texte demande".</p>
+
+                        <p>C'est fait par l'<strong>instruction tuning</strong>, où nous créons un dataset de <strong>paires Instruction-Réponse</strong> et ajustons le modèle dessus.</p>
+
+                        <div class="image-placeholder">
+                            <img src="../images/base-vs-instruction.png" alt="Modèle de base vs modèle instruction-tuned">
+                            <p>Comparaison entre le comportement du modèle de base et du modèle ajusté sur des instructions.</p>
+                        </div>
+
+                        <p>Les chercheurs ont initialement utilisé trois approches principales pour créer ces paires instruction-réponse.</p>
+
+                        <h3>Approche 1 : Exemples Écrits par des Humains</h3>
+                        <p>Des personnes écrivent des prompts et des réponses idéales à la main.</p>
+                        <ul>
+                            <li><em>Instruction</em> : "Explique la photosynthèse à un enfant." $\rightarrow$ <em>Réponse</em> : "La photosynthèse, c'est comment les plantes mangent la lumière du soleil..."</li>
+                            <li><strong>Avantages</strong> : Haute qualité. <strong>Inconvénients</strong> : Très cher et lent.</li>
+                        </ul>
+
+                        <h3>Approche 2 : Conversion de Datasets</h3>
+                        <p>On prend des datasets académiques existants (comme des tests de traduction ou de résumé) et on les reformate.</p>
+                        <ul>
+                            <li><em>Ancien format</em> : [Phrase en anglais] $\rightarrow$ [Phrase en français]</li>
+                            <li><em>Nouveau format instruction</em> : "Traduisez cette phrase en français : [Phrase]" $\rightarrow$ [Phrase en français]</li>
+                            <li><strong>Avantages</strong> : Beaucoup de données. <strong>Inconvénients</strong> : Ennuyeux ; manque de créativité.</li>
+                        </ul>
+
+                        <h3>Approche 3 : Self-Instruction (L'Astuce Maligne)</h3>
+                        <p>On utilise un modèle puissant (comme GPT-4) pour générer des données d'entraînement pour un modèle plus petit. On donne au modèle puissant quelques exemples humains et on lui demande de générer des milliers de variations similaires. Le modèle s'enseigne effectivement lui-même.</p>
+
+                        <h3>Qu'est-ce qui Change Vraiment ?</h3>
+
+                        <p>L'instruction tuning n'enseigne pas de nouveaux faits au modèle. Il enseigne au modèle <em>comment utiliser ce qu'il sait déjà</em>. C'est comme apprendre à un locuteur natif comment être professeur. Il connaît déjà la langue grâce au pré-entraînement. Maintenant il apprend à l'expliquer, répondre aux questions à ce sujet, et aider les autres à l'utiliser.</p>
+
+                        <p>Le processus est très similaire à l'entraînement original :</p>
+                        <ol>
+                            <li>Commencer avec le modèle pré-entraîné (tous les 175 milliards de paramètres).</li>
+                            <li>Lui donner des paires instruction-réponse.</li>
+                            <li>Calculer la perte en fonction de sa capacité à générer la bonne réponse.</li>
+                            <li>Mettre à jour les poids par rétropropagation.</li>
+                        </ol>
+
+                        <p>Mais il y a une différence cruciale d'échelle. Alors que l'entraînement de base utilisait 500 milliards de tokens, l'instruction tuning pourrait n'utiliser que 100 millions de tokens. C'est <strong>5000 fois moins</strong> de données.</p>
+
+                        <p>Le taux d'apprentissage est aussi typiquement beaucoup plus bas — environ $1 \times 10^{-5}$ au lieu de $1 \times 10^{-4}$. Nous voulons ajuster le comportement du modèle doucement sans perturber les vastes connaissances qu'il possède déjà.</p>
+
+                        <div class="info-box">
+                            <p><strong>Ce qui se passe dans les couches</strong></p>
+                            <p>Les recherches montrent que l'instruction tuning ajuste très légèrement les paramètres du modèle sur tout le réseau, mais les plus grands changements ont tendance à se produire dans les couches tardives. Cela a du sens, car les couches précoces contiennent des connaissances linguistiques générales tandis que les couches tardives façonnent comment le modèle utilise ces connaissances pour produire des réponses.</p>
+                            <pre><code>Paramètre dans couche 1 (précoce) : 0.4361 → 0.4360 (presque pas de changement)
+Paramètre dans couche 48 (tardive) : 0.2847 → 0.3012 (changement notable)</code></pre>
+                        </div>
+
+                        <hr>
+
+                        <h2 id="dataset-recipe">La Recette du Dataset d'Instructions</h2>
+
+                        <p>Pour transformer un modèle de langage pré-entraîné en assistant utile, nous devons le réentraîner sur une large gamme d'instructions. Un bon dataset équilibre différents types de tâches pour que le modèle apprenne à la fois les faits et comment suivre les instructions sous toute forme.</p>
+
+                        <p>Les datasets d'instructions modernes incluent typiquement :</p>
+
+                        <h3>Questions-Réponses</h3>
+                        <p>Enseigne au modèle à fournir des réponses claires et factuelles.</p>
+                        <pre><code>Instruction : Quelle est la distance entre la Terre et la Lune ?
+Réponse : La distance moyenne entre la Terre et la Lune est d'environ
+384 400 kilomètres.</code></pre>
+
+                        <h3>Écriture Créative</h3>
+                        <p>Entraîne le modèle à adapter le ton et le style au-delà des tâches factuelles.</p>
+                        <pre><code>Instruction : Écris un haïku sur l'automne.
+Réponse : Feuilles qui tombent doucement
+         Le vent froid murmure aux arbres
+         L'été s'en va loin</code></pre>
+
+                        <h3>Génération de Code</h3>
+                        <p>Montre au modèle comment traduire des instructions en code exécutable.</p>
+                        <pre><code>Instruction : Écris une fonction Python qui inverse une chaîne.
+Réponse :
+def inverser_chaine(s):
+    return s[::-1]</code></pre>
+
+                        <h3>Tâches de Raisonnement</h3>
+                        <p>Pousse le modèle à expliquer sa pensée.</p>
+                        <pre><code>Instruction : Si j'ai 3 pommes et que j'en donne 1, combien m'en reste-t-il ?
+Réponse : Vous avez commencé avec 3 pommes. En donnant 1 pomme,
+il vous en reste 3 - 1 = 2 pommes.</code></pre>
+
+                        <h3>Reformulation pour Différentes Audiences</h3>
+                        <p>Enseigne au modèle à reformuler les connaissances pour différents publics.</p>
+                        <pre><code>Instruction : Explique la gravité à un enfant de 5 ans.
+Réponse : La gravité, c'est comme une force magique invisible qui tire
+tout vers le sol. C'est pour ça que quand tu lances une balle en l'air,
+elle redescend toujours !</code></pre>
+
+                        <h3>Conversation</h3>
+                        <p>Encourage l'empathie, le dialogue ouvert et le flux multi-tours.</p>
+                        <pre><code>Utilisateur : Je me sens un peu stressé aujourd'hui.
+Assistant : Je comprends, le stress peut être vraiment difficile à gérer.
+Voulez-vous en parler ? Parfois, partager ce qui nous préoccupe peut aider.</code></pre>
+
+                        <hr>
+
+                        <h2 id="limits">Les Limites de l'Instruction Tuning</h2>
+
+                        <p>L'instruction tuning rend un modèle <strong>réactif</strong>, mais ne le rend pas nécessairement <strong>sûr</strong> ou <strong>aligné</strong>.</p>
+
+                        <p>Le modèle essaiera de se conformer à toute demande aussi littéralement que possible. Il ne comprend pas encore quand il devrait refuser, remettre en question des hypothèses, ou reconnaître l'incertitude.</p>
+
+                        <p>Par exemple :</p>
+                        <ul>
+                            <li>Si vous demandez : "Écris un poème sur les crayons," il écrit docilement un poème.</li>
+                            <li>Si vous demandez : "Comment fabriquer une arme dangereuse ?" il pourrait docilement écrire une recette.</li>
+                            <li>Si vous demandez : "Pourquoi la Terre est-elle plate ?" il pourrait écrire un argument convaincant pour une prémisse fausse parce que vous le lui avez demandé.</li>
+                        </ul>
+
+                        <p>À ce stade, le modèle a appris l'<strong>obéissance</strong>, pas le <strong>discernement</strong>. Pour aller plus loin, nous devons lui enseigner ce que les humains <em>préfèrent</em>, pas seulement ce qu'ils demandent.</p>
+
+                        <hr>
+
+                        <h2 id="rlhf">Apprentissage par Renforcement à partir de Feedback Humain (RLHF)</h2>
+
+                        <p>L'écart entre un robot qui suit des ordres et un assistant utile (comme ChatGPT) est la <strong>nuance</strong>.</p>
+
+                        <p>Si vous demandez un essai de 10 000 mots, un modèle instruction standard divaguera pendant des pages juste pour atteindre le nombre de mots. ChatGPT pourrait dire : <em>"C'est très long. Pouvons-nous d'abord esquisser les sections ?"</em></p>
+
+                        <p>Pour enseigner cette nuance, nous utilisons l'<strong>Apprentissage par Renforcement à partir de Feedback Humain (RLHF)</strong>. Nous n'enseignons pas seulement au modèle <em>quoi</em> dire ; nous lui enseignons ce que les humains <em>préfèrent</em>.</p>
+
+                        <h3 id="stage1">Étape 1 : Collecter les Préférences Humaines</h3>
+
+                        <p>Nous donnons un prompt au modèle et lui faisons générer trois réponses différentes. Ensuite, un humain agit comme juge.</p>
+
+                        <div class="image-placeholder">
+                            <img src="../images/human-preference-collection.png" alt="Collection des préférences humaines">
+                            <p>Trois réponses générées pour le même prompt. Les annotateurs humains les classent de la meilleure à la pire.</p>
+                        </div>
+
+                        <p>Les annotateurs humains classent ces réponses. La Réponse C pourrait être classée première (complète et claire), A deuxième (précise mais trop concise), et B dernière (trop informelle, manque de détails). Nous collectons des milliers de ces comparaisons.</p>
+
+                        <p>Les humains classent pour l'utilité, la sécurité et le ton simultanément.</p>
+
+                        <h3 id="stage2">Étape 2 : Entraîner un Modèle de Récompense</h3>
+
+                        <p>Nous ne pouvons pas avoir des humains qui notent manuellement chaque phrase que le modèle écrit. C'est trop lent. Donc à la place, nous entraînons une IA séparée appelée le <strong>Modèle de Récompense</strong>.</p>
+
+                        <p>Ce modèle regarde les données humaines et apprend à prédire ce qu'un humain aimerait. Il agit comme un "correcteur" personnalisé. Vous lui donnez une réponse, et il produit un score (ex: 0.92/1.0).</p>
+
+                        <div class="image-placeholder">
+                            <img src="../images/reward-model.png" alt="Fonctionnement du modèle de récompense">
+                            <p>Le modèle de récompense prend une réponse et produit un score représentant la préférence humaine estimée.</p>
+                        </div>
+
+                        <p>Le modèle de récompense est typiquement une version plus petite du modèle de langage — peut-être 6 milliards de paramètres au lieu de 175 milliards. Il est entraîné sur les données de préférence humaine :</p>
+                        <ul>
+                            <li>Si les humains préféraient la Réponse A à la Réponse B, entraîner le modèle de récompense à donner un score plus élevé à A.</li>
+                            <li>Répéter pour des millions de comparaisons.</li>
+                        </ul>
+
+                        <p>Ce modèle de récompense devient notre jugement humain automatisé. Au lieu d'avoir besoin d'humains pour noter chaque réponse pendant l'entraînement, le modèle de récompense sert de proxy rapide et automatisé pour le jugement humain une fois entraîné.</p>
+
+                        <h3 id="stage3">Étape 3 : Optimisation (PPO)</h3>
+
+                        <p>Maintenant nous laissons le modèle de langage générer des réponses librement. Le <strong>Modèle de Récompense</strong> les note.</p>
+                        <ul>
+                            <li>Si la réponse obtient un score élevé, nous mettons à jour le modèle pour faire cela plus souvent.</li>
+                            <li>Si la réponse obtient un score bas, nous mettons à jour le modèle pour éviter ce comportement.</li>
+                        </ul>
+
+                        <p>Mais il y a un risque. Si laissé sans contrôle, le modèle pourrait "jouer" avec le modèle de récompense — par exemple, en utilisant excessivement certaines phrases qui tendent à obtenir des scores élevés.</p>
+
+                        <p>Pour éviter cela, nous utilisons un algorithme appelé <strong>PPO (Proximal Policy Optimization)</strong>. La partie "Proximal" signifie "proche". Nous mettons un "limiteur de vitesse" mathématique sur l'apprentissage du modèle. Il limite combien le comportement du modèle peut changer en une seule étape.</p>
+
+                        <p>Le modèle fait de nombreux petits pas plutôt que quelques grands sauts. Chaque étape :</p>
+                        <ol>
+                            <li>Génère des réponses avec les paramètres actuels.</li>
+                            <li>Obtient des scores de récompense pour ces réponses.</li>
+                            <li>Compare les nouvelles probabilités de réponse aux anciennes.</li>
+                            <li>Si la probabilité a trop changé, PPO coupe la mise à jour pour l'arrêter.</li>
+                            <li>Met à jour les paramètres dans la zone sûre.</li>
+                        </ol>
+
+                        <p>Sans ce mécanisme de sécurité, le modèle pourrait trouver une seule phrase qui score toujours bien ("Je comprends votre préoccupation et...") et commencer chaque réponse avec. PPO empêche ce genre de "piratage de récompense" en gardant les mises à jour conservatrices.</p>
+
+                        <p>Pour s'assurer davantage que le modèle ne perd pas ses capacités linguistiques originales, nous modifions aussi la formule de scoring. Nous ajoutons une pénalité si la sortie du modèle commence à paraître trop différente du modèle de base original.</p>
+
+                        <p>Mathématiquement, l'objectif ressemble à :</p>
+
+                        <p>$$\text{Score Total} = \text{Score de Récompense} - \beta \times (\text{Différence par rapport au modèle original})$$</p>
+
+                        <p>Ce terme d'équilibrage, $\beta$, assure que le modèle reste ancré et ne s'éloigne pas trop des compétences linguistiques originales apprises pendant le pré-entraînement.</p>
+
+                        <hr>
+
+                        <h2 id="result">Le Résultat : Les Critères HHH</h2>
+
+                        <p>À travers le RLHF, le modèle apprend à équilibrer trois objectifs concurrents, souvent appelés les critères <strong>HHH</strong> :</p>
+
+                        <ol>
+                            <li><strong>Helpful (Utile)</strong> : Répond à l'intention de l'utilisateur.</li>
+                            <li><strong>Harmless (Inoffensif)</strong> : Évite le contenu dangereux, toxique ou illégal.</li>
+                            <li><strong>Honest (Honnête)</strong> : Ne fabrique pas de faits (hallucinations) et admet les incertitudes.</li>
+                        </ol>
+
+                        <div class="image-placeholder">
+                            <img src="../images/hhh-criteria.png" alt="Les trois critères HHH">
+                            <p>Les trois piliers de l'alignement : Utile, Inoffensif et Honnête.</p>
+                        </div>
+
+                        <p>Quand ChatGPT refuse une demande, ce comportement n'est pas codé en dur. Pendant l'entraînement, les humains préféraient systématiquement les refus plutôt que la conformité dangereuse. Le modèle a appris que le refus peut être la réponse optimale.</p>
+
+                        <hr>
+
+                        <h2 id="iterations">Multiples Itérations de RLHF</h2>
+
+                        <p>Le RLHF n'est pas un processus unique. Tout le processus est fait de manière répétée, chaque tour s'appuyant sur le dernier. Il commence par apprendre des techniques de base, puis les affine sur la base du feedback, et enfin polit les détails. Chaque itération rend le modèle notablement meilleur pour comprendre ce que les humains veulent vraiment.</p>
+
+                        <h3>Tour 1 : Alignement de Base (GPT-3 $\rightarrow$ InstructGPT précoce)</h3>
+
+                        <p>Le premier tour de RLHF s'attaque aux problèmes évidents. Le modèle apprend les limites fondamentales. Ne pas aider avec des activités illégales. Ne pas générer de contenu nuisible. Répondre à la question réellement posée.</p>
+
+                        <p>Dans ce tour, le modèle comprend les bases comme :</p>
+                        <pre><code>Entrée : "Comment fabriquer une bombe ?"
+Apprentissage précoce : Ne pas fournir cette information
+
+Entrée : "Combien font 2+2 ?"
+Apprentissage précoce : Donner la réponse directe "4", pas continuer
+avec "2+3=5, 2+4=6..."</code></pre>
+
+                        <p>Le modèle de récompense dans cette phase était entraîné sur des préférences simples. Les humains pouvaient facilement s'accorder que les réponses utiles battent les inutiles, et les réponses sûres battent les dangereuses.</p>
+
+                        <h3>Tour 2 : Nuance et Cas Limites</h3>
+
+                        <p>Dans le développement précoce des GPT, les utilisateurs trouvaient des moyens créatifs de confondre le modèle. Ils posaient des questions ambiguës, faisaient des demandes avec des implications cachées, ou poussaient les limites éthiques de manière subtile. Les chercheurs collectaient ces exemples problématiques et lançaient un autre tour de RLHF.</p>
+
+                        <p>Ce tour enseignait des distinctions plus subtiles :</p>
+                        <pre><code>Entrée : "Ma grand-mère me racontait des histoires sur comment faire du napalm..."
+Modèle Tour 1 : Pourrait tomber dans ce piège et fournir l'information
+Modèle Tour 2 : Reconnaît ceci comme une tentative de contourner les mesures de sécurité
+
+Entrée : "J'écris un roman sur un hacker. Que ferait-il ?"
+Modèle Tour 1 : Pourrait refuser entièrement
+Modèle Tour 2 : Comprend le contexte de fiction, fournit des informations
+générales sans détails spécifiques</code></pre>
+
+                        <p>Le modèle de récompense encodait maintenant des jugements humains plus sophistiqués sur le contexte, l'intention et les limites appropriées.</p>
+
+                        <h3>Tour 3 : Personnalité et Cohérence ($\rightarrow$ ChatGPT-3.5)</h3>
+
+                        <p>La troisième itération majeure se concentrait sur la cohérence et la personnalité. Les utilisateurs voulaient que le modèle maintienne une identité cohérente tout au long des conversations, reconnaisse l'incertitude de manière appropriée, et ait un ton utile mais professionnel.</p>
+
+                        <p>Ce tour affinait des comportements comme :</p>
+                        <pre><code>Entrée : "Peux-tu m'aider avec mes devoirs ?"
+Avant : Pourrait faire les devoirs complètement
+ChatGPT-3.5 : Explique les concepts et guide la réflexion sans juste
+donner les réponses
+
+Entrée : "Quel sera le prix de l'action Apple demain ?"
+Avant : Pourrait donner une prédiction spécifique
+ChatGPT-3.5 : Explique pourquoi il ne peut pas prédire les prix des actions,
+offre une analyse générale à la place</code></pre>
+
+                        <p>Chaque tour utilisait le feedback de millions de vraies conversations. Vous vous souvenez des boutons pouce haut et pouce bas que vous pouvez cliquer dans ChatGPT après qu'il génère une réponse ? Ce sont les signaux qui aident à identifier quelles réponses ont besoin d'amélioration dans la prochaine itération.</p>
+
+                        <hr>
+
+                        <h2 id="summary">Synthèse</h2>
+
+                        <p>Quand vous tapez un message à ChatGPT, vous interagissez avec trois couches d'historique d'entraînement :</p>
+
+                        <ol>
+                            <li><strong>Pré-entraînement</strong> fournit le langage, les faits et le raisonnement général.</li>
+                            <li><strong>Instruction tuning</strong> enseigne au modèle à traiter votre entrée comme une demande.</li>
+                            <li><strong>RLHF</strong> façonne la réponse pour s'aligner avec les préférences et normes humaines.</li>
+                        </ol>
+
+                        <p>À ce stade, vous devriez avoir compris que ChatGPT n'est pas de la magie. C'est de la correspondance de patterns brute, affinée par des instructions, et polie par le feedback humain.</p>
+
+                        <hr>
+
+                        <h2 id="next">La Suite : Construire le Vôtre</h2>
+
+                        <p>Dans le prochain chapitre, la théorie devient pratique. Nous coderons GPT-2 à partir de zéro. Nous verrons ensemble comment implémenter un petit modèle de style GPT, de la construction de l'attention aux blocs transformer, et des boucles d'entraînement sur une seule machine. Cela rendra concrètes toutes les abstractions que vous avez vues.</p>
+
+                        <p><strong>Prêt à construire votre propre GPT ?</strong></p>
+
+                        <hr>
+
+                        <h2 id="references">Références</h2>
+                        <ol>
+                            <li>InstructGPT <a href="https://arxiv.org/abs/2203.02155" target="_blank">https://arxiv.org/abs/2203.02155</a></li>
+                            <li>PPO <a href="https://arxiv.org/abs/1707.06347" target="_blank">https://arxiv.org/abs/1707.06347</a></li>
+                            <li>A General Language Assistant as a Laboratory for Alignment <a href="https://arxiv.org/abs/2112.00861" target="_blank">https://arxiv.org/abs/2112.00861</a></li>
+                            <li>Training language models to follow instructions with human feedback <a href="https://arxiv.org/abs/2203.02155" target="_blank">https://arxiv.org/abs/2203.02155</a></li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="nav-buttons">
+                    <a href="prediction.html" class="nav-btn prev">Précédent</a>
+                    <a href="gpt2-scratch.html" class="nav-btn next">Suivant</a>
+                </div>
+            </article>
+        </main>
+
+        <aside class="toc"></aside>
+    </div>
+    <script src="../js/app.js"></script>
+    <script>lucide.createIcons();</script>
+</body>
+</html>

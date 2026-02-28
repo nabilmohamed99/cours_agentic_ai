@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="fr" class="theme-dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GPT-2 à Partir de Zéro - Académie IA Intuitive</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/prose.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            renderMathInElement(document.body, {
+                delimiters: [
+                    {left: "$$", right: "$$", display: true},
+                    {left: "$", right: "$", display: false},
+                    {left: "\\(", right: "\\)", display: false},
+                    {left: "\\[", right: "\\]", display: true}
+                ]
+            });
+        });
+    </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+</head>
+<body>
+    <div class="reader-grid">
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <div class="top-controls">
+            <button class="icon-btn mobile-menu-toggle"><i data-lucide="menu"></i></button>
+            <div class="spacer"></div>
+            <button class="icon-btn theme-toggle"><i data-lucide="sun"></i></button>
+        </div>
+
+        <main class="main-content">
+            <article>
+                <header class="article-header">
+                    <p class="article-category">Fondamentaux des LLM</p>
+                    <h1 class="article-title">GPT-2 à Partir de Zéro</h1>
+                </header>
+
+                <div class="content-container">
+                    <div class="prose content-body">
+                        <p>Maintenant, le vrai plaisir commence ! Dans ce chapitre, nous arrêtons de parler de théorie et nous commençons à écrire du code.</p>
+
+                        <p>Nous allons construire un modèle <strong>GPT</strong> à partir de zéro, ligne par ligne, en utilisant <strong>PyTorch</strong>.</p>
+
+                        <p>À la fin de ce chapitre, vous aurez un modèle fonctionnel capable de lire du texte, d'apprendre de celui-ci, et de générer ses propres histoires.</p>
+
+                        <p><strong>Ce que nous allons construire :</strong></p>
+                        <ol>
+                            <li>Charger et tokeniser le dataset TinyStories.</li>
+                            <li>Créer une classe Dataset PyTorch pour l'entraînement.</li>
+                            <li>Implémenter l'architecture GPT-2 (embeddings, attention, MLP, blocs).</li>
+                            <li>Vérifier que notre architecture correspond à celle d'OpenAI.</li>
+                            <li>Écrire la passe avant et la boucle de génération.</li>
+                            <li>Entraîner le modèle et le regarder apprendre l'anglais.</li>
+                        </ol>
+
+                        <hr>
+
+                        <h2 id="prerequis">Prérequis : Configuration de l'Environnement</h2>
+
+                        <p>Avant d'écrire une seule ligne de code, nous devons configurer notre atelier. Les bibliothèques de deep learning peuvent être pointilleuses, donc la meilleure pratique est de créer un environnement propre et isolé pour ce projet. Cela évite que les bibliothèques installées entrent en conflit avec d'autres projets sur votre ordinateur.</p>
+
+                        <p><strong>1. Installer Python</strong><br>
+                        Assurez-vous d'avoir Python installé. Ouvrez votre terminal (Invite de commandes sur Windows, Terminal sur Mac/Linux) et tapez :</p>
+
+                        <pre><code class="language-bash">python --version</code></pre>
+
+                        <p>Si vous obtenez une erreur, téléchargez et installez Python depuis <a href="https://www.python.org/downloads/" target="_blank">python.org</a>.</p>
+
+                        <p><strong>2. Créer un Environnement Virtuel</strong><br>
+                        Un environnement virtuel est un dossier autonome qui contient les bibliothèques spécifiques à ce projet.</p>
+
+                        <p><strong>Pour Windows :</strong></p>
+                        <pre><code class="language-bash"># créer l'environnement
+python -m venv venv
+
+# l'activer
+.\venv\Scripts\activate</code></pre>
+
+                        <p><strong>Pour Mac / Linux :</strong></p>
+                        <pre><code class="language-bash"># créer l'environnement
+python3 -m venv venv
+
+# l'activer
+source venv/bin/activate</code></pre>
+
+                        <p>Une fois activé, vous devriez voir <code>(venv)</code> apparaître au début de votre ligne de commande.</p>
+
+                        <p><strong>3. Installer les Bibliothèques Requises</strong></p>
+                        <pre><code class="language-bash">pip install torch transformers datasets tiktoken safetensors</code></pre>
+
+                        <p><strong>4. Vérifier Votre Configuration</strong><br>
+                        Assurons-nous que tout fonctionne et vérifions quel matériel PyTorch peut voir. Créez un fichier nommé <code>check_setup.py</code> et exécutez-le :</p>
+
+                        <pre><code class="language-python">import torch
+import tiktoken
+import transformers
+
+print(f"Version PyTorch: {torch.__version__}")
+print(f"Version Transformers: {transformers.__version__}")
+
+if torch.cuda.is_available():
+    print("Succès ! GPU détecté: NVIDIA CUDA")
+elif torch.backends.mps.is_available():
+    print("Succès ! GPU détecté: Apple Metal (MPS)")
+else:
+    print("Pas de GPU détecté. Exécution sur CPU (c'est ok, juste plus lent).")</code></pre>
+
+                        <p>Si vous voyez un message "Succès" ou "Exécution sur CPU", vous êtes prêt à construire.</p>
+
+                        <hr>
+
+                        <h2 id="step0">Étape 0 : Objectif Final</h2>
+
+                        <p>Pour nous assurer que nous sommes sur la bonne voie, regardons d'abord comment notre "produit fini" devrait se comporter. Nous allons commencer par charger le modèle GPT-2 original en utilisant la bibliothèque HuggingFace. Cela nous donne une référence à comparer.</p>
+
+                        <pre><code class="language-python">from transformers import pipeline, set_seed
+
+generator = pipeline('text-generation', model='gpt2')
+set_seed(42)
+generator("Hello, I'm a language model,", max_length=30, num_return_sequences=5, max_new_tokens=None)</code></pre>
+
+                        <p>Ici, nous utilisons la bibliothèque HuggingFace Transformers. La fonction <code>pipeline</code> gère tout, de la tokenisation du texte au chargement des poids pré-entraînés. Par défaut, <code>model='gpt2'</code> charge la version à 124 millions de paramètres (la plus petite).</p>
+
+                        <p>Si vous souhaitez charger des modèles plus grands, vous pouvez remplacer <code>model='gpt2'</code> par :</p>
+                        <ul>
+                            <li><code>model='gpt2-medium'</code> (335M paramètres).</li>
+                            <li><code>model='gpt2-large'</code> (774M paramètres).</li>
+                            <li><code>model='gpt2-xl'</code> (1.5B paramètres).</li>
+                        </ul>
+
+                        <p>Dans le code, nous utilisons <code>max_length=30</code> pour générer exactement 30 tokens au total (incluant notre prompt de 8 tokens), et <code>num_return_sequences=5</code> génère 5 complétions différentes.</p>
+
+                        <div class="image-placeholder">
+                            <img src="../images/gpt2-output.png" alt="Sortie GPT-2">
+                            <p>Exemple de sortie du modèle GPT-2 pré-entraîné.</p>
+                        </div>
+
+                        <p>Maintenant que nous connaissons notre objectif, construisons cela à partir de zéro.</p>
+
+                        <hr>
+
+                        <h2 id="step1">Étape 1 : Choisir Notre Dataset</h2>
+
+                        <p>Entraîner un Grand Modèle de Langage nécessite généralement des téraoctets de texte et des superordinateurs massifs. Puisque nous voulons entraîner cela sur un ordinateur personnel, nous avons besoin d'un dataset plus petit.</p>
+
+                        <p>Nous utiliserons <a href="https://huggingface.co/datasets/roneneldan/TinyStories" target="_blank"><strong>TinyStories</strong></a>. C'est un dataset généré par GPT-3.5 et GPT-4 spécifiquement pour entraîner des modèles plus petits. Il consiste en des histoires courtes et simples utilisant un vocabulaire basique. C'est parfait pour nous car un petit modèle peut réellement apprendre à parler anglais de façon cohérente à partir de celui-ci sans avoir besoin de milliers de GPUs.</p>
+
+                        <pre><code class="language-python">from datasets import load_dataset
+
+ds = load_dataset("roneneldan/TinyStories")
+print(f"Premier échantillon d'entraînement (50 premiers caractères): {ds['train'][0]['text'][:50]}")</code></pre>
+
+                        <p><strong>Sortie</strong> :</p>
+                        <pre><code>Premier échantillon d'entraînement: One day, a little girl named Lily found a needle i</code></pre>
+
+                        <p>Décomposons ce qui se passe :</p>
+                        <ul>
+                            <li><code>ds</code> est un dictionnaire de dataset avec les clés 'train' et 'validation' (les deux splits).</li>
+                            <li><code>ds['train']</code> accède au split d'entraînement.</li>
+                            <li><code>[0]</code> obtient la première histoire.</li>
+                            <li><code>['text']</code> obtient le contenu textuel réel (le nom de la colonne dans le dataset).</li>
+                            <li><code>[:50]</code> montre seulement les 50 premiers caractères.</li>
+                        </ul>
+
+                        <p><strong>Note pour les lecteurs</strong> : Nous utiliserons un petit sous-ensemble (1000 histoires) et une courte longueur de contexte (128 tokens) pour s'assurer que ce code fonctionne bien sur la plupart des laptops. Le dataset complet utilise des millions d'histoires avec une longueur de contexte de 1024, mais tous les concepts fondamentaux restent exactement les mêmes.</p>
+
+                        <pre><code class="language-python">train_subset = ds['train'].select(range(1000))
+valid_subset = ds['validation'].select(range(100))
+
+ds_small = {
+    'train': train_subset,
+    'validation': valid_subset
+}
+
+print(f"Histoires d'entraînement: {len(ds_small['train'])}")
+print(f"Histoires de validation: {len(ds_small['validation'])}")</code></pre>
+
+                        <p><strong>Sortie</strong> :</p>
+                        <pre><code>Histoires d'entraînement: 1000
+Histoires de validation: 100</code></pre>
+
+                        <hr>
+
+                        <h2 id="step2">Étape 2 : Comprendre la Tokenisation</h2>
+
+                        <p>Comme nous l'avons discuté dans le chapitre <a href="tokenisation.html">Tokenisation</a>, les ordinateurs ne peuvent pas lire du texte. Ils ne comprennent que des nombres. Nous avons besoin d'un <strong>Tokenizer</strong> pour convertir nos mots en entiers.</p>
+
+                        <p>Nous utiliserons <code>tiktoken</code>, la bibliothèque officielle de tokenisation d'OpenAI, avec l'encodage <code>gpt2</code>.</p>
+
+                        <p>Ce tokenizer spécifique est basé sur le <strong>Byte-Pair Encoding (BPE)</strong>.</p>
+
+                        <pre><code class="language-python">import tiktoken
+
+encoder = tiktoken.get_encoding("gpt2")
+tokens = encoder.encode("Hello, I'm a language model,")
+print(f"Entrée tokenisée: {tokens}")
+
+original_text = encoder.decode(tokens)
+print(f"Tokens dé-tokenisés en texte original: {original_text}")</code></pre>
+
+                        <p><strong>Sortie</strong> :</p>
+                        <pre><code>Entrée tokenisée: [15496, 11, 314, 1101, 257, 3303, 2746, 11]
+Tokens dé-tokenisés en texte original: Hello, I'm a language model,</code></pre>
+
+                        <p>Remarquez comment "Hello" devient le token <code>15496</code>, les virgules deviennent le token <code>11</code>, et "language" devient le token <code>3303</code>. Cette liste d'entiers est l'entrée réelle que notre modèle verra.</p>
+
+                        <hr>
+
+                        <h2 id="step3">Étape 3 : Créer Notre Classe Dataset</h2>
+
+                        <p>Maintenant nous devons empaqueter nos données pour que PyTorch puisse les alimenter au modèle. Nous allons créer une classe qui tokenise les histoires et les découpe en tailles fixes.</p>
+
+                        <pre><code class="language-python">from torch.utils.data import Dataset, DataLoader
+import torch
+
+class TinyStoriesDataset(Dataset):
+    def __init__(self, split, encoder, context_length=128):  # 1
+        self.split = split
+        self.encoder = encoder
+        self.context_length = context_length
+
+        print(f"Tokenisation depuis {split}")
+        self.tokens = []
+        for i in range(len(ds_small[split])): # 2
+            text = ds_small[split][i]['text']
+            tokens = self.encoder.encode(text)
+            self.tokens.extend(tokens)
+            self.tokens.append(encoder.eot_token)
+
+        self.tokens = torch.tensor(self.tokens, dtype=torch.long) # 3
+        print(f"Total tokens: {len(self.tokens):,}")
+        print(f"Chunks d'entraînement: {len(self.tokens) // self.context_length}")
+
+    def __len__(self):
+        return len(self.tokens) // self.context_length
+
+    def __getitem__(self, idx): # 4
+        start = idx * self.context_length
+        end = start + self.context_length
+        x = self.tokens[start:end]
+        y = self.tokens[start+1:end+1]
+        return x, y
+
+encoder = tiktoken.get_encoding("gpt2")
+train_dataset = TinyStoriesDataset('train', encoder, context_length=128)
+
+train_loader = DataLoader(train_dataset, batch_size=4, shuffle=True)</code></pre>
+
+                        <p>Parcourons chaque section numérotée.</p>
+
+                        <p><strong>#1 - Initialisation</strong></p>
+                        <ul>
+                            <li><strong><code>split</code></strong> : Soit 'train' soit 'validation' - nous dit quelle partie des données utiliser.</li>
+                            <li><strong><code>encoder</code></strong> : Notre tokenizer GPT-2 qui convertit le texte en nombres.</li>
+                            <li><strong><code>context_length</code></strong> : Combien de tokens le modèle voit à la fois (1024 est la valeur par défaut de GPT-2). Pour la démonstration, nous réduisons à 128.</li>
+                        </ul>
+
+                        <p><strong>#2 - Tokeniser Toutes les Histoires</strong><br>
+                        Nous itérons à travers chaque histoire et :</p>
+                        <ol>
+                            <li>Extrayons le texte du dataset.</li>
+                            <li>Le convertissons en tokens (nombres).</li>
+                            <li>Ajoutons ces tokens à notre grande liste.</li>
+                            <li>Ajoutons un token "fin de texte" (comme un point à la fin d'une phrase) pour marquer où chaque histoire se termine. <code>encoder.eot_token</code> est un token spécial 'end of text' (token ID 50256 dans GPT-2).</li>
+                            <li>Nous n'utilisons que 1000 histoires.</li>
+                        </ol>
+
+                        <p><strong>#3 - Conversion en Tenseurs</strong></p>
+                        <ul>
+                            <li>Nous convertissons notre liste Python en tenseur PyTorch avec <code>dtype=torch.long</code>.</li>
+                            <li><code>long</code> signifie des entiers 64 bits pour représenter les IDs de tokens.</li>
+                            <li>Les tenseurs sont comme des tableaux qui peuvent être traités efficacement sur les GPUs.</li>
+                            <li>Nous affichons des statistiques pour voir combien de données nous avons.</li>
+                        </ul>
+
+                        <p><strong>#4 - La Méthode __getitem__</strong><br>
+                        C'est la méthode qui crée les exemples d'entraînement ! Elle définit comment nous enseignons au modèle.</p>
+                        <ul>
+                            <li><strong>Entrée (x)</strong> : Tokens de la position <code>start</code> à <code>end</code>
+                                <ul><li>Exemple : "The cat sat on"</li></ul>
+                            </li>
+                            <li><strong>Cible (y)</strong> : Tokens de la position <code>start+1</code> à <code>end+1</code>
+                                <ul><li>Exemple : "cat sat on the"</li></ul>
+                            </li>
+                        </ul>
+
+                        <p>Le modèle apprend à prédire chaque token suivant étant donné tous les tokens précédents. Donc étant donné "The", prédire "cat". Étant donné "The cat", prédire "sat", et ainsi de suite.</p>
+
+                        <div class="info-box">
+                            <p><strong>Pourquoi cette conception ?</strong></p>
+                            <ul>
+                                <li><strong>Concaténer toutes les histoires</strong> : Crée une longue séquence, maximisant l'efficacité d'entraînement.</li>
+                                <li><strong>Fenêtres de contexte fixes</strong> : Chaque exemple d'entraînement fait exactement 1024 tokens, facilitant le traitement par lots.</li>
+                                <li><strong>Entrée/cible décalées</strong> : La cible décalée enseigne la prédiction du token suivant.</li>
+                                <li><strong>DataLoader avec shuffle=True</strong> : Randomise l'ordre d'entraînement pour éviter le surapprentissage sur l'ordre des histoires.</li>
+                            </ul>
+                        </div>
+
+                        <p>Vérifions que notre pipeline de données fonctionne :</p>
+
+                        <pre><code class="language-python">x, y = train_dataset[0] # obtenir le premier échantillon
+print(f"Tokens d'entrée [0:5]: {x[:5].tolist()}")
+print(f"Tokens cibles [0:5]: {y[:5].tolist()}")
+print(f"Texte d'entrée: '{encoder.decode(x[:20].tolist())}'")
+print(f"Texte cible: '{encoder.decode(y[:20].tolist())}'") </code></pre>
+
+                        <p><strong>Sortie</strong> :</p>
+                        <pre><code>Tokens d'entrée [0:5]: [3198, 1110, 11, 257, 1310]
+Tokens cibles [0:5]: [1110, 11, 257, 1310, 2576]
+Texte d'entrée: 'One day, a little girl named Lily found a needle in her room...'
+Texte cible: ' day, a little girl named Lily found a needle in her room...'</code></pre>
+
+                        <p>Remarquez le pattern de décalage. La séquence cible est exactement la séquence d'entrée déplacée d'une position en avant.</p>
+
+                        <hr>
+
+                        <h2 id="step4">Étape 4 : L'Architecture GPT-2</h2>
+
+                        <p>Maintenant nous construisons le cerveau. Nous allons définir la configuration du modèle et la classe principale.</p>
+
+                        <pre><code class="language-python">from dataclasses import dataclass
+
+@dataclass
+class GPTConfig:
+    block_size: int = 128     # longueur max de séquence (réduite pour la démo)
+    vocab_size: int = 50257   # nombre de tokens dans le vocabulaire
+    n_layer: int = 12         # nombre de blocs transformer
+    n_head: int = 12          # nombre de têtes d'attention
+    n_embd: int = 768         # dimension d'embedding</code></pre>
+
+                        <p>Ces paramètres définissent la taille et la capacité du modèle. Le GPT-2 à 124M paramètres utilise exactement ces valeurs, sauf pour <code>block_size</code> qui est 1024 dans le modèle complet. Des modèles plus petits réduiraient <code>n_layer</code> et <code>n_embd</code>, tandis que des modèles plus grands les augmenteraient.</p>
+
+                        <div class="image-placeholder">
+                            <img src="../images/gpt2-architecture.png" alt="Architecture GPT-2">
+                            <p>Vue d'ensemble de l'architecture GPT-2 avec ses composants principaux.</p>
+                        </div>
+
+                        <p>Maintenant construisons la classe GPT principale.</p>
+
+                        <pre><code class="language-python">import torch.nn as nn
+
+class GPT(nn.Module):
+
+    def __init__(self, config):
+        super().__init__()
+        self.config = config
+
+        self.transformer = nn.ModuleDict(dict(
+            wte = nn.Embedding(config.vocab_size, config.n_embd),
+            wpe = nn.Embedding(config.block_size, config.n_embd),
+            h = nn.ModuleList([Block(config) for _ in range(config.n_layer)]),
+            ln_f = nn.LayerNorm(config.n_embd),
+        ))
+        self.lm_head = self.transformer.wte.weight</code></pre>
+
+                        <p>Décomposons chaque composant :</p>
+                        <ul>
+                            <li><strong>Embeddings de Tokens (<code>wte</code>)</strong> : Convertit chaque ID de token en un vecteur de taille <code>n_embd</code>. Cela donne à chaque token de notre vocabulaire une représentation unique.</li>
+                            <li><strong>Embeddings Positionnels (<code>wpe</code>)</strong> : Ajoute des informations de position à chaque token. Puisque les transformers voient tous les tokens en même temps, ils ont besoin d'encodages de position explicites pour comprendre l'ordre des mots.</li>
+                            <li><strong>Blocs Transformer (<code>h</code>)</strong> : Une liste de <code>n_layer</code> blocs transformer. Chaque bloc affine la compréhension du texte, avec des couches plus profondes capturant des patterns plus complexes.</li>
+                            <li><strong>LayerNorm Final (<code>ln_f</code>)</strong> : Normalise la sortie avant de faire des prédictions. GPT-2 a ajouté cette couche de normalisation supplémentaire pour une meilleure stabilité d'entraînement.</li>
+                            <li><strong>Tête du Modèle de Langage (<code>lm_head</code>)</strong> : Projette les états cachés finaux vers la taille du vocabulaire pour prédire le token suivant. GPT-2 lie les poids d'embedding de tokens (<code>wte</code>) avec la tête du modèle de langage (<code>lm_head</code>).</li>
+                        </ul>
+
+                        <p>La convention de nommage (<code>wte</code>, <code>wpe</code>, <code>h</code>, <code>ln_f</code>) correspond exactement à l'implémentation GPT-2 de HuggingFace, facilitant le chargement de poids pré-entraînés plus tard.</p>
+
+                        <p>Ensuite, définissons la classe <code>Block</code> qui forme le cœur de notre transformer :</p>
+
+                        <pre><code class="language-python">class Block(nn.Module):
+
+    def __init__(self, config):
+        super().__init__()
+        self.ln_1 = nn.LayerNorm(config.n_embd)
+        self.attn = CausalSelfAttention(config)
+        self.ln_2 = nn.LayerNorm(config.n_embd)
+        self.mlp = MLP(config)
+
+    def forward(self, x):
+        x = x + self.attn(self.ln_1(x))
+        x = x + self.mlp(self.ln_2(x))
+        return x</code></pre>
+
+                        <p>Nous utilisons une architecture <strong>Pre-Norm</strong>, ce qui signifie que nous appliquons la normalisation de couche <em>avant</em> l'attention et le MLP plutôt qu'après. C'était un changement que GPT-2 a fait par rapport au transformer original, et cela aide à stabiliser l'entraînement dans les réseaux profonds.</p>
+
+                        <p>La passe avant suit ce pattern :</p>
+                        <ol>
+                            <li>Normaliser l'entrée, appliquer l'attention, ajouter la connexion résiduelle.</li>
+                            <li>Normaliser ce résultat, appliquer le MLP, ajouter une autre connexion résiduelle.</li>
+                        </ol>
+
+                        <p>Maintenant implémentons la classe <code>CausalSelfAttention</code>.</p>
+
+                        <pre><code class="language-python">import math
+import torch.nn.functional as F
+
+class CausalSelfAttention(nn.Module):
+
+    def __init__(self, config):
+        super().__init__()
+        assert config.n_embd % config.n_head == 0   #1
+
+        self.c_attn = nn.Linear(config.n_embd, 3 * config.n_embd)   #2
+        self.c_proj = nn.Linear(config.n_embd, config.n_embd)    #3
+        self.n_head = config.n_head
+        self.n_embd = config.n_embd
+
+        self.register_buffer("bias", torch.tril(torch.ones(config.block_size, config.block_size))
+            .view(1, 1, config.block_size, config.block_size))    #4
+
+    def forward(self, x):
+        B, T, C = x.size()   #5
+        qkv = self.c_attn(x)
+        q, k, v = qkv.split(self.n_embd, dim=2)
+        k = k.view(B, T, self.n_head, C // self.n_head).transpose(1, 2)
+        q = q.view(B, T, self.n_head, C // self.n_head).transpose(1, 2)
+        v = v.view(B, T, self.n_head, C // self.n_head).transpose(1, 2)
+
+        att = (q @ k.transpose(-2, -1)) * (1.0 / math.sqrt(k.size(-1)))  #6
+        att = att.masked_fill(self.bias[:,:,:T,:T] == 0, float('-inf'))  #7
+        att = F.softmax(att, dim=-1)
+        y = att @ v #8
+        y = y.transpose(1, 2).contiguous().view(B, T, C) #9
+        y = self.c_proj(y)
+        return y</code></pre>
+
+                        <p><strong>#1 - Vérification de cohérence :</strong> Nous vérifions que la dimension d'embedding se divise uniformément par le nombre de têtes. L'attention multi-têtes divise la dimension d'embedding entre les têtes. Chaque tête traite sa propre portion des dimensions indépendamment.</p>
+
+                        <p>Donc, 768 dimensions / 12 têtes = 64 dimensions par tête est possible. Mais si ça ne se divise pas uniformément comme 768 / 7 = 109.71, vous ne pouvez pas donner à chaque tête un nombre entier de dimensions.</p>
+
+                        <p><strong>#2 - Projection QKV combinée :</strong> Au lieu de trois couches séparées pour Query, Key et Value, GPT-2 utilise une grande couche qui sort les trois en même temps. C'est plus efficace. La sortie fait 3x la taille d'entrée car elle contient Q, K et V concaténés.</p>
+
+                        <p><strong>#3 - Projection de sortie :</strong> Après le calcul de l'attention, ceci projette le résultat vers la dimension originale.</p>
+
+                        <p><strong>#4 - Masque causal :</strong> Ceci crée une matrice triangulaire inférieure de uns. Elle assure que les tokens ne peuvent prêter attention qu'aux tokens précédents, pas aux futurs. C'est ce qui le rend "causal". Chaque position ne peut voir que ce qui est venu avant, crucial pour la génération autorégressive.</p>
+
+                        <p><strong>#5 - Créer Q, K, V :</strong> D'abord, nous déballons les dimensions de notre entrée.</p>
+                        <ul>
+                            <li>B = taille du batch (combien de séquences)</li>
+                            <li>T = longueur de séquence (combien de tokens)</li>
+                            <li>C = dimension d'embedding (768)</li>
+                        </ul>
+
+                        <p><strong>#6 - Calculer les scores d'attention :</strong> Pour chaque position de query, nous calculons combien elle devrait prêter attention à chaque position de key. <code>q @ k.transpose(-2, -1)</code> nous donne une matrice d'attention <code>TxT</code> pour chaque tête dans chaque batch. Puis c'est mis à l'échelle par <code>1/sqrt(64)</code> pour éviter que les valeurs deviennent trop grandes.</p>
+
+                        <p><strong>#7 - Appliquer le masque causal :</strong> Nous appliquons maintenant le masque causal 'bias' que nous avons défini plus tôt. Quand softmax voit <code>-inf</code>, il sort 0, signifiant "ne prête aucune attention à cette position".</p>
+
+                        <p><strong>#8 - Appliquer l'attention aux valeurs :</strong> <code>att @ v</code> donne une moyenne pondérée des vecteurs de valeurs basée sur les probabilités d'attention.</p>
+
+                        <p><strong>#9 - Reshape et projection de sortie :</strong> Transpose les dimensions des têtes et de la séquence, puis fusionne les dimensions pour revenir à <code>[B, T, 768]</code>.</p>
+
+                        <p>Maintenant, regardons la couche MLP.</p>
+
+                        <pre><code class="language-python">class MLP(nn.Module):
+
+    def __init__(self, config):
+        super().__init__()
+        self.c_fc = nn.Linear(config.n_embd, 4 * config.n_embd)
+        self.gelu = nn.GELU(approximate='tanh')
+        self.c_proj = nn.Linear(4 * config.n_embd, config.n_embd)
+
+    def forward(self, x):
+        x = self.c_fc(x)
+        x = self.gelu(x)
+        x = self.c_proj(x)
+        return x</code></pre>
+
+                        <p>Le bloc MLP est étonnamment simple. Il projette les données dans une dimension plus haute ($4 \times$ la taille), applique une non-linéarité (GELU), et les projette vers le bas.</p>
+
+                        <ul>
+                            <li><strong>Première couche linéaire (c_fc)</strong> projette de 768 dimensions à 3072 dimensions (expansion 4x). Cette expansion donne au modèle plus "d'espace de travail" pour traiter l'information.</li>
+                            <li><strong>Activation GELU</strong> est la non-linéarité qui permet au modèle d'apprendre des patterns complexes.</li>
+                            <li><strong>Deuxième couche linéaire (c_proj)</strong> projette vers le bas de 3072 à 768 dimensions. Cette compression force le modèle à ne garder que l'information la plus importante.</li>
+                        </ul>
+
+                        <hr>
+
+                        <h2 id="step5">Étape 5 : Vérification</h2>
+
+                        <p>Pour prouver que notre architecture est correcte, nous pouvons essayer de charger les poids officiels d'OpenAI dans notre classe personnalisée. Si nos couches ne correspondent pas exactement, cela échouera.</p>
+
+                        <p><em>Note : Ce bloc de code est complexe car nous devons mapper les noms HuggingFace à nos noms. Vous pouvez le survoler si vous voulez juste construire le modèle.</em></p>
+
+                        <pre><code class="language-python">@classmethod
+def from_pretrained(cls, model_type):
+    assert model_type in {'gpt2', 'gpt2-medium', 'gpt2-large', 'gpt2-xl'}
+
+    from transformers import GPT2LMHeadModel
+    print(f"Chargement des poids depuis gpt pré-entraîné: {model_type}")
+
+    config_args = {
+        'gpt2': dict(n_layer=12, n_head=12, n_embd=768),         # 124M params
+        'gpt2-medium': dict(n_layer=24, n_head=16, n_embd=1024), # 350M params
+        'gpt2-large': dict(n_layer=36, n_head=20, n_embd=1280),  # 774M params
+        'gpt2-xl': dict(n_layer=48, n_head=25, n_embd=1600),     # 1558M params
+    }[model_type]
+
+    config_args['vocab_size'] = 50257
+    config_args['block_size'] = 1024
+
+    config = GPTConfig(**config_args)
+    model = GPT(config)
+
+    sd = model.state_dict()
+    sd_keys = [k for k in sd.keys() if not k.endswith('.attn.bias')]
+
+    model_hf = GPT2LMHeadModel.from_pretrained(model_type)
+    sd_hf = model_hf.state_dict()
+
+    sd_keys_hf = [k for k in sd_hf.keys()
+                  if not k.endswith('.attn.masked_bias')
+                  and not k.endswith('.attn.bias')]
+
+    transposed = [
+        'attn.c_attn.weight',
+        'attn.c_proj.weight',
+        'mlp.c_fc.weight',
+        'mlp.c_proj.weight'
+    ]
+
+    assert len(sd_keys_hf) == len(sd_keys), \
+        f"clés non correspondantes: {len(sd_keys_hf)} != {len(sd_keys)}"
+
+    for k in sd_keys_hf:
+        if any(k.endswith(w) for w in transposed):
+            assert sd_hf[k].shape[::-1] == sd[k].shape
+            with torch.no_grad():
+                sd[k].copy_(sd_hf[k].t())
+
+        else:
+            assert sd_hf[k].shape == sd[k].shape
+            with torch.no_grad():
+                sd[k].copy_(sd_hf[k])
+
+    return model</code></pre>
+
+                        <p>Vérifions maintenant.</p>
+
+                        <pre><code class="language-python">model = GPT.from_pretrained('gpt2')
+print('Succès !')</code></pre>
+
+                        <p>Si vous exécutez <code>model = GPT.from_pretrained('gpt2')</code> et que ça ne plante pas, félicitations. Vous avez réussi à reverse-engineer GPT-2.</p>
+
+                        <hr>
+
+                        <h2 id="step6">Étape 6 : La Passe Avant</h2>
+
+                        <p>Nous devons définir comment le modèle calcule la perte pendant l'entraînement. Ajoutez cette méthode <code>forward</code> à votre classe <code>GPT</code> :</p>
+
+                        <pre><code class="language-python">def forward(self, idx, targets=None):
+    B, T = idx.size()
+    assert T <= self.config.block_size, \
+        f"Impossible de forward une séquence de longueur {T}, block size est seulement {self.config.block_size}"
+
+    pos = torch.arange(0, T, dtype=torch.long, device=idx.device) #1
+    pos_emb = self.transformer.wpe(pos)
+    tok_emb = self.transformer.wte(idx)
+    x = tok_emb + pos_emb
+
+    for block in self.transformer.h: #2
+        x = block(x)
+
+    x = self.transformer.ln_f(x)
+    logits = self.lm_head(x)
+
+    loss = None
+    if targets is not None:
+        loss = F.cross_entropy(logits.view(-1, logits.size(-1)), targets.view(-1))
+
+    return logits, loss</code></pre>
+
+                        <p><strong>#1</strong> - <code>torch.arange(...)</code> est la version PyTorch de range. Elle crée un tenseur d'indices de position de 0 à T-1. Nous obtenons les embeddings positionnels pour ces positions et les embeddings de tokens pour nos indices d'entrée. Nous les additionnons.</p>
+
+                        <p><strong>#2</strong> - Nous forwardons ensuite les blocs transformer, et le bloc de normalisation final nous donne les logits. Si nous fournissons des séquences cibles, nous calculons la perte d'entraînement avec cross-entropy.</p>
+
+                        <hr>
+
+                        <h2 id="step7">Étape 7 : Générer du Texte</h2>
+
+                        <p>Nous sommes prêts à générer du texte. Chargeons d'abord les poids pré-entraînés depuis HuggingFace.</p>
+
+                        <pre><code class="language-python">num_return_sequences = 5
+max_length = 30
+model = GPT.from_pretrained('gpt2')
+model.eval() #1
+model.to('cuda')
+
+import tiktoken
+enc = tiktoken.get_encoding('gpt2')
+tokens = enc.encode("Hello, I'm a language model,")
+tokens = torch.tensor(tokens, dtype=torch.long)
+tokens = tokens.unsqueeze(0).repeat(num_return_sequences, 1) #2
+x = tokens.to('cuda')
+
+torch.manual_seed(42)
+torch.cuda.manual_seed(42)
+
+while x.size(1) < max_length: #3
+    with torch.no_grad():
+        logits, _ = model(x)
+        logits = logits[:, -1, :]
+
+        probs = F.softmax(logits, dim=-1)
+        topk_probs, topk_indices = torch.topk(probs, 50, dim=-1)
+
+        ix = torch.multinomial(topk_probs, 1) #4
+        xcol = torch.gather(topk_indices, -1, ix)
+        x = torch.cat((x, xcol), dim=1)
+
+for i in range(num_return_sequences): #5
+    tokens = x[i, :max_length].tolist()
+    decoded = enc.decode(tokens)
+    print(">", decoded)</code></pre>
+
+                        <p><strong>#1</strong> - <code>model.eval()</code> désactive le dropout et les mises à jour de batch normalization. Pendant l'inférence, nous n'avons pas besoin de stocker les gradients pour la rétropropagation, économisant de la mémoire.</p>
+
+                        <p><strong>#2</strong> - <code>.unsqueeze(0)</code> ajoute une dimension de batch <code>[1, 8]</code>, puis <code>.repeat(5, 1)</code> le duplique pour créer 5 prompts de départ identiques <code>[5, 8]</code>.</p>
+
+                        <p><strong>#3</strong> - Nous continuons à générer des tokens jusqu'à atteindre <code>max_length</code>.</p>
+
+                        <p><strong>#4</strong> - <strong>Processus d'échantillonnage Top-k :</strong></p>
+                        <ul>
+                            <li><code>torch.multinomial(topk_probs, 1)</code> échantillonne un indice de notre distribution de probabilité top-50.</li>
+                            <li><code>torch.gather(topk_indices, -1, ix)</code> convertit ceci en l'ID de token du vocabulaire réel.</li>
+                        </ul>
+
+                        <p><strong>#5</strong> - Finalement, nous convertissons chaque séquence générée en texte et l'affichons.</p>
+
+                        <div class="image-placeholder">
+                            <img src="../images/gpt2-generation.png" alt="Génération GPT-2">
+                            <p>Sortie du modèle entraîné générant du texte.</p>
+                        </div>
+
+                        <p>Ensuite, utilisons un modèle aléatoire (non entraîné) pour voir ce qui se passe. Remplacez simplement la ligne d'initialisation du modèle par :</p>
+
+                        <pre><code class="language-python"># model = GPT.from_pretrained('gpt2')
+model = GPT(GPTConfig())</code></pre>
+
+                        <p>Cela rejette tous les poids pré-entraînés et commence de zéro avec des paramètres initialisés aléatoirement. Vous obtiendrez du charabia car le modèle n'a pas encore appris l'anglais.</p>
+
+                        <hr>
+
+                        <h2 id="step8">Étape 8 : La Boucle d'Entraînement</h2>
+
+                        <p>Pour voir comment l'apprentissage fonctionne en pratique, nous utiliserons un batch du dataset TinyStories.</p>
+
+                        <pre><code class="language-python">x_batch, y_batch = next(iter(train_loader))
+
+print(f"Taille du batch d'entrée: {x_batch.shape}")
+print(f"Taille du batch cible: {y_batch.shape}")
+
+device = 'cuda' if torch.cuda.is_available() else 'cpu'
+model = model.to(device)
+x_batch = x_batch.to(device)
+y_batch = y_batch.to(device)
+
+model.train()
+logits, loss = model(x_batch, targets=y_batch)
+
+print(f"\nForme des logits de sortie: {logits.shape}")
+print(f"Perte initiale: {loss.item():.4f}")
+print(f"Perte de référence aléatoire: {-torch.log(torch.tensor(1/50257)).item():.4f}")</code></pre>
+
+                        <p>La perte de référence aléatoire est <code>-log(1 / vocab_size)</code>. Pour le vocabulaire de GPT-2 de 50,257 tokens, c'est environ 10.82. Cela représente la perte d'un modèle qui devine de façon uniformément aléatoire.</p>
+
+                        <p><strong>Sortie</strong> :</p>
+                        <pre><code>Taille du batch d'entrée: torch.Size([4, 128])
+Taille du batch cible: torch.Size([4, 128])
+
+Forme des logits de sortie: torch.Size([4, 128, 50257])
+Perte initiale: 10.9674
+Perte de référence aléatoire: 10.8249</code></pre>
+
+                        <p>Comme vous pouvez le voir ici, c'est très proche. Cela valide nos pipelines.</p>
+
+                        <p>Nous utiliserons l'optimiseur <strong>AdamW</strong> et exécuterons une boucle simple sur notre dataset TinyStories.</p>
+
+                        <pre><code class="language-python">optimizer = torch.optim.AdamW(model.parameters(), lr=3e-4)
+
+for i in range(50):
+    for x_batch, y_batch in train_loader:
+        x_batch = x_batch.to(device)
+        y_batch = y_batch.to(device)
+
+        optimizer.zero_grad()
+        logits, loss = model(x_batch, y_batch)
+
+        loss.backward()
+
+        torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+        optimizer.step()
+
+        print(f"étape {i}, perte: {loss.item()}")</code></pre>
+
+                        <p>Les étapes d'entraînement sont :</p>
+                        <ul>
+                            <li><strong><code>optimizer.zero_grad()</code></strong> : Efface les anciens gradients.</li>
+                            <li><strong><code>loss.backward()</code></strong> : Rétropropage l'erreur pour calculer les gradients pour chaque paramètre.</li>
+                            <li><strong><code>torch.nn.utils.clip_grad_norm_</code></strong> : C'est le clipping de gradients. Crucial pour un entraînement stable.</li>
+                            <li><strong><code>optimizer.step()</code></strong> : Met à jour les poids du modèle en utilisant les gradients calculés.</li>
+                        </ul>
+
+                        <p>Cette boucle s'exécute pendant 50 étapes. Chaque étape ajuste légèrement les paramètres pour réduire la perte. Au fil du temps, nous devrions voir la perte diminuer régulièrement.</p>
+
+                        <hr>
+
+                        <h2 id="step9">Étape 9 : Sauvegarder le Modèle (SafeTensors)</h2>
+
+                        <p>Vous pourriez voir des fichiers "safetensors" en parcourant des modèles sur HuggingFace.</p>
+
+                        <p>SafeTensors est un format plus récent pour sauvegarder les poids de modèles qui est la norme actuelle. Vous avez peut-être vu des fichiers <code>.pth</code>, mais le problème avec les fichiers <code>.pth</code> est qu'ils utilisent le format <code>pickle</code> de Python. Pickle peut exécuter du code arbitraire lors du chargement, ce qui en fait un risque de sécurité.</p>
+
+                        <p>SafeTensors évite ces problèmes. Il ne peut pas exécuter de code, et il ne stocke que des données de tenseurs. Il utilise aussi le memory mapping, ce qui signifie qu'il peut charger de très grands modèles beaucoup plus rapidement.</p>
+
+                        <p>Pour utiliser SafeTensors :</p>
+
+                        <pre><code class="language-python">from safetensors.torch import save_file, load_file
+
+# Sauvegarder
+save_file(model.state_dict(), "gpt2_tiny.safetensors")
+
+# Charger
+model.load_state_dict(load_file("gpt2_tiny.safetensors"))</code></pre>
+
+                        <hr>
+
+                        <h2 id="debug">Perte d'Entraînement et Graphiques (Débogage)</h2>
+
+                        <p>Chaque processus d'entraînement est guidé par une fonction objectif, c'est-à-dire la perte d'entraînement. L'objectif est de minimiser cette perte autant que possible jusqu'à ce que l'entraînement converge. Mais comment savoir si l'entraînement est stable, progresse, ou déjà hors piste ? La réponse est de tracer la perte au fil du temps dans ce qu'on appelle un graphique de perte d'entraînement.</p>
+
+                        <div class="image-placeholder">
+                            <img src="../images/loss-curve-healthy.png" alt="Courbe de perte saine">
+                            <p>Voici à quoi ressemble une courbe de perte d'entraînement saine.</p>
+                        </div>
+
+                        <p>Au début, la perte est élevée pendant les premières itérations. À mesure que l'entraînement progresse, la perte diminue régulièrement. Il y a généralement une chute brutale dans les 10-100 premières itérations, où le modèle capte les patterns les plus évidents comme les mots courants et la syntaxe basique. Après cela, la perte diminue plus graduellement alors que le modèle apprend des patterns plus subtils. Finalement, la courbe s'aplatit alors que le modèle approche les limites de ce qu'il peut apprendre des données.</p>
+
+                        <p><strong>Ce que nous ne voulons pas voir dans nos graphiques d'entraînement :</strong></p>
+
+                        <ol>
+                            <li><strong>Déclin lent dans les epochs initiales.</strong> Cela indique que le taux d'apprentissage est très bas et que le modèle n'est pas capable d'apprendre plus vite. Vous gaspillez essentiellement du temps de calcul.</li>
+                            <li><strong>Perte qui augmente :</strong> C'est littéralement l'opposé de ce que nous essayons de faire. Cela peut arriver avec un taux d'apprentissage très élevé où le modèle dépasse les poids optimaux. De toute façon, arrêtez et déboguez.</li>
+                            <li><strong>Pattern en dents de scie :</strong> Un taux d'apprentissage élevé pourrait initialement diminuer la perte très brutalement mais ensuite elle commence à osciller. Le modèle rebondit autour de la solution optimale au lieu de converger vers elle.</li>
+                            <li><strong>Plateau précoce :</strong> Si votre perte s'aplatit trop tôt (comme après seulement 50-100 étapes), soit votre modèle est trop petit pour la tâche, soit vos données sont trop simples, soit vous avez déjà extrait tous les patterns apprenables.</li>
+                        </ol>
+
+                        <hr>
+
+                        <h2 id="conclusion">Conclusion</h2>
+
+                        <p>Et voilà. Si vous exécutez le code de génération à nouveau après l'entraînement sur TinyStories pendant seulement quelques minutes, vous verrez le charabia se transformer en vrais mots.</p>
+
+                        <p>Dans ce chapitre, nous avons construit un workflow GPT-2 minimal de bout en bout. Nous avons chargé un petit dataset d'histoires, montré comment la tokenisation convertit le texte en entiers, créé des fenêtres d'entraînement, implémenté les blocs GPT, et démontré à la fois l'échantillonnage et une petite boucle d'entraînement.</p>
+
+                        <p>Ce n'est peut-être pas du Shakespeare, mais vous avez réussi à construire un réseau de neurones qui a appris à parler anglais à partir de zéro. <strong>Vous avez construit GPT.</strong></p>
+
+                        <hr>
+
+                        <h2 id="references">Références</h2>
+                        <ol>
+                            <li>Andrej Karpathy GPT-2 <a href="https://www.youtube.com/watch?v=l8pRSuU81PU" target="_blank">https://www.youtube.com/watch?v=l8pRSuU81PU</a></li>
+                            <li>LLM from scratch (Sebastian Raschka) <a href="https://github.com/rasbt/LLMs-from-scratch" target="_blank">https://github.com/rasbt/LLMs-from-scratch</a></li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="nav-buttons">
+                    <a href="fine-tuning.html" class="nav-btn prev">Précédent</a>
+                    <a href="../index.html" class="nav-btn next">
+                        <span>Cours terminé</span>
+                        <i data-lucide="check-circle"></i>
+                    </a>
+                </div>
+            </article>
+        </main>
+
+        <aside class="toc"></aside>
+    </div>
+    <script src="../js/app.js"></script>
+    <script>lucide.createIcons();</script>
+</body>
+</html>

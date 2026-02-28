@@ -1,0 +1,510 @@
+/* ========================================
+   Prose Content Styles
+   Styling for educational article content
+   ======================================== */
+
+/* Article Header */
+.article-header {
+  margin-bottom: var(--space-8);
+  padding-bottom: var(--space-6);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.article-title {
+  font-family: var(--font-display);
+  font-size: var(--text-4xl);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  line-height: var(--leading-tight);
+  margin-bottom: var(--space-3);
+}
+
+.article-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.article-meta-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* ========================================
+   Prose Typography
+   ======================================== */
+.prose {
+  color: var(--text-secondary);
+  line-height: var(--leading-relaxed);
+}
+
+.prose > * + * {
+  margin-top: var(--space-6);
+}
+
+/* Headings */
+.prose h1,
+.prose h2,
+.prose h3,
+.prose h4 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+  line-height: var(--leading-tight);
+  scroll-margin-top: var(--space-8);
+}
+
+.prose h1 {
+  font-size: var(--text-3xl);
+  margin-top: var(--space-12);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.prose h2 {
+  font-size: var(--text-2xl);
+  margin-top: var(--space-10);
+}
+
+.prose h3 {
+  font-size: var(--text-xl);
+  margin-top: var(--space-8);
+}
+
+.prose h4 {
+  font-size: var(--text-lg);
+  margin-top: var(--space-6);
+}
+
+/* Paragraphs */
+.prose p {
+  margin-top: var(--space-4);
+}
+
+.prose strong {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.prose em {
+  font-style: italic;
+}
+
+/* Links */
+.prose a {
+  color: var(--accent-500);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: color var(--transition-fast);
+}
+
+.prose a:hover {
+  color: var(--accent-400);
+}
+
+/* Lists */
+.prose ul,
+.prose ol {
+  padding-left: var(--space-6);
+  margin-top: var(--space-4);
+}
+
+.prose ul {
+  list-style-type: disc;
+}
+
+.prose ol {
+  list-style-type: decimal;
+}
+
+.prose li {
+  margin-top: var(--space-2);
+  padding-left: var(--space-2);
+}
+
+.prose li::marker {
+  color: var(--text-muted);
+}
+
+.prose li ul,
+.prose li ol {
+  margin-top: var(--space-2);
+}
+
+/* Blockquotes */
+.prose blockquote {
+  border-left: 4px solid var(--accent-500);
+  padding-left: var(--space-4);
+  margin-left: 0;
+  color: var(--text-muted);
+  font-style: italic;
+  background: var(--bg-elevated);
+  padding: var(--space-4);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+}
+
+.prose blockquote p {
+  margin-top: 0;
+}
+
+/* Horizontal Rules */
+.prose hr {
+  border: none;
+  height: 1px;
+  background: var(--border-default);
+  margin: var(--space-10) 0;
+}
+
+/* ========================================
+   Code Blocks
+   ======================================== */
+.prose code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  background: var(--bg-elevated);
+  padding: 0.2em 0.4em;
+  border-radius: var(--radius-sm);
+  color: var(--accent-400);
+}
+
+.prose pre {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  overflow-x: auto;
+  line-height: 1.7;
+}
+
+.prose pre code {
+  background: transparent;
+  padding: 0;
+  color: var(--text-primary);
+  font-size: inherit;
+}
+
+/* Code Block Header */
+.code-block {
+  position: relative;
+  margin: var(--space-6) 0;
+}
+
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-2) var(--space-4);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-bottom: none;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.code-header + pre {
+  margin-top: 0;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+.copy-btn {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.copy-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--border-default);
+}
+
+.copy-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* ========================================
+   Tables
+   ======================================== */
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: var(--space-6) 0;
+  font-size: var(--text-sm);
+}
+
+.prose thead {
+  background: var(--bg-elevated);
+}
+
+.prose th {
+  font-weight: 600;
+  color: var(--text-primary);
+  text-align: left;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 2px solid var(--border-default);
+}
+
+.prose td {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: top;
+}
+
+.prose tr:hover td {
+  background: var(--bg-hover);
+}
+
+/* ========================================
+   Images & Figures
+   ======================================== */
+.prose img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-lg);
+  margin: var(--space-6) auto;
+}
+
+.prose figure {
+  margin: var(--space-8) 0;
+}
+
+.prose figcaption {
+  text-align: center;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  margin-top: var(--space-3);
+  font-style: italic;
+}
+
+/* Image Placeholder */
+.image-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  min-height: 200px;
+  background: var(--bg-elevated);
+  border: 2px dashed var(--border-default);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  margin: var(--space-6) 0;
+  text-align: center;
+}
+
+.image-placeholder-icon {
+  width: 48px;
+  height: 48px;
+  color: var(--text-muted);
+  opacity: 0.5;
+}
+
+.image-placeholder-text {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  max-width: 300px;
+}
+
+.image-placeholder-caption {
+  font-size: var(--text-xs);
+  color: var(--text-disabled);
+  font-style: italic;
+}
+
+/* ========================================
+   Math (KaTeX-like styling)
+   ======================================== */
+.math-inline {
+  font-family: 'Times New Roman', serif;
+  font-style: italic;
+}
+
+.math-block {
+  display: block;
+  text-align: center;
+  padding: var(--space-4);
+  margin: var(--space-6) 0;
+  background: var(--bg-elevated);
+  border-radius: var(--radius-md);
+  overflow-x: auto;
+  font-family: 'Times New Roman', serif;
+  font-size: var(--text-lg);
+}
+
+/* ========================================
+   Callout Boxes
+   ======================================== */
+.callout {
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  margin: var(--space-6) 0;
+  display: flex;
+  gap: var(--space-3);
+}
+
+.callout-icon {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+}
+
+.callout-content {
+  flex: 1;
+}
+
+.callout-title {
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: var(--space-2);
+}
+
+.callout-info {
+  background: rgba(59, 130, 246, 0.1);
+  border: 1px solid rgba(59, 130, 246, 0.3);
+}
+
+.callout-info .callout-icon {
+  color: var(--info);
+}
+
+.callout-warning {
+  background: rgba(234, 179, 8, 0.1);
+  border: 1px solid rgba(234, 179, 8, 0.3);
+}
+
+.callout-warning .callout-icon {
+  color: var(--warning);
+}
+
+.callout-tip {
+  background: rgba(34, 197, 94, 0.1);
+  border: 1px solid rgba(34, 197, 94, 0.3);
+}
+
+.callout-tip .callout-icon {
+  color: var(--success);
+}
+
+/* ========================================
+   Navigation Footer (Prev/Next)
+   ======================================== */
+.article-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+  margin-top: var(--space-12);
+  padding-top: var(--space-8);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.article-nav-link {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  text-decoration: none;
+  transition: all var(--transition-fast);
+}
+
+.article-nav-link:hover {
+  border-color: var(--accent-500);
+  background: var(--accent-glow);
+  text-decoration: none;
+}
+
+.article-nav-link.next {
+  text-align: right;
+  align-items: flex-end;
+}
+
+.article-nav-label {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.article-nav-title {
+  font-weight: 600;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.article-nav-title svg {
+  width: 16px;
+  height: 16px;
+  color: var(--accent-500);
+}
+
+/* ========================================
+   References & Footnotes
+   ======================================== */
+.references {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.references ol {
+  padding-left: var(--space-6);
+}
+
+.references li {
+  margin-bottom: var(--space-2);
+}
+
+.references a {
+  word-break: break-all;
+}
+
+/* ========================================
+   Responsive Prose
+   ======================================== */
+@media (max-width: 768px) {
+  .article-title {
+    font-size: var(--text-3xl);
+  }
+
+  .prose h1 {
+    font-size: var(--text-2xl);
+  }
+
+  .prose h2 {
+    font-size: var(--text-xl);
+  }
+
+  .prose pre {
+    font-size: var(--text-xs);
+    padding: var(--space-3);
+  }
+
+  .article-nav {
+    grid-template-columns: 1fr;
+  }
+
+  .article-nav-link.next {
+    text-align: left;
+    align-items: flex-start;
+  }
+}
