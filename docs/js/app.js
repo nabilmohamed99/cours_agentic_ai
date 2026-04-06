@@ -1,4 +1,4 @@
-/* ========================================
+﻿/* ========================================
    IA Intuitive - Main JavaScript
    Interactivité du site éducatif
    ======================================== */
@@ -50,6 +50,26 @@
                 { title: "Introduction au Prompting", slug: "prompt-intro", path: "pages/prompt-intro.html" },
                 { title: "Techniques Avancées", slug: "prompt-techniques", path: "pages/prompt-techniques.html" },
             ]
+        },
+        {
+            title: "Claude Code",
+            slug: "claude",
+            children: [
+                { title: "Introduction à Claude Code", slug: "claude-intro", path: "pages/claude/claude.html" },
+                { title: "Module 1 : Installation et Configuration", slug: "project-setup", path: "pages/claude/modules/project-setup.html" },
+                { title: "Module 2 : Utilisation des Commandes Intelligentes", slug: "smart-commands", path: "pages/claude/modules/smart-commands.html" },
+                { title: "Module 3 : Commandes Slash (`/`) Essentielles", slug: "slash-commands", path: "pages/claude/modules/slash-commands.html" },
+                { title: "Module 4 : Personnalisation avec .clauderc", slug: "memory-context", path: "pages/claude/modules/memory-context.html" },
+                { title: "Module 5 : Exécution de Scripts Personnalisés", slug: "hooks", path: "pages/claude/modules/hooks.html" },
+                { title: "Module 6 : Plugins et Outils MCP", slug: "mcp", path: "pages/claude/modules/mcp.html" },
+                { title: "Module 7 : Gestion du Contexte et des Fichiers", slug: "plugins", path: "pages/claude/modules/plugins.html" },
+                { title: "Module 8 : Recherche et Refactoring Global", slug: "workflows", path: "pages/claude/modules/workflows.html" },
+                { title: "Module 9 : Débogage Avancé", slug: "advanced-features", path: "pages/claude/modules/advanced-features.html" },
+                { title: "Module 10 : Sécurité des Données", slug: "skills", path: "pages/claude/modules/skills.html" },
+                { title: "Module 11 : Scripts d'Automatisation (Workflows)", slug: "subagents", path: "pages/claude/modules/subagents.html" },
+                { title: "Outil : Simulateur Interactif", slug: "playground", path: "pages/claude/playground.html" },
+                { title: "Outil : Générateur .clauderc", slug: "config-builder", path: "pages/claude/config-builder.html" }
+            ]
         }
     ];
 
@@ -90,12 +110,17 @@
         isRoot() {
              return !window.location.pathname.includes('/pages/');
         },
-        resolvePath(path) {
-            const isRoot = this.isRoot();
-            if (isRoot) return path;
-            if (path === 'index.html') return '../index.html';
-            if (path.startsWith('pages/')) return path.replace('pages/', '');
-            return '../' + path;
+                resolvePath(path) {
+            if (path.startsWith('http://') || path.startsWith('https://') || path.startsWith('file://')) return path;
+            const currentPath = window.location.pathname;
+            const pagesIndex = currentPath.indexOf('/pages/');
+            let depth = 0;
+            if (pagesIndex !== -1) {
+                const afterPages = currentPath.substring(pagesIndex + 7);
+                depth = (afterPages.match(/\//g) || []).length + 1;
+            }
+            const rootPrefix = depth > 0 ? '../'.repeat(depth) : '';
+            return rootPrefix + path;
         }
     };
 
@@ -328,3 +353,5 @@
     }
 
 })();
+
+

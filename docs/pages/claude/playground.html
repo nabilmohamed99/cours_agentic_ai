@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bac à Sable - Mohamed Nabil</title>
+    <link rel="stylesheet" href="../../css/style.css">
+    <link rel="stylesheet" href="../../css/prose.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>document.addEventListener("DOMContentLoaded", () => lucide.createIcons());</script>
+</head>
+<body>
+    <div class="reader-grid">
+        <aside id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <a href="../index.html" class="logo"><i data-lucide="brain-circuit"></i><span>Mohamed Nabil</span></a>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Cours Agentic AI</div>
+                    <a href="../index.html" class="nav-link"><i data-lucide="home"></i><span>Accueil</span></a>
+                </div>
+                <div class="nav-section">
+                    <div class="nav-section-title">Claude Code</div>
+                    <a href="../claude.html" class="nav-link"><i data-lucide="sparkles"></i><span>Introduction</span></a>
+                    <a href="playground.html" class="nav-link active"><i data-lucide="terminal"></i><span>Bac à Sable</span></a>
+                    <a href="config-builder.html" class="nav-link"><i data-lucide="settings"></i><span>Config Builder</span></a>
+                </div>
+                <div class="nav-section">
+                    <div class="nav-section-title">Les 11 Modules</div>
+                    <a href="modules/slash-commands.html" class="nav-link"><span class="module-num">1</span><span>Commandes Slash</span></a>
+                    <a href="modules/memory-context.html" class="nav-link"><span class="module-num">2</span><span>Mémoire et Contexte</span></a>
+                    <a href="modules/project-setup.html" class="nav-link"><span class="module-num">3</span><span>Configuration Projet</span></a>
+                    <a href="modules/smart-commands.html" class="nav-link"><span class="module-num">4</span><span>Commandes Intelligentes</span></a>
+                    <a href="modules/skills.html" class="nav-link"><span class="module-num">5</span><span>Skills</span></a>
+                    <a href="modules/hooks.html" class="nav-link"><span class="module-num">6</span><span>Hooks</span></a>
+                    <a href="modules/mcp.html" class="nav-link"><span class="module-num">7</span><span>MCP</span></a>
+                    <a href="modules/subagents.html" class="nav-link"><span class="module-num">8</span><span>Sous-agents</span></a>
+                    <a href="modules/advanced-features.html" class="nav-link"><span class="module-num">9</span><span>Fonctions Avancées</span></a>
+                    <a href="modules/workflows.html" class="nav-link"><span class="module-num">10</span><span>Workflows</span></a>
+                    <a href="modules/plugins.html" class="nav-link"><span class="module-num">11</span><span>Plugins</span></a>
+                </div>
+            </nav>
+        </aside>
+
+        <button id="sidebarToggle" class="sidebar-toggle"><i data-lucide="menu"></i></button>
+        <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+        <div class="top-controls">
+            <div class="breadcrumb">
+                <a href="../index.html">Accueil</a>
+                <i data-lucide="chevron-right" class="breadcrumb-separator"></i>
+                <a href="../claude.html">Claude</a>
+                <i data-lucide="chevron-right" class="breadcrumb-separator"></i>
+                <span>Bac à Sable</span>
+            </div>
+        </div>
+
+        <main class="main-content">
+            <div class="content-container">
+                <article class="prose">
+                    <div class="page-badge"><i data-lucide="terminal"></i>Interactif</div>
+                    <h1>Bac à Sable Claude Code</h1>
+                    
+                    <p class="lead">
+                        Entraînez-vous avec les commandes slash dans un environnement simulé. 
+                        Cliquez sur une commande de l'aide mémoire pour l'essayer.
+                    </p>
+
+                    <div class="playground-container">
+                        <div class="terminal-panel">
+                            <div class="panel-header">
+                                <span class="panel-title"><i data-lucide="terminal"></i> Terminal Claude</span>
+                            </div>
+                            <div class="terminal-body" id="terminal">
+                                <div class="welcome-msg">
+Bienvenue dans le Bac à Sable Claude Code !
+Ceci est un simulateur pour vous entraîner.
+Cliquez sur une commande à droite ou tapez /help pour commencer.
+                                </div>
+                                <div class="terminal-input-line">
+                                    <span class="prompt">claude></span>
+                                    <input type="text" class="terminal-input" id="commandInput" placeholder="Tapez une commande..." autofocus>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="cheatsheet-panel">
+                            <div class="panel-header">
+                                <span class="panel-title"><i data-lucide="book-open"></i> Aide Mémoire</span>
+                            </div>
+                            <div class="cheatsheet-content">
+                                <div class="cheat-category">
+                                    <div class="cheat-category-title">Commandes de Base</div>
+                                    <div class="cheat-item" onclick="runCommand('/help')"><span class="cheat-command">/help</span><span class="cheat-desc">Aide</span></div>
+                                    <div class="cheat-item" onclick="runCommand('/context')"><span class="cheat-command">/context</span><span class="cheat-desc">Contexte</span></div>
+                                    <div class="cheat-item" onclick="runCommand('/compact')"><span class="cheat-command">/compact</span><span class="cheat-desc">Compacter</span></div>
+                                    <div class="cheat-item" onclick="runCommand('/clear')"><span class="cheat-command">/clear</span><span class="cheat-desc">Effacer</span></div>
+                                </div>
+                                <div class="cheat-category">
+                                    <div class="cheat-category-title">Git</div>
+                                    <div class="cheat-item" onclick="runCommand('/commit')"><span class="cheat-command">/commit</span><span class="cheat-desc">Commit</span></div>
+                                    <div class="cheat-item" onclick="runCommand('/review')"><span class="cheat-command">/review</span><span class="cheat-desc">Revue</span></div>
+                                    <div class="cheat-item" onclick="runCommand('/pr')"><span class="cheat-command">/pr</span><span class="cheat-desc">Pull Request</span></div>
+                                </div>
+                                <div class="cheat-category">
+                                    <div class="cheat-category-title">Avancé</div>
+                                    <div class="cheat-item" onclick="runCommand('/cost')"><span class="cheat-command">/cost</span><span class="cheat-desc">Coût</span></div>
+                                    <div class="cheat-item" onclick="runCommand('/exit')"><span class="cheat-command">/exit</span><span class="cheat-desc">Quitter</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="playground-actions">
+                        <button class="btn btn-secondary" onclick="clearTerminal()">
+                            <i data-lucide="trash-2"></i>
+                            Effacer
+                        </button>
+                        <a href="../claude.html" class="btn btn-primary">
+                            <i data-lucide="arrow-left"></i>
+                            Retour aux modules
+                        </a>
+                    </div>
+                </article>
+            </div>
+        </main>
+
+        <aside class="toc-sidebar">
+            <div class="toc-title">Sur cette page</div>
+            <nav class="toc-nav">
+                <a href="#terminal">Terminal</a>
+                <a href="#aide-memoire">Aide Mémoire</a>
+            </nav>
+        </aside>
+    </div>
+
+    <script src="../../js/app.js"></script>
+    <script>
+        const terminal = document.getElementById('terminal');
+        const commandInput = document.getElementById('commandInput');
+        
+        const responses = {
+            '/help': `Commandes disponibles :
+  /help        - Affiche cette aide
+  /context     - Affiche le contexte actuel
+  /compact     - Compresse la conversation
+  /clear       - Efface l'écran
+  /commit      - Génère un commit
+  /review      - Revue de code
+  /pr          - Crée une PR
+  /cost        - Affiche le coût
+  /exit        - Quitte Claude`,
+            '/context': `Contexte actuel :
+  - Tokens utilisés : 1,247 / 200,000
+  - Fichiers chargés : 12
+  - Répertoire : /home/user/projet
+  - CLAUDE.md : chargé`,
+            '/compact': `Conversation compactée.
+  Tokens libérés : 850
+  Nouveau total : 397 / 200,000`,
+            '/clear': 'CLEAR',
+            '/commit': `Analyse des changements...
+
+Message généré :
+feat(auth): ajoute l'authentification JWT
+
+- Implémente login/logout
+- Ajoute middleware de protection
+
+Créer le commit ? [Y/n]`,
+            '/review': `Revue de code :
+
+✅ Points positifs :
+  - Bonne structure du code
+
+⚠️ Suggestions :
+  - Extraire la config dans un fichier
+
+Note : 8/10`,
+            '/pr': `Création de la Pull Request...
+
+Titre : feat(auth): ajoute l'authentification JWT
+
+✓ PR créée : #42`,
+            '/cost': `Coût de la session :
+  - Tokens entrée : 1,247
+  - Tokens sortie : 3,892
+  - Coût estimé : $0.023`,
+            '/exit': 'Au revoir ! Fermeture de Claude Code...',
+        };
+        
+        function runCommand(cmd) {
+            commandInput.value = cmd;
+            executeCommand();
+        }
+        
+        function executeCommand() {
+            const cmd = commandInput.value.trim();
+            if (!cmd) return;
+            
+            const inputLine = terminal.querySelector('.terminal-input-line');
+            const cmdLine = document.createElement('div');
+            cmdLine.className = 'terminal-line';
+            cmdLine.innerHTML = `<span class="prompt">claude></span><span class="command">${cmd}</span>`;
+            terminal.insertBefore(cmdLine, inputLine);
+            
+            const response = responses[cmd] || `Commande non reconnue : ${cmd}\nTapez /help pour voir les commandes disponibles.`;
+            
+            if (response === 'CLEAR') {
+                const lines = terminal.querySelectorAll('.terminal-line');
+                lines.forEach(line => line.remove());
+            } else {
+                const outputLine = document.createElement('div');
+                outputLine.className = 'terminal-output';
+                outputLine.textContent = response;
+                terminal.insertBefore(outputLine, inputLine);
+            }
+            
+            commandInput.value = '';
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+        
+        function clearTerminal() {
+            const lines = terminal.querySelectorAll('.terminal-line, .terminal-output');
+            lines.forEach(line => line.remove());
+            commandInput.focus();
+        }
+        
+        commandInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') executeCommand();
+        });
+    </script>
+</body>
+</html>

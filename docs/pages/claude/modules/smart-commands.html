@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="fr" class="theme-dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claude Code - Académie IA Intuitive</title>
+    <link rel="stylesheet" href="../../../css/style.css">
+    <link rel="stylesheet" href="../../../css/prose.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            renderMathInElement(document.body, {
+                delimiters: [
+                    {left: "$$", right: "$$", display: true},
+                    {left: "\\(", right: "\\)", display: false},
+                    {left: "$", right: "$", display: false}
+                ]
+            });
+            setTimeout(() => { if (window.lucide) lucide.createIcons(); }, 100);
+        });
+    </script>
+</head>
+<body>
+    <div class="reader-grid">
+        <aside id="sidebar" class="sidebar"></aside>
+
+        <div class="top-controls"></div>
+
+        <main class="main-content">
+            <div class="content-container">
+                <article class="prose">
+
+                    <div class="module-badge">Module 4 sur 11</div>
+                    <h1>Commandes Intelligentes</h1>
+                    
+                    <p class="lead">
+                        Découvrez les commandes avancées qui automatisent votre workflow Git, 
+                        la revue de code, et bien plus encore.
+                    </p>
+
+                    <h2 id="commandes-git">Commandes Git Intelligentes</h2>
+
+                    <div class="commands-grid">
+                        <div class="command-card">
+                            <code class="command-name">/commit</code>
+                            <p>Génère automatiquement un message de commit descriptif</p>
+                        </div>
+                        <div class="command-card">
+                            <code class="command-name">/review</code>
+                            <p>Analyse les changements et suggère des améliorations</p>
+                        </div>
+                        <div class="command-card">
+                            <code class="command-name">/pr</code>
+                            <p>Crée une pull request avec titre et description</p>
+                        </div>
+                        <div class="command-card">
+                            <code class="command-name">/fix</code>
+                            <p>Corrige automatiquement les problèmes détectés</p>
+                        </div>
+                    </div>
+
+                    <h2 id="demonstration">Démonstration Pratique</h2>
+
+                    <div class="terminal-demo">
+                        <div class="terminal-header">
+                            <span class="terminal-dot red"></span>
+                            <span class="terminal-dot yellow"></span>
+                            <span class="terminal-dot green"></span>
+                            <span class="terminal-title">claude@projet:~$</span>
+                        </div>
+                        <div class="terminal-body">
+                            <div class="terminal-line"><span class="prompt">$</span><span class="command">git status</span></div>
+                            <div class="terminal-output">Modifié : src/components/Login.tsx<br>Nouveau : src/utils/validation.ts</div>
+                            <div class="terminal-line"><span class="prompt">claude></span><span class="command">/commit</span></div>
+                            <div class="terminal-output">
+                                Analyse des changements...<br><br>
+                                Message généré :<br><br>
+                                feat(auth): ajoute la validation du formulaire<br><br>
+                                - Implémente validateEmail() et validatePassword()<br>
+                                - Ajoute les messages d'erreur en français
+                            </div>
+                            <div class="terminal-line"><span class="prompt">claude></span><span class="command">/review</span></div>
+                            <div class="terminal-output">
+                                Revue de code :<br><br>
+                                ✅ Points positifs :<br>
+                                - Bonne séparation des concerns<br><br>
+                                ⚠️ Suggestions :<br>
+                                - Ajouter des tests unitaires
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="info-box tip">
+                        <div class="info-box-header"><i data-lucide="lightbulb"></i><span>Astuce Pro</span></div>
+                        <p>Utilisez /review avant chaque commit pour améliorer la qualité de votre code.</p>
+                    </div>
+
+                    <h2 id="quiz">Testez vos connaissances</h2>
+
+                    <div class="quiz-container">
+                        <div class="quiz-question">Quelle commande génère automatiquement un message de commit ?</div>
+                        <div class="quiz-options">
+                            <button class="quiz-option" data-correct="false">/review</button>
+                            <button class="quiz-option" data-correct="true">/commit</button>
+                            <button class="quiz-option" data-correct="false">/pr</button>
+                            <button class="quiz-option" data-correct="false">/fix</button>
+                        </div>
+                        <div class="quiz-feedback"></div>
+                    </div>
+
+                    <div class="module-navigation">
+                        <a href="project-setup.html" class="btn btn-secondary"><i data-lucide="arrow-left"></i>Module précédent</a>
+                        <a href="skills.html" class="btn btn-primary">Module suivant<i data-lucide="arrow-right"></i></a>
+                    </div>
+                
+                </article>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+    <script src="../../../js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="fr" class="theme-dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claude Code - Académie IA Intuitive</title>
+    <link rel="stylesheet" href="../../../css/style.css">
+    <link rel="stylesheet" href="../../../css/prose.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            renderMathInElement(document.body, {
+                delimiters: [
+                    {left: "$$", right: "$$", display: true},
+                    {left: "\\(", right: "\\)", display: false},
+                    {left: "$", right: "$", display: false}
+                ]
+            });
+            setTimeout(() => { if (window.lucide) lucide.createIcons(); }, 100);
+        });
+    </script>
+</head>
+<body>
+    <div class="reader-grid">
+        <aside id="sidebar" class="sidebar"></aside>
+
+        <div class="top-controls"></div>
+
+        <main class="main-content">
+            <div class="content-container">
+                <article class="prose">
+
+                    <div class="module-badge">Module 6 sur 11</div>
+                    <h1>Hooks</h1>
+                    
+                    <p class="lead">
+                        Les Hooks permettent d'exécuter des actions automatiques en réponse 
+                        à des événements dans Claude Code.
+                    </p>
+
+                    <h2 id="comprendre-hooks">Comprendre les Hooks</h2>
+
+                    <p>
+                        Un Hook est un mécanisme qui déclenche une action automatique lorsqu'un 
+                        événement spécifique se produit. C'est comme des callbacks pour votre workflow.
+                    </p>
+
+                    <div class="info-box">
+                        <div class="info-box-header"><i data-lucide="info"></i><span>Exemples d'utilisation</span></div>
+                        <p>
+                            Exécutez des tests automatiquement après chaque commit, formatez le code 
+                            avant de sauvegarder, ou envoyez une notification quand une tâche est terminée.
+                        </p>
+                    </div>
+
+                    <h2 id="types-hooks">Types de Hooks</h2>
+
+                    <div class="hooks-grid">
+                        <div class="hook-card">
+                            <code class="hook-name">pre-commit</code>
+                            <p>Exécuté avant chaque commit Git</p>
+                        </div>
+                        <div class="hook-card">
+                            <code class="hook-name">post-commit</code>
+                            <p>Exécuté après chaque commit Git</p>
+                        </div>
+                        <div class="hook-card">
+                            <code class="hook-name">pre-save</code>
+                            <p>Exécuté avant de sauvegarder un fichier</p>
+                        </div>
+                        <div class="hook-card">
+                            <code class="hook-name">post-save</code>
+                            <p>Exécuté après sauvegarde d'un fichier</p>
+                        </div>
+                        <div class="hook-card">
+                            <code class="hook-name">on-start</code>
+                            <p>Exécuté au démarrage de Claude Code</p>
+                        </div>
+                        <div class="hook-card">
+                            <code class="hook-name">on-exit</code>
+                            <p>Exécuté à la fermeture de Claude Code</p>
+                        </div>
+                    </div>
+
+                    <h2 id="configuration">Configuration</h2>
+
+                    <pre><code>hooks:
+  pre-commit:
+    - name: "Lint Check"
+      command: "npm run lint"
+      fail_on_error: true
+    
+    - name: "Type Check"
+      command: "npm run type-check"
+      fail_on_error: true
+
+  post-commit:
+    - name: "Run Tests"
+      command: "npm test"
+      async: true</code></pre>
+
+                    <div class="info-box tip">
+                        <div class="info-box-header"><i data-lucide="lightbulb"></i><span>Astuce Pro</span></div>
+                        <p>Utilisez fail_on_error: true pour bloquer l'action si le hook échoue.</p>
+                    </div>
+
+                    <h2 id="quiz">Testez vos connaissances</h2>
+
+                    <div class="quiz-container">
+                        <div class="quiz-question">Quel hook est exécuté avant chaque commit Git ?</div>
+                        <div class="quiz-options">
+                            <button class="quiz-option" data-correct="true">pre-commit</button>
+                            <button class="quiz-option" data-correct="false">post-commit</button>
+                            <button class="quiz-option" data-correct="false">on-start</button>
+                            <button class="quiz-option" data-correct="false">pre-save</button>
+                        </div>
+                        <div class="quiz-feedback"></div>
+                    </div>
+
+                    <div class="module-navigation">
+                        <a href="skills.html" class="btn btn-secondary"><i data-lucide="arrow-left"></i>Module précédent</a>
+                        <a href="mcp.html" class="btn btn-primary">Module suivant<i data-lucide="arrow-right"></i></a>
+                    </div>
+                
+                </article>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+    <script src="../../../js/app.js"></script>
+</body>
+</html>

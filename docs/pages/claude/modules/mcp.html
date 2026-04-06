@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="fr" class="theme-dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claude Code - Académie IA Intuitive</title>
+    <link rel="stylesheet" href="../../../css/style.css">
+    <link rel="stylesheet" href="../../../css/prose.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            renderMathInElement(document.body, {
+                delimiters: [
+                    {left: "$$", right: "$$", display: true},
+                    {left: "\\(", right: "\\)", display: false},
+                    {left: "$", right: "$", display: false}
+                ]
+            });
+            setTimeout(() => { if (window.lucide) lucide.createIcons(); }, 100);
+        });
+    </script>
+</head>
+<body>
+    <div class="reader-grid">
+        <aside id="sidebar" class="sidebar"></aside>
+
+        <div class="top-controls"></div>
+
+        <main class="main-content">
+            <div class="content-container">
+                <article class="prose">
+
+                    <div class="module-badge">Module 7 sur 11</div>
+                    <h1>MCP - Model Context Protocol</h1>
+                    
+                    <p class="lead">
+                        Le Model Context Protocol (MCP) permet à Claude Code de se connecter 
+                        à des outils externes et d'accéder à des données en temps réel.
+                    </p>
+
+                    <h2 id="quest-ce-mcp">Qu'est-ce que MCP ?</h2>
+
+                    <p>
+                        MCP est un protocole ouvert qui standardise la façon dont les applications IA 
+                        se connectent à des sources de données et des outils externes. C'est comme USB 
+                        pour l'intelligence artificielle.
+                    </p>
+
+                    <div class="info-box">
+                        <div class="info-box-header"><i data-lucide="info"></i><span>Pourquoi MCP ?</span></div>
+                        <p>
+                            Avant MCP, chaque intégration nécessitait un connecteur spécifique. 
+                            Avec MCP, un seul protocole suffit pour connecter Claude à des bases de données, 
+                            APIs, systèmes de fichiers.
+                        </p>
+                    </div>
+
+                    <h2 id="serveurs-mcp">Serveurs MCP Disponibles</h2>
+
+                    <div class="mcp-grid">
+                        <div class="mcp-card">
+                            <code class="mcp-name">@anthropic/mcp-server-filesystem</code>
+                            <p>Accès sécurisé au système de fichiers local</p>
+                            <code class="mcp-command">npx @anthropic/mcp-server-filesystem /path</code>
+                        </div>
+                        <div class="mcp-card">
+                            <code class="mcp-name">@anthropic/mcp-server-postgres</code>
+                            <p>Connexion aux bases de données PostgreSQL</p>
+                            <code class="mcp-command">npx @anthropic/mcp-server-postgres DB_URL</code>
+                        </div>
+                        <div class="mcp-card">
+                            <code class="mcp-name">@anthropic/mcp-server-github</code>
+                            <p>Intégration avec l'API GitHub</p>
+                            <code class="mcp-command">npx @anthropic/mcp-server-github TOKEN</code>
+                        </div>
+                        <div class="mcp-card">
+                            <code class="mcp-name">@anthropic/mcp-server-slack</code>
+                            <p>Envoi et réception de messages Slack</p>
+                            <code class="mcp-command">npx @anthropic/mcp-server-slack TOKEN</code>
+                        </div>
+                    </div>
+
+                    <h2 id="configuration">Configuration MCP</h2>
+
+                    <pre><code>{
+  "mcpServers": {
+    "filesystem": {
+      "command": "npx",
+      "args": ["@anthropic/mcp-server-filesystem", "/home/user/projects"]
+    },
+    "postgres": {
+      "command": "npx",
+      "args": ["@anthropic/mcp-server-postgres", "postgresql://localhost/mydb"]
+    },
+    "github": {
+      "command": "npx",
+      "args": ["@anthropic/mcp-server-github"],
+      "env": { "GITHUB_TOKEN": "${GITHUB_TOKEN}" }
+    }
+  }
+}</code></pre>
+
+                    <div class="info-box tip">
+                        <div class="info-box-header"><i data-lucide="lightbulb"></i><span>Astuce Pro</span></div>
+                        <p>Utilisez des variables d'environnement pour les tokens sensibles. Ne jamais committer de credentials !</p>
+                    </div>
+
+                    <h2 id="quiz">Testez vos connaissances</h2>
+
+                    <div class="quiz-container">
+                        <div class="quiz-question">Quel protocole permet de connecter Claude à des outils externes ?</div>
+                        <div class="quiz-options">
+                            <button class="quiz-option" data-correct="false">HTTP</button>
+                            <button class="quiz-option" data-correct="true">MCP</button>
+                            <button class="quiz-option" data-correct="false">WebSocket</button>
+                            <button class="quiz-option" data-correct="false">gRPC</button>
+                        </div>
+                        <div class="quiz-feedback"></div>
+                    </div>
+
+                    <div class="module-navigation">
+                        <a href="hooks.html" class="btn btn-secondary"><i data-lucide="arrow-left"></i>Module précédent</a>
+                        <a href="subagents.html" class="btn btn-primary">Module suivant<i data-lucide="arrow-right"></i></a>
+                    </div>
+                
+                </article>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+    <script src="../../../js/app.js"></script>
+</body>
+</html>

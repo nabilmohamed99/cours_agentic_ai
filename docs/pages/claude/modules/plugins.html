@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fr" class="theme-dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claude Code - Académie IA Intuitive</title>
+    <link rel="stylesheet" href="../../../css/style.css">
+    <link rel="stylesheet" href="../../../css/prose.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            renderMathInElement(document.body, {
+                delimiters: [
+                    {left: "$$", right: "$$", display: true},
+                    {left: "\\(", right: "\\)", display: false},
+                    {left: "$", right: "$", display: false}
+                ]
+            });
+            setTimeout(() => { if (window.lucide) lucide.createIcons(); }, 100);
+        });
+    </script>
+</head>
+<body>
+    <div class="reader-grid">
+        <aside id="sidebar" class="sidebar"></aside>
+
+        <div class="top-controls"></div>
+
+        <main class="main-content">
+            <div class="content-container">
+                <article class="prose">
+
+                    <div class="module-badge">Module 11 sur 11</div>
+                    <h1>Plugins</h1>
+                    
+                    <p class="lead">
+                        Les plugins étendent les capacités de Claude Code. Découvrez comment installer, 
+                        configurer et créer vos propres plugins.
+                    </p>
+
+                    <h2 id="plugins-populaires">Plugins Populaires</h2>
+
+                    <div class="plugins-grid">
+                        <div class="plugin-card">
+                            <code class="plugin-name">@claude/eslint</code>
+                            <p>Intégration ESLint avec auto-fix</p>
+                            <code class="plugin-command">claude plugin add @claude/eslint</code>
+                        </div>
+                        <div class="plugin-card">
+                            <code class="plugin-name">@claude/prettier</code>
+                            <p>Formatage automatique du code</p>
+                            <code class="plugin-command">claude plugin add @claude/prettier</code>
+                        </div>
+                        <div class="plugin-card">
+                            <code class="plugin-name">@claude/jest</code>
+                            <p>Exécution et génération de tests</p>
+                            <code class="plugin-command">claude plugin add @claude/jest</code>
+                        </div>
+                        <div class="plugin-card">
+                            <code class="plugin-name">@claude/docker</code>
+                            <p>Gestion des conteneurs Docker</p>
+                            <code class="plugin-command">claude plugin add @claude/docker</code>
+                        </div>
+                    </div>
+
+                    <h2 id="gestion-plugins">Gestion des Plugins</h2>
+
+                    <div class="terminal-demo">
+                        <div class="terminal-header">
+                            <span class="terminal-dot red"></span>
+                            <span class="terminal-dot yellow"></span>
+                            <span class="terminal-dot green"></span>
+                            <span class="terminal-title">claude@projet:~$</span>
+                        </div>
+                        <div class="terminal-body">
+                            <div class="terminal-line"><span class="prompt">$</span><span class="command">claude plugin list</span></div>
+                            <div class="terminal-output">
+                                Plugins installés :<br>
+                                - @claude/eslint v1.2.0<br>
+                                - @claude/prettier v2.0.1
+                            </div>
+                            <div class="terminal-line"><span class="prompt">$</span><span class="command">claude plugin add @claude/docker</span></div>
+                            <div class="terminal-output">
+                                Installation...<br>
+                                ✓ Plugin installé avec succès
+                            </div>
+                        </div>
+                    </div>
+
+                    <h2 id="creer-plugin">Créer un Plugin</h2>
+
+                    <pre><code>module.exports = {
+  name: 'mon-plugin',
+  version: '1.0.0',
+  
+  commands: {
+    'hello': async (claude, args) => {
+      claude.say(`Bonjour ${args[0] || 'monde'} !`);
+    }
+  },
+  
+  hooks: {
+    'on-start': async (claude) => {
+      console.log('Plugin chargé !');
+    }
+  }
+};</code></pre>
+
+                    <div class="info-box tip">
+                        <div class="info-box-header"><i data-lucide="lightbulb"></i><span>Astuce Pro</span></div>
+                        <p>Publiez vos plugins sur npm avec le tag claude-plugin pour les rendre découvrables.</p>
+                    </div>
+
+                    <div class="completion-box">
+                        <div class="completion-icon"><i data-lucide="trophy"></i></div>
+                        <h2>Félicitations !</h2>
+                        <p>Vous avez terminé tous les 11 modules de la formation Claude Code.</p>
+                    </div>
+
+                    <h2 id="quiz">Testez vos connaissances</h2>
+
+                    <div class="quiz-container">
+                        <div class="quiz-question">Quelle commande installe un plugin ?</div>
+                        <div class="quiz-options">
+                            <button class="quiz-option" data-correct="false">claude install</button>
+                            <button class="quiz-option" data-correct="true">claude plugin add</button>
+                            <button class="quiz-option" data-correct="false">claude add</button>
+                            <button class="quiz-option" data-correct="false">npm install</button>
+                        </div>
+                        <div class="quiz-feedback"></div>
+                    </div>
+
+                    <div class="module-navigation">
+                        <a href="workflows.html" class="btn btn-secondary"><i data-lucide="arrow-left"></i>Module précédent</a>
+                        <a href="../../claude.html" class="btn btn-primary">Retour à l'accueil<i data-lucide="home"></i></a>
+                    </div>
+                
+                </article>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+    <script src="../../../js/app.js"></script>
+</body>
+</html>

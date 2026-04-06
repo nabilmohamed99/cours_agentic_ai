@@ -719,3 +719,70 @@ button {
 .text-center { text-align: center; }
 .text-muted { color: var(--text-muted); }
 .text-accent { color: var(--accent-500); }
+/* ========================================
+   Interactive Tools (Terminal & Builder)
+   ======================================== */
+.playground-container { display:flex; flex-direction:column; background:var(--bg-layer-2); border:1px solid var(--border-color); border-radius:8px; overflow:hidden; min-height:500px; box-shadow:0 4px 12px rgba(0,0,0,0.1); }
+.playground-header { background:var(--bg-layer-3); padding:1rem; border-bottom:1px solid var(--border-color); display:flex; align-items:center; gap:0.75rem; font-weight:600; color:var(--text-primary); }
+.playground-header i { color:var(--accent-primary); width:20px; height:20px; }
+
+.terminal-panel { flex:1; padding:1.5rem; background:#0f172a; color:#e2e8f0; font-family:'Fira Code', 'Consolas', monospace; overflow-y:auto; line-height:1.6; font-size:0.9rem; }
+.terminal-line { margin-bottom:0.5rem; display:flex; gap:0.5rem; word-break:break-all; }
+.terminal-line .prompt { color:#10b981; font-weight:bold; }
+.terminal-line .command { color:#e2e8f0; }
+.terminal-output { color:#94a3b8; margin-bottom:1rem; white-space:pre-wrap; }
+
+.terminal-input-line { display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center; }
+.terminal-input-line .prompt { color:#10b981; font-weight:bold; }
+.terminal-input-line input { flex:1; background:transparent; border:none; color:#e2e8f0; font-family:inherit; font-size:inherit; outline:none; min-width:200px; caret-color:#e2e8f0; }
+
+.builder-container { display:grid; grid-template-columns:1fr; gap:1.5rem; margin-top:2rem; }
+@media (min-width: 768px) { .builder-container { grid-template-columns:1fr 1fr; } }
+.builder-form { display:flex; flex-direction:column; gap:1rem; background:var(--bg-layer-2); padding:1.5rem; border-radius:8px; border:1px solid var(--border-color); }
+.builder-output { background:var(--bg-layer-3); padding:1.5rem; border-radius:8px; border:1px solid var(--border-color); font-family:monospace; white-space:pre-wrap; color:var(--text-secondary); font-size:0.9rem; overflow-x:auto; position:relative; }
+
+.form-group { display:flex; flex-direction:column; gap:0.5rem; }
+.form-group label { font-weight:600; font-size:0.9rem; color:var(--text-primary); }
+.form-group input[type="text"], .form-group textarea, .form-group select { background:var(--bg-layer-1); border:1px solid var(--border-color); color:var(--text-primary); padding:0.75rem; border-radius:6px; font-family:inherit; transition:border-color 0.2s; }
+.form-group input:focus, .form-group textarea:focus, .form-group select:focus { border-color:var(--accent-primary); outline:none; }
+.form-group textarea { min-height:100px; resize:vertical; }
+
+.checkbox-group { display:flex; align-items:center; gap:0.75rem; }
+.checkbox-group input { width:16px; height:16px; cursor:pointer; }
+.checkbox-group label { cursor:pointer; }
+
+.builder-tabs { display:flex; border-bottom:1px solid var(--border-color); margin-bottom:1.5rem; background:var(--bg-layer-2); padding:0.5rem 0.5rem 0; border-radius:8px 8px 0 0; }
+.tab-btn { background:transparent; border:none; padding:1rem 1.5rem; color:var(--text-secondary); cursor:pointer; font-weight:600; transition:all 0.2s; border-bottom:2px solid transparent; }
+.tab-btn:hover { color:var(--text-primary); }
+.tab-btn.active { color:var(--accent-primary); border-bottom-color:var(--accent-primary); }
+
+.tab-content { display:none; }
+.tab-content.active { display:block; }
+
+.copy-btn { position:absolute; top:1rem; right:1rem; background:var(--bg-layer-2); border:1px solid var(--border-color); color:var(--text-primary); padding:0.5rem; border-radius:6px; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+.copy-btn:hover { background:var(--bg-hover); color:var(--accent-primary); }
+.primary-btn {
+    background: var(--accent-primary);
+    color: white;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    margin-top: 1rem;
+    width: 100%;
+}
+.primary-btn:hover { background: var(--accent-hover); }
+.sec-btn {
+    background: var(--bg-layer-2);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    padding: 0.75rem 1.5rem;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    margin-top: 1rem;
+}
+.sec-btn:hover { background: var(--bg-hover); }

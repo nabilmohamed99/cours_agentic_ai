@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="fr" class="theme-dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claude Code - Académie IA Intuitive</title>
+    <link rel="stylesheet" href="../../../css/style.css">
+    <link rel="stylesheet" href="../../../css/prose.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            renderMathInElement(document.body, {
+                delimiters: [
+                    {left: "$$", right: "$$", display: true},
+                    {left: "\\(", right: "\\)", display: false},
+                    {left: "$", right: "$", display: false}
+                ]
+            });
+            setTimeout(() => { if (window.lucide) lucide.createIcons(); }, 100);
+        });
+    </script>
+</head>
+<body>
+    <div class="reader-grid">
+        <aside id="sidebar" class="sidebar"></aside>
+
+        <div class="top-controls"></div>
+
+        <main class="main-content">
+            <div class="content-container">
+                <article class="prose">
+
+                    <div class="module-badge">Module 3 sur 11</div>
+                    <h1>Configuration Projet</h1>
+                    
+                    <p class="lead">
+                        Apprenez à configurer Claude Code pour votre projet avec CLAUDE.md, 
+                        les variables d'environnement et les préférences personnalisées.
+                    </p>
+
+                    <h2 id="guide-configuration">Guide de Configuration</h2>
+
+                    <p>Suivez ces étapes pour configurer optimalement Claude Code :</p>
+
+                    <div class="steps">
+                        <div class="step">
+                            <div class="step-number">1</div>
+                            <div class="step-content">
+                                <h3>Créer le fichier CLAUDE.md</h3>
+                                <p>À la racine de votre projet, créez un fichier nommé CLAUDE.md</p>
+                                <pre><code>touch CLAUDE.md</code></pre>
+                            </div>
+                        </div>
+                        <div class="step">
+                            <div class="step-number">2</div>
+                            <div class="step-content">
+                                <h3>Définir la stack technique</h3>
+                                <p>Listez les technologies utilisées dans votre projet</p>
+                                <pre><code>## Stack Technique
+- Frontend: React 18 + TypeScript + Vite
+- Backend: Node.js + Express
+- Base de données: PostgreSQL
+- Styling: Tailwind CSS</code></pre>
+                            </div>
+                        </div>
+                        <div class="step">
+                            <div class="step-number">3</div>
+                            <div class="step-content">
+                                <h3>Ajouter les conventions</h3>
+                                <p>Définissez les règles que Claude doit suivre</p>
+                                <pre><code>## Conventions
+- Utiliser TypeScript strict mode
+- Préfixer les interfaces avec 'I'
+- Maximum 100 lignes par fichier</code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h2 id="exemple-complet">Exemple Complet</h2>
+
+                    <pre><code># Mon Projet SaaS
+
+## Description
+Application de gestion de tâches pour équipes
+
+## Stack Technique
+- Next.js 14 (App Router)
+- Prisma ORM
+- PostgreSQL sur Supabase
+- Authentication: NextAuth.js
+
+## Architecture
+- /app - Routes et pages
+- /components - Composants React
+- /lib - Utilitaires
+
+## Conventions
+- Composants en PascalCase
+- Hooks préfixés par 'use'
+- API routes en kebab-case</code></pre>
+
+                    <div class="info-box tip">
+                        <div class="info-box-header"><i data-lucide="lightbulb"></i><span>Conseil Pro</span></div>
+                        <p>Commencez simple avec CLAUDE.md et enrichissez-le au fur et à mesure.</p>
+                    </div>
+
+                    <h2 id="quiz">Testez vos connaissances</h2>
+
+                    <div class="quiz-container">
+                        <div class="quiz-question">Où doit être placé le fichier CLAUDE.md ?</div>
+                        <div class="quiz-options">
+                            <button class="quiz-option" data-correct="false">Dans /docs/</button>
+                            <button class="quiz-option" data-correct="true">À la racine du projet</button>
+                            <button class="quiz-option" data-correct="false">Dans /src/</button>
+                            <button class="quiz-option" data-correct="false">Dans le home</button>
+                        </div>
+                        <div class="quiz-feedback"></div>
+                    </div>
+
+                    <div class="module-navigation">
+                        <a href="memory-context.html" class="btn btn-secondary"><i data-lucide="arrow-left"></i>Module précédent</a>
+                        <a href="smart-commands.html" class="btn btn-primary">Module suivant<i data-lucide="arrow-right"></i></a>
+                    </div>
+                
+                </article>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+    <script src="../../../js/app.js"></script>
+</body>
+</html>

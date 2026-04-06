@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claude Code - Mohamed Nabil</title>
+    <meta name="description" content="Maîtrisez Claude Code - Cours complet en français">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/prose.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            renderMathInElement(document.body, {
+                delimiters: [
+                    {left: "$$", right: "$$", display: true},
+                    {left: "\\(", right: "\\)", display: false},
+                    {left: "$", right: "$", display: false}
+                ]
+            });
+            lucide.createIcons();
+        });
+    </script>
+</head>
+<body>
+    <header>
+        <h1>Bienvenue sur Claude Code</h1>
+        <nav>
+            <ul>
+                <li><a href="https://claude.nagdy.me/learn/slash-commands">Slash Commands</a></li>
+                <li><a href="https://claude.nagdy.me/learn/memory">Memory & CLAUDE</a></li>
+                <li><a href="https://claude.nagdy.me/learn/project-setup">Project Setup</a></li>
+                <li><a href="https://claude.nagdy.me/learn/commands">Commands Deep Dive</a></li>
+                <li><a href="https://claude.nagdy.me/learn/skills">Skills</a></li>
+                <li><a href="https://claude.nagdy.me/learn/hooks">Hooks</a></li>
+                <li><a href="https://claude.nagdy.me/learn/mcp">MCP Servers</a></li>
+                <li><a href="https://claude.nagdy.me/learn/subagents">Subagents</a></li>
+                <li><a href="https://claude.nagdy.me/learn/advanced-features">Advanced Features</a></li>
+                <li><a href="https://claude.nagdy.me/learn/workflows">Workflows</a></li>
+                <li><a href="https://claude.nagdy.me/learn/plugins">Plugins</a></li>
+            </ul>
+        </nav>
+    </header>
+    <div class="reader-grid">
+        <!-- Sidebar Navigation -->
+        <aside id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <a href="index.html" class="logo">
+                    <i data-lucide="brain-circuit"></i>
+                    <span>Mohamed Nabil</span>
+                </a>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Cours Agentic AI</div>
+                    <a href="index.html" class="nav-link">
+                        <i data-lucide="home"></i>
+                        <span>Accueil</span>
+                    </a>
+                </div>
+                <div class="nav-section">
+                    <div class="nav-section-title">Claude Code</div>
+                    <a href="claude.html" class="nav-link active">
+                        <i data-lucide="sparkles"></i>
+                        <span>Introduction</span>
+                    </a>
+                    <a href="claude/playground.html" class="nav-link">
+                        <i data-lucide="terminal"></i>
+                        <span>Bac à Sable</span>
+                    </a>
+                    <a href="claude/config-builder.html" class="nav-link">
+                        <i data-lucide="settings"></i>
+                        <span>Config Builder</span>
+                    </a>
+                </div>
+                <div class="nav-section">
+                    <div class="nav-section-title">Les 11 Modules</div>
+                    <a href="claude/modules/slash-commands.html" class="nav-link">
+                        <span class="module-num">1</span>
+                        <span>Commandes Slash</span>
+                    </a>
+                    <a href="claude/modules/memory-context.html" class="nav-link">
+                        <span class="module-num">2</span>
+                        <span>Mémoire et Contexte</span>
+                    </a>
+                    <a href="claude/modules/project-setup.html" class="nav-link">
+                        <span class="module-num">3</span>
+                        <span>Configuration Projet</span>
+                    </a>
+                    <a href="claude/modules/smart-commands.html" class="nav-link">
+                        <span class="module-num">4</span>
+                        <span>Commandes Intelligentes</span>
+                    </a>
+                    <a href="claude/modules/skills.html" class="nav-link">
+                        <span class="module-num">5</span>
+                        <span>Skills</span>
+                    </a>
+                    <a href="claude/modules/hooks.html" class="nav-link">
+                        <span class="module-num">6</span>
+                        <span>Hooks</span>
+                    </a>
+                    <a href="claude/modules/mcp.html" class="nav-link">
+                        <span class="module-num">7</span>
+                        <span>MCP</span>
+                    </a>
+                    <a href="claude/modules/subagents.html" class="nav-link">
+                        <span class="module-num">8</span>
+                        <span>Sous-agents</span>
+                    </a>
+                    <a href="claude/modules/advanced-features.html" class="nav-link">
+                        <span class="module-num">9</span>
+                        <span>Fonctions Avancées</span>
+                    </a>
+                    <a href="claude/modules/workflows.html" class="nav-link">
+                        <span class="module-num">10</span>
+                        <span>Workflows</span>
+                    </a>
+                    <a href="claude/modules/plugins.html" class="nav-link">
+                        <span class="module-num">11</span>
+                        <span>Plugins</span>
+                    </a>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Mobile Sidebar Toggle -->
+        <button id="sidebarToggle" class="sidebar-toggle">Toggle Sidebar</button>
+
+        <!-- Overlay for mobile -->
+        <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+        <!-- Top Controls -->
+        <div class="top-controls">
+            <div class="breadcrumb">
+                <a href="index.html">Accueil</a>
+                <i data-lucide="chevron-right" class="breadcrumb-separator"></i>
+                <span>Claude Code</span>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="content-container">
+                <article class="prose">
+                    <h1>Claude Code</h1>
+
+                    <p class="lead">
+                        <strong>Claude Code</strong> est un assistant de codage AI créé par Anthropic
+                        qui révolutionne la façon dont les développeurs écrivent, refactorisent et
+                        maintiennent leur code. Apprenez à maîtriser cet outil puissant pour
+                        multiplier votre productivité.
+                    </p>
+
+                    <div class="hero-actions">
+                        <a href="claude/modules/slash-commands.html" class="btn btn-primary">
+                            <i data-lucide="play"></i>
+                            Commencer les modules
+                        </a>
+                        <a href="claude/playground.html" class="btn btn-secondary">
+                            <i data-lucide="terminal"></i>
+                            Bac à Sable
+                        </a>
+                        <a href="claude/config-builder.html" class="btn btn-secondary">
+                            <i data-lucide="settings"></i>
+                            Config Builder
+                        </a>
+                    </div>
+
+                    <hr>
+
+                    <h2 id="pourquoi-claude">Pourquoi Claude Code ?</h2>
+
+                    <p>
+                        Imaginez pouvoir décrire une fonctionnalité complexe en français et voir
+                        le code se générer instantanément. Ou demander à un assistant de comprendre
+                        une base de code de 100 000 lignes et de la refactoriser en quelques minutes.
+                        C'est exactement ce que permet Claude Code.
+                    </p>
+
+                    <div class="image-placeholder">
+                        <div class="terminal-demo">
+                            <div class="terminal-header">
+                                <span class="terminal-dot red"></span>
+                                <span class="terminal-dot yellow"></span>
+                                <span class="terminal-dot green"></span>
+                                <span class="terminal-title">claude@projet:~$</span>
+                            </div>
+                            <div class="terminal-body">
+                                <div class="terminal-line">
+                                    <span class="prompt">$</span>
+                                    <span class="command">claude</span>
+                                </div>
+                                <div class="terminal-output">
+                                    Démarrage de Claude Code...<br>
+                                    Connecté à Claude 3.5 Sonnet
+                                </div>
+                                <div class="terminal-line">
+                                    <span class="prompt">claude></span>
+                                    <span class="command">Crée une API REST pour gérer des utilisateurs</span>
+                                </div>
+                                <div class="terminal-output">
+                                    Je vais créer une API REST complète avec :<br>
+                                    ✓ Routes CRUD (GET, POST, PUT, DELETE)<br>
+                                    ✓ Validation avec Zod<br>
+                                    ✓ Authentification JWT<br>
+                                    ✓ Tests unitaires<br><br>
+                                    Fichiers créés :<br>
+                                    - src/routes/users.ts<br>
+                                    - src/controllers/users.ts<br>
+                                    - src/models/user.ts<br>
+                                    - src/tests/users.test.ts
+                                </div>
+                            </div>
+                        </div>
+                        <p class="caption">Claude Code en action - Génération d'une API complète</p>
+                    </div>
+
+                    <h2 id="ce-que-vous-apprendrez">Ce que vous apprendrez</h2>
+
+                    <p>Ce cours complet de 11 modules couvre tous les aspects de Claude Code :</p>
+
+                    <div class="modules-grid">
+                        <a href="claude/modules/slash-commands.html" class="module-card">
+                            <div class="module-header-card">
+                                <span class="module-number">01</span>
+                                <i data-lucide="slash"></i>
+                            </div>
+                            <h3>Commandes Slash</h3>
+                            <p>Maîtrisez les commandes essentielles pour contrôler Claude</p>
+                        </a>
+
+                        <a href="claude/modules/memory-context.html" class="module-card">
+                            <div class="module-header-card">
+                                <span class="module-number">02</span>
+                                <i data-lucide="database"></i>
+                            </div>
+                            <h3>Mémoire et Contexte</h3>
+                            <p>Comprenez la fenêtre de contexte et optimisez son usage</p>
+                        </a>
+
+                        <a href="claude/modules/project-setup.html" class="module-card">
+                            <div class="module-header-card">
+                                <span class="module-number">03</span>
+                                <i data-lucide="folder-cog"></i>
+                            </div>
+                            <h3>Configuration Projet</h3>
+                            <p>Créez votre CLAUDE.md et configurez les préférences</p>
+                        </a>
+
+                        <a href="claude/modules/smart-commands.html" class="module-card">
+                            <div class="module-header-card">
+                                <span class="module-number">04</span>
+                                <i data-lucide="git-branch"></i>
+                            </div>
+                            <h3>Commandes Intelligentes</h3>
+                            <p>Automatisez Git avec /commit, /review, /pr</p>
+                        </a>
+
+                        <a href="claude/modules/skills.html" class="module-card">
+                            <div class="module-header-card">
+                                <span class="module-number">05</span>
+                                <i data-lucide="zap"></i>
+                            </div>
+                            <h3>Skills</h3>
+                            <p>Créez des capacités réutilisables personnalisées</p>
+                        </a>
+
+                        <a href="claude/modules/hooks.html" class="module-card">
+                            <div class="module-header-card">
+                                <span class="module-number">06</span>
+                                <i data-lucide="link"></i>
+                            </div>
+                            <h3>Hooks</h3>
+                            <p>Automatisez des actions sur les événements</p>
+                        </a>
+
+                        <a href="claude/modules/mcp.html" class="module-card">
+                            <div class="module-header-card">
+                                <span class="module-number">07</span>
+                                <i data-lucide="plug"></i>
+                            </div>
+                            <h3>MCP</h3>
+                            <p>Connectez Claude à des outils externes</p>
+                        </a>
+
+                        <a href="claude/modules/subagents.html" class="module-card">
+                            <div class="module-header-card">
+                                <span class="module-number">08</span>
+                                <i data-lucide="users"></i>
+                            </div>
+                            <h3>Sous-agents</h3>
+                            <p>Déléguez des tâches à des agents spécialisés</p>
+                        </a>
+
+                        <a href="claude/modules/advanced-features.html" class="module-card">
+                            <div class="module-header-card">
+                                <span class="module-number">09</span>
+                                <i data-lucide="sparkles"></i>
+                            </div>
+                            <h3>Fonctions Avancées</h3>
+                            <p>Mode plan, édition multi-fichiers, IDE integration</p>
+                        </a>
+
+                        <a href="claude/modules/workflows.html" class="module-card">
+                            <div class="module-header-card">
+                                <span class="module-number">10</span>
+                                <i data-lucide="workflow"></i>
+                            </div>
+                            <h3>Workflows</h3>
+                            <p>Automatisez des séquences de tâches complexes</p>
+                        </a>
+
+                        <a href="claude/modules/plugins.html" class="module-card">
+                            <div class="module-header-card">
+                                <span class="module-number">11</span>
+                                <i data-lucide="puzzle"></i>
+                            </div>
+                            <h3>Plugins</h3>
+                            <p>Étendez Claude avec des plugins communautaires</p>
+                        </a>
+                    </div>
+
+                    <hr>
+
+                    <h2 id="outils-interactifs">Outils Interactifs</h2>
+
+                    <p>En plus des modules, mettez en pratique avec nos outils interactifs :</p>
+
+                    <div class="tools-grid">
+                        <a href="claude/playground.html" class="tool-card">
+                            <div class="tool-icon">
+                                <i data-lucide="terminal"></i>
+                            </div>
+                            <h3>Bac à Sable</h3>
+                            <p>Entraînez-vous avec les commandes slash dans un terminal simulé</p>
+                        </a>
+
+                        <a href="claude/config-builder.html" class="tool-card">
+                            <div class="tool-icon">
+                                <i data-lucide="settings"></i>
+                            </div>
+                            <h3>Config Builder</h3>
+                            <p>Générez facilement votre CLAUDE.md et claude.config.json</p>
+                        </a>
+                    </div>
+
+                    <hr>
+
+                    <h2 id="commencer">Prêt à commencer ?</h2>
+
+                    <p>
+                        Que vous soyez débutant ou développeur expérimenté, ce cours vous guidera
+                        pas à pas dans la maîtrise de Claude Code. Chaque module comprend :
+                    </p>
+
+                    <ul>
+                        <li>Des explications claires et concises</li>
+                        <li>Des exemples pratiques et concrets</li>
+                        <li>Un quiz pour tester vos connaissances</li>
+                        <li>Un bac à sable pour expérimenter</li>
+                    </ul>
+
+                    <div class="cta-section">
+                        <a href="claude/modules/slash-commands.html" class="btn btn-primary btn-large">
+                            <i data-lucide="play"></i>
+                            Démarrer le Module 1
+                        </a>
+                    </div>
+                </article>
+            </div>
+        </main>
+
+        <!-- Table of Contents -->
+        <aside class="toc-sidebar">
+            <div class="toc-title">Sur cette page</div>
+            <nav class="toc-nav">
+                <a href="#pourquoi-claude">Pourquoi Claude Code ?</a>
+                <a href="#ce-que-vous-apprendrez">Ce que vous apprendrez</a>
+                <a href="#outils-interactifs">Outils Interactifs</a>
+                <a href="#commencer">Prêt à commencer ?</a>
+            </nav>
+        </aside>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

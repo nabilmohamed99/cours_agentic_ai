@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr" class="theme-dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claude Code - Académie IA Intuitive</title>
+    <link rel="stylesheet" href="../../../css/style.css">
+    <link rel="stylesheet" href="../../../css/prose.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            renderMathInElement(document.body, {
+                delimiters: [
+                    {left: "$$", right: "$$", display: true},
+                    {left: "\\(", right: "\\)", display: false},
+                    {left: "$", right: "$", display: false}
+                ]
+            });
+            setTimeout(() => { if (window.lucide) lucide.createIcons(); }, 100);
+        });
+    </script>
+</head>
+<body>
+    <div class="reader-grid">
+        <aside id="sidebar" class="sidebar"></aside>
+
+        <div class="top-controls"></div>
+
+        <main class="main-content">
+            <div class="content-container">
+                <article class="prose">
+
+                    <div class="module-badge">Module 5 sur 11</div>
+                    <h1>Skills</h1>
+                    
+                    <p class="lead">
+                        Les Skills sont des capacités réutilisables que vous pouvez créer 
+                        pour étendre les fonctionnalités de Claude Code.
+                    </p>
+
+                    <h2 id="quest-ce-skill">Qu'est-ce qu'un Skill ?</h2>
+
+                    <p>
+                        Un Skill est un module d'instructions que Claude peut invoquer pour 
+                        effectuer une tâche spécifique. C'est comme créer vos propres commandes personnalisées.
+                    </p>
+
+                    <div class="info-box">
+                        <div class="info-box-header"><i data-lucide="info"></i><span>Pourquoi utiliser les Skills ?</span></div>
+                        <p>
+                            Les Skills permettent d'encapsuler des workflows complexes, de standardiser 
+                            les pratiques au sein de votre équipe, et de réutiliser facilement des patterns.
+                        </p>
+                    </div>
+
+                    <h2 id="skills-integres">Skills Intégrés</h2>
+
+                    <div class="skills-grid">
+                        <div class="skill-card">
+                            <div class="skill-icon"><i data-lucide="code-2"></i></div>
+                            <h3>Refactor Code</h3>
+                            <p>Analyse et refactorise automatiquement le code</p>
+                            <code>/skill refactor src/components/UserList.tsx</code>
+                        </div>
+                        <div class="skill-card">
+                            <div class="skill-icon"><i data-lucide="file-plus"></i></div>
+                            <h3>Generate Tests</h3>
+                            <p>Génère automatiquement des tests unitaires</p>
+                            <code>/skill test src/utils/calculator.ts</code>
+                        </div>
+                        <div class="skill-card">
+                            <div class="skill-icon"><i data-lucide="book-open"></i></div>
+                            <h3>Document Code</h3>
+                            <p>Génère la documentation JSDoc/TSDoc</p>
+                            <code>/skill document src/api/users.ts</code>
+                        </div>
+                    </div>
+
+                    <h2 id="creer-skill">Créer un Skill Personnalisé</h2>
+
+                    <pre><code>---
+name: "Create API Endpoint"
+description: "Crée un endpoint API REST complet"
+---
+
+# Create API Endpoint
+
+Quand l'utilisateur demande de créer un endpoint API :
+
+1. Créer le fichier de route dans /src/routes/
+2. Ajouter la validation avec Zod
+3. Créer les types TypeScript
+4. Ajouter les tests
+5. Mettre à jour la documentation</code></pre>
+
+                    <div class="info-box tip">
+                        <div class="info-box-header"><i data-lucide="lightbulb"></i><span>Astuce Pro</span></div>
+                        <p>Stockez vos skills dans .claude/skills/ pour les partager avec votre équipe.</p>
+                    </div>
+
+                    <h2 id="quiz">Testez vos connaissances</h2>
+
+                    <div class="quiz-container">
+                        <div class="quiz-question">Où doivent être stockés les skills personnalisés ?</div>
+                        <div class="quiz-options">
+                            <button class="quiz-option" data-correct="false">/skills/</button>
+                            <button class="quiz-option" data-correct="true">.claude/skills/</button>
+                            <button class="quiz-option" data-correct="false">/src/skills/</button>
+                            <button class="quiz-option" data-correct="false">/docs/skills/</button>
+                        </div>
+                        <div class="quiz-feedback"></div>
+                    </div>
+
+                    <div class="module-navigation">
+                        <a href="smart-commands.html" class="btn btn-secondary"><i data-lucide="arrow-left"></i>Module précédent</a>
+                        <a href="hooks.html" class="btn btn-primary">Module suivant<i data-lucide="arrow-right"></i></a>
+                    </div>
+                
+                </article>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+    <script src="../../../js/app.js"></script>
+</body>
+</html>

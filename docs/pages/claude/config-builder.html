@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Config Builder - Mohamed Nabil</title>
+    <link rel="stylesheet" href="../../css/style.css">
+    <link rel="stylesheet" href="../../css/prose.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>document.addEventListener("DOMContentLoaded", () => lucide.createIcons());</script>
+</head>
+<body>
+    <div class="reader-grid">
+        <aside id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <a href="../index.html" class="logo"><i data-lucide="brain-circuit"></i><span>Mohamed Nabil</span></a>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Cours Agentic AI</div>
+                    <a href="../index.html" class="nav-link"><i data-lucide="home"></i><span>Accueil</span></a>
+                </div>
+                <div class="nav-section">
+                    <div class="nav-section-title">Claude Code</div>
+                    <a href="../claude.html" class="nav-link"><i data-lucide="sparkles"></i><span>Introduction</span></a>
+                    <a href="playground.html" class="nav-link"><i data-lucide="terminal"></i><span>Bac à Sable</span></a>
+                    <a href="config-builder.html" class="nav-link active"><i data-lucide="settings"></i><span>Config Builder</span></a>
+                </div>
+                <div class="nav-section">
+                    <div class="nav-section-title">Les 11 Modules</div>
+                    <a href="modules/slash-commands.html" class="nav-link"><span class="module-num">1</span><span>Commandes Slash</span></a>
+                    <a href="modules/memory-context.html" class="nav-link"><span class="module-num">2</span><span>Mémoire et Contexte</span></a>
+                    <a href="modules/project-setup.html" class="nav-link"><span class="module-num">3</span><span>Configuration Projet</span></a>
+                    <a href="modules/smart-commands.html" class="nav-link"><span class="module-num">4</span><span>Commandes Intelligentes</span></a>
+                    <a href="modules/skills.html" class="nav-link"><span class="module-num">5</span><span>Skills</span></a>
+                    <a href="modules/hooks.html" class="nav-link"><span class="module-num">6</span><span>Hooks</span></a>
+                    <a href="modules/mcp.html" class="nav-link"><span class="module-num">7</span><span>MCP</span></a>
+                    <a href="modules/subagents.html" class="nav-link"><span class="module-num">8</span><span>Sous-agents</span></a>
+                    <a href="modules/advanced-features.html" class="nav-link"><span class="module-num">9</span><span>Fonctions Avancées</span></a>
+                    <a href="modules/workflows.html" class="nav-link"><span class="module-num">10</span><span>Workflows</span></a>
+                    <a href="modules/plugins.html" class="nav-link"><span class="module-num">11</span><span>Plugins</span></a>
+                </div>
+            </nav>
+        </aside>
+
+        <button id="sidebarToggle" class="sidebar-toggle"><i data-lucide="menu"></i></button>
+        <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+        <div class="top-controls">
+            <div class="breadcrumb">
+                <a href="../index.html">Accueil</a>
+                <i data-lucide="chevron-right" class="breadcrumb-separator"></i>
+                <a href="../claude.html">Claude</a>
+                <i data-lucide="chevron-right" class="breadcrumb-separator"></i>
+                <span>Config Builder</span>
+            </div>
+        </div>
+
+        <main class="main-content">
+            <div class="content-container">
+                <article class="prose">
+                    <div class="page-badge"><i data-lucide="settings"></i>Outil</div>
+                    <h1>Config Builder</h1>
+                    
+                    <p class="lead">
+                        Générez facilement votre fichier CLAUDE.md et votre configuration Claude Code 
+                        avec cet outil interactif.
+                    </p>
+
+                    <div class="tab-nav">
+                        <button class="tab-btn active" onclick="showTab('claude-md')">CLAUDE.md</button>
+                        <button class="tab-btn" onclick="showTab('config-json')">claude.config.json</button>
+                    </div>
+
+                    <div class="builder-container">
+                        <div class="form-panel">
+                            <div class="tab-content active" id="claude-md-form">
+                                <h3 class="panel-title"><i data-lucide="file-text"></i> Configuration CLAUDE.md</h3>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">Nom du projet</label>
+                                    <input type="text" class="form-input" id="projectName" placeholder="Mon Super Projet" oninput="generateClaudeMd()">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">Description</label>
+                                    <input type="text" class="form-input" id="projectDesc" placeholder="Une brève description" oninput="generateClaudeMd()">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">Stack Technique</label>
+                                    <textarea class="form-textarea" id="techStack" placeholder="- Frontend: React + TypeScript&#10;- Backend: Node.js + Express&#10;- Base de données: PostgreSQL" oninput="generateClaudeMd()"></textarea>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">Conventions de code</label>
+                                    <textarea class="form-textarea" id="conventions" placeholder="- Utiliser TypeScript strict&#10;- Préfixer les interfaces avec I&#10;- Nommer les tests : [fonction].test.ts" oninput="generateClaudeMd()"></textarea>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">Commandes utiles</label>
+                                    <textarea class="form-textarea" id="commands" placeholder="- npm run dev - Développement&#10;- npm run build - Build production&#10;- npm test - Lancer les tests" oninput="generateClaudeMd()"></textarea>
+                                </div>
+                            </div>
+
+                            <div class="tab-content" id="config-json-form">
+                                <h3 class="panel-title"><i data-lucide="code"></i> Configuration JSON</h3>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">Éditeur préféré</label>
+                                    <select class="form-select" id="editor" onchange="generateConfigJson()">
+                                        <option value="vscode">VS Code</option>
+                                        <option value="jetbrains">JetBrains</option>
+                                        <option value="vim">Vim/Neovim</option>
+                                        <option value="none">Aucun</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">Fonctionnalités</label>
+                                    <div class="checkbox-group">
+                                        <label class="checkbox-item">
+                                            <input type="checkbox" id="planMode" onchange="generateConfigJson()">
+                                            <span class="checkbox-label">Mode Plan</span>
+                                        </label>
+                                        <label class="checkbox-item">
+                                            <input type="checkbox" id="autoFix" checked onchange="generateConfigJson()">
+                                            <span class="checkbox-label">Auto-correction</span>
+                                        </label>
+                                        <label class="checkbox-item">
+                                            <input type="checkbox" id="confirmEdits" checked onchange="generateConfigJson()">
+                                            <span class="checkbox-label">Confirmer les modifications</span>
+                                        </label>
+                                        <label class="checkbox-item">
+                                            <input type="checkbox" id="verbose" onchange="generateConfigJson()">
+                                            <span class="checkbox-label">Mode verbose</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">Fichiers max par requête</label>
+                                    <input type="number" class="form-input" id="maxFiles" value="10" min="1" max="50" oninput="generateConfigJson()">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="output-panel">
+                            <div class="output-header">
+                                <span class="output-title"><i data-lucide="file-code"></i> Résultat</span>
+                                <button class="copy-btn" onclick="copyOutput()">
+                                    <i data-lucide="copy"></i>
+                                    Copier
+                                </button>
+                            </div>
+                            <pre class="output-content" id="output"># Mon Projet
+
+Générez votre configuration en remplissant le formulaire à gauche.</pre>
+                        </div>
+                    </div>
+
+                    <div class="builder-actions">
+                        <a href="../claude.html" class="btn btn-secondary">
+                            <i data-lucide="arrow-left"></i>
+                            Retour
+                        </a>
+                        <button class="btn btn-primary" onclick="downloadConfig()">
+                            <i data-lucide="download"></i>
+                            Télécharger
+                        </button>
+                    </div>
+                </article>
+            </div>
+        </main>
+
+        <aside class="toc-sidebar">
+            <div class="toc-title">Sur cette page</div>
+            <nav class="toc-nav">
+                <a href="#claude-md">CLAUDE.md</a>
+                <a href="#config-json">Config JSON</a>
+                <a href="#resultat">Résultat</a>
+            </nav>
+        </aside>
+    </div>
+
+    <script src="../../js/app.js"></script>
+    <script>
+        let currentTab = 'claude-md';
+        
+        function showTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById(tab + '-form').classList.add('active');
+            if (tab === 'claude-md') generateClaudeMd();
+            else generateConfigJson();
+        }
+        
+        function generateClaudeMd() {
+            if (currentTab !== 'claude-md') return;
+            const name = document.getElementById('projectName').value || 'Mon Projet';
+            const desc = document.getElementById('projectDesc').value;
+            const stack = document.getElementById('techStack').value;
+            const conventions = document.getElementById('conventions').value;
+            const commands = document.getElementById('commands').value;
+            
+            let output = `# ${name}\n`;
+            if (desc) output += `\n## Description\n${desc}\n`;
+            if (stack) output += `\n## Stack Technique\n${stack}\n`;
+            if (conventions) output += `\n## Conventions\n${conventions}\n`;
+            if (commands) output += `\n## Commandes Utiles\n${commands}\n`;
+            
+            document.getElementById('output').textContent = output;
+        }
+        
+        function generateConfigJson() {
+            if (currentTab !== 'config-json') return;
+            const editor = document.getElementById('editor').value;
+            const planMode = document.getElementById('planMode').checked;
+            const autoFix = document.getElementById('autoFix').checked;
+            const confirmEdits = document.getElementById('confirmEdits').checked;
+            const verbose = document.getElementById('verbose').checked;
+            const maxFiles = parseInt(document.getElementById('maxFiles').value) || 10;
+            
+            const config = {
+                editor: { name: editor, openFiles: editor !== 'none' },
+                features: { planMode, autoFix, confirmEdits, verbose, maxFilesPerRequest: maxFiles }
+            };
+            
+            document.getElementById('output').textContent = JSON.stringify(config, null, 2);
+        }
+        
+        function copyOutput() {
+            const output = document.getElementById('output').textContent;
+            navigator.clipboard.writeText(output);
+            const btn = document.querySelector('.copy-btn');
+            const original = btn.innerHTML;
+            btn.innerHTML = '<i data-lucide="check"></i> Copié !';
+            lucide.createIcons();
+            setTimeout(() => { btn.innerHTML = original; lucide.createIcons(); }, 2000);
+        }
+        
+        function downloadConfig() {
+            const output = document.getElementById('output').textContent;
+            const filename = currentTab === 'claude-md' ? 'CLAUDE.md' : 'claude.config.json';
+            const blob = new Blob([output], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+        
+        generateClaudeMd();
+    </script>
+</body>
+</html>

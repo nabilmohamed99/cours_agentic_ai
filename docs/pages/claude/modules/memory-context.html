@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fr" class="theme-dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claude Code - Académie IA Intuitive</title>
+    <link rel="stylesheet" href="../../../css/style.css">
+    <link rel="stylesheet" href="../../../css/prose.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            renderMathInElement(document.body, {
+                delimiters: [
+                    {left: "$$", right: "$$", display: true},
+                    {left: "\\(", right: "\\)", display: false},
+                    {left: "$", right: "$", display: false}
+                ]
+            });
+            setTimeout(() => { if (window.lucide) lucide.createIcons(); }, 100);
+        });
+    </script>
+</head>
+<body>
+    <div class="reader-grid">
+        <aside id="sidebar" class="sidebar"></aside>
+
+        <div class="top-controls"></div>
+
+        <main class="main-content">
+            <div class="content-container">
+                <article class="prose">
+
+                    <div class="module-badge">Module 2 sur 11</div>
+                    <h1>Mémoire et Contexte</h1>
+                    
+                    <p class="lead">
+                        Claude Code fonctionne avec une fenêtre de contexte limitée. 
+                        Comprendre comment elle fonctionne est essentiel pour maximiser 
+                        l'efficacité de vos sessions.
+                    </p>
+
+                    <h2 id="fenetre-contexte">La Fenêtre de Contexte</h2>
+
+                    <p>
+                        Claude 3.5 Sonnet dispose d'une fenêtre de contexte de <strong>200 000 tokens</strong>. 
+                        Cette fenêtre contient :
+                    </p>
+
+                    <ul>
+                        <li>L'historique de la conversation</li>
+                        <li>Les fichiers chargés en mémoire</li>
+                        <li>Les instructions système</li>
+                        <li>Le contenu de CLAUDE.md</li>
+                    </ul>
+
+                    <div class="info-box">
+                        <div class="info-box-header">
+                            <i data-lucide="info"></i>
+                            <span>Qu'est-ce qu'un token ?</span>
+                        </div>
+                        <p>
+                            Un token est une unité de texte traitée par le modèle. 
+                            En moyenne, 1 token ≈ 4 caractères en français. 
+                            Une page A4 contient environ 500-800 tokens.
+                        </p>
+                    </div>
+
+                    <h2 id="gerer-contexte">Gérer le Contexte</h2>
+
+                    <div class="terminal-demo">
+                        <div class="terminal-header">
+                            <span class="terminal-dot red"></span>
+                            <span class="terminal-dot yellow"></span>
+                            <span class="terminal-dot green"></span>
+                            <span class="terminal-title">claude@projet:~$</span>
+                        </div>
+                        <div class="terminal-body">
+                            <div class="terminal-line">
+                                <span class="prompt">claude></span>
+                                <span class="command">/context</span>
+                            </div>
+                            <div class="terminal-output">
+                                Contexte actuel :<br>
+                                - Tokens utilisés : 45,230 / 200,000 (22.6%)<br>
+                                - Fichiers chargés : 23<br>
+                                - Messages dans l'historique : 18<br>
+                                - CLAUDE.md : chargé (2,400 tokens)
+                            </div>
+                            <div class="terminal-line">
+                                <span class="prompt">claude></span>
+                                <span class="command">/compact</span>
+                            </div>
+                            <div class="terminal-output">
+                                Analyse de la conversation...<br>
+                                Résumé créé : 3 points clés identifiés<br>
+                                Tokens libérés : 28,500<br>
+                                Nouveau total : 16,730 / 200,000 (8.4%)
+                            </div>
+                        </div>
+                    </div>
+
+                    <h2 id="memoire-persistante">La Mémoire Persistante</h2>
+
+                    <p>
+                        Contrairement au contexte temporaire, la mémoire persistante est stockée 
+                        dans le fichier <code>CLAUDE.md</code> à la racine de votre projet.
+                    </p>
+
+                    <pre><code># Projet E-Commerce API
+
+## Stack Technique
+- Node.js + Express
+- PostgreSQL avec Sequelize
+- JWT pour l'authentification
+
+## Conventions
+- Utiliser async/await partout
+- Préfixer les routes API avec /api/v1
+- Gérer les erreurs avec un middleware central</code></pre>
+
+                    <div class="info-box tip">
+                        <div class="info-box-header">
+                            <i data-lucide="lightbulb"></i>
+                            <span>Bonne Pratique</span>
+                        </div>
+                        <p>
+                            Gardez votre CLAUDE.md concis (moins de 3000 tokens). Mettez-y uniquement 
+                            les informations qui ne changent pas souvent.
+                        </p>
+                    </div>
+
+                    <h2 id="quiz">Testez vos connaissances</h2>
+
+                    <div class="quiz-container">
+                        <div class="quiz-question">
+                            Quelle commande permet de réduire l'utilisation des tokens ?
+                        </div>
+                        <div class="quiz-options">
+                            <button class="quiz-option" data-correct="false">/clear</button>
+                            <button class="quiz-option" data-correct="true">/compact</button>
+                            <button class="quiz-option" data-correct="false">/exit</button>
+                            <button class="quiz-option" data-correct="false">/context</button>
+                        </div>
+                        <div class="quiz-feedback"></div>
+                    </div>
+
+                    <div class="module-navigation">
+                        <a href="slash-commands.html" class="btn btn-secondary">
+                            <i data-lucide="arrow-left"></i>
+                            Module précédent
+                        </a>
+                        <a href="project-setup.html" class="btn btn-primary">
+                            Module suivant
+                            <i data-lucide="arrow-right"></i>
+                        </a>
+                    </div>
+                
+                </article>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+    <script src="../../../js/app.js"></script>
+</body>
+</html>
